@@ -16,6 +16,11 @@ try {
     & (Join-Path $kit 'start.ps1') -Destination $project -WhatIf
     if (Test-Path -LiteralPath $project) {throw 'Preview changed files'}
     & (Join-Path $kit 'start.ps1') -Destination $project
+    foreach ($doc in 'gdd','preproduction','references') {
+        if (!(Test-Path "$project\docs\$doc.md")) {throw "Missing $doc"}
+    }
+    if ((Get-Command git.exe -ErrorAction SilentlyContinue) -and !(Test-Path "$project\.git")) {throw 'No local repository'}
+    [IO.File]::WriteAllText("$project\docs\gdd.md",'keep design')
     foreach ($folder in '.agents','.claude') {
         if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne 5) {throw "Missing skills in $folder"}
     }
@@ -23,6 +28,7 @@ try {
     [IO.File]::WriteAllText("$project\AGENTS.md",'keep edits')
     & (Join-Path $kit 'start.ps1') -Destination $project
     if ([IO.File]::ReadAllText("$project\AGENTS.md") -ne 'keep edits') {throw 'Overwrote edits'}
+    if ([IO.File]::ReadAllText("$project\docs\gdd.md") -ne 'keep design') {throw 'Overwrote GDD'}
     $env:LOCALAPPDATA=Join-Path $testRoot 'settings'
     function Read-Host {param($Prompt,[switch]$AsSecureString) ConvertTo-SecureString 'starter-test-value' -AsPlainText -Force }
     & (Join-Path $kit 'accounts.ps1') -Configure

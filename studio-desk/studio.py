@@ -19,6 +19,7 @@ from waitress import create_server, serve
 import companion
 import delivery
 import desk_tools as desk
+import preproduction
 import production
 import quality
 import reviews
@@ -312,7 +313,7 @@ def legacy(text, source="docs/design.md"):
     return seen
 
 
-def register(path, name, plans=None):
+def register(path, name, plans=None, setup=""):
     path = path.resolve()
     check(
         path.is_dir() and path.parent != path and path != Path.home(),
@@ -330,7 +331,24 @@ def register(path, name, plans=None):
         "rev": 0,
     }
     docs, _ = index(p)
+    if (
+        not plans
+        and "docs/gdd.md" in docs
+        and docs.get("docs/preproduction.md", "").startswith(
+            "# " + preproduction.M0 + "\n"
+        )
+        and production.BOARD not in docs
+        and "docs/design.md" not in docs
+    ):
+        plans = preproduction.PLANS
     if plans:
+        p["milestones"].append(preproduction.M0)
+        for i, (title, notes) in enumerate(preproduction.STEPS):
+            if i == 1 and setup:
+                notes += "\n\n" + setup
+            row = task(title, "Backlog", preproduction.M0, notes, "Coordinator")
+            row["attachments"] = ["docs/preproduction.md", "docs/gdd.md"]
+            p["tasks"].append(row)
         for i, title in enumerate(plans, 1):
             ms = f"M{i} · {title}"
             p["milestones"].append(ms)
@@ -387,22 +405,11 @@ def create():
             plans and len(plans) <= 16 and max(map(len, plans)) <= 100,
             "Use 1–16 short milestone names.",
         )
-        gdd = "# " + name + "\n\n"
-        for key, label in [
-            ("idea", "Vision"),
-            ("loop", "Core loop"),
-            ("refs", "References and lessons"),
-            ("scope", "First playable and exclusions"),
-        ]:
-            gdd += (
-                "## " + label + "\n\n" + (field(d, key, 4000) or "To decide") + "\n\n"
-            )
-        gdd += "## Milestones\n\n" + "\n".join(
-            f"{i}. {s}" for i, s in enumerate(plans, 1)
-        )
-        (base / "docs").mkdir(parents=True)
-        (base / "docs/gdd.md").write_text(gdd + "\n", "utf8")
-        return register(base, name, plans)
+        answers = {
+            key: field(d, key, 4000) for key in ("idea", "loop", "refs", "scope")
+        }
+        setup = preproduction.initialize(base, answers, plans)
+        return register(base, name, plans, setup)
 
 
 def get(pid):

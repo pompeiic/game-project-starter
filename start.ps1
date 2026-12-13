@@ -4,6 +4,7 @@ $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot 'template'
 if ($SkillsOnly) { $root = Join-Path $root '.agents/skills' }
 $target = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
+$fresh = !(Test-Path -LiteralPath $target) -or !(Get-ChildItem -LiteralPath $target -Force | Select-Object -First 1)
 $files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)
 if (!$files.Count) { throw 'Empty template' }
 foreach ($file in $files) {
@@ -28,4 +29,12 @@ foreach ($file in $files) {
             Write-Output "Created $relative"
         }
     }
+}
+
+if ($fresh -and !$SkillsOnly -and $PSCmdlet.ShouldProcess($target, 'Initialize local Git and LFS')) {
+    if (Get-Command git.exe -ErrorAction SilentlyContinue) {
+        & git.exe -C $target init -b main
+        if ($LASTEXITCODE -eq 0) { & git.exe -C $target lfs install --local }
+        if ($LASTEXITCODE -ne 0) { Write-Warning 'Verify Git and LFS setup on the M0 board.' }
+    } else { Write-Warning 'Install Git and LFS before adding binary assets.' }
 }

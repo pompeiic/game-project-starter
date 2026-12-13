@@ -21,6 +21,12 @@ The launcher offers to install uv if missing. The first run downloads Python and
 
 For an app icon choose Install app in Edge or Chrome. This shortcut still uses the local server. Close the server before updating with `git pull --ff-only`. Your private data stays under %LOCALAPPDATA%\\StudioDesk. Keep project files, accounts and feedback out of the starter repository. See the [Desk guide](studio-desk/README.md) for private dashboards, optional integrations and mobile access.
 
+## Pre-production
+
+Create a game in Studio Desk or run `start.ps1 -Destination <new-folder>` and connect that folder in Desk. The installer uses the same starter when passed `-Install -Project`. Fresh folders get local Git and LFS when available. Existing files are preserved. No game assets, remote or paid agent launch are included.
+
+Start with M0 on the board. Audit tools, verify version control, agree on coordinator responsibilities, consolidate references, interview the director using the GDD prompts, choose the prototype foundation and break M1 into testable cards. The coordinator is a role described in AGENTS.md. Board progress stays local. Connecting the same folder again preserves progress.
+
 ## Full development setup
 
 Edit programs.json to change installed applications. Keep detection and installation switches in setup.ps1, provider prompts in accounts.ps1 and reusable files in template. Run `powershell -NoProfile -ExecutionPolicy Bypass -File tests/verify.ps1` in a clone before pushing changes. The starter can be used without the game repository.

@@ -26,6 +26,10 @@ def run():
         )
         route = "/api/" + response.json["id"]
         p = client.get(route, base_url=origin).json
+        assert p["milestones"] == ["M0 · Pre-production", "M1 · First encounter"]
+        assert len(p["tasks"]) == 8
+        assert "Find the lost sheep" in (Path(p["path"]) / "docs/gdd.md").read_text("utf8")
+        assert (Path(p["path"]) / "AGENTS.md").exists()
         assert p["tasks"] and p["docs"] and not p["dashboard"]
         assert client.get(route + "/feedback", base_url=origin).json["rows"] == []
         for item in (

@@ -7,3 +7,11 @@ Read docs/intent.md for the target and docs/status.md for current behaviour. Che
 Keep secrets, private evidence and generated output out of source control. Isolate external calls behind a testable boundary. Validate external data on read. Give persistent data a version and a migration test. Make retries safe.
 
 Before integration run the smallest checks that exercise the failure. Report the exact revision, command, positive test count, remaining risk and rollback. Update current behaviour with the change. Record consequential decisions separately.
+
+## Project coordination
+
+The creative director approves scope and design decisions. The coordinator maintains the GDD, decisions, status and Studio Desk board. This role is a working agreement, not a running agent.
+
+Start with docs/preproduction.md. Read docs/gdd.md and docs/status.md before planning. Ask one focused design question at a time. Record proposals separately from approved decisions. Keep private reference material local.
+
+For each card, name an owner, dependencies, expected player-visible result and verification steps. Review evidence before marking Done. End each session with current status, blockers and the next decision. Keep gameplay work out of pre-production until the director approves the prototype scope.
