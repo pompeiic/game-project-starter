@@ -1,0 +1,93 @@
+[
+  {
+    "name": "Git",
+    "id": "Git.Git",
+    "exe": "git.exe",
+    "path": "",
+    "version": ""
+  },
+  {
+    "name": "Git LFS",
+    "id": "GitHub.GitLFS",
+    "exe": "git-lfs.exe",
+    "path": "",
+    "version": ""
+  },
+  {
+    "name": "GitHub CLI",
+    "id": "GitHub.cli",
+    "exe": "gh.exe",
+    "path": "",
+    "version": ""
+  },
+  {
+    "name": "uv",
+    "id": "astral-sh.uv",
+    "exe": "uv.exe",
+    "path": "",
+    "version": ""
+  },
+  {
+    "name": "FFmpeg",
+    "id": "Gyan.FFmpeg",
+    "exe": "ffmpeg.exe",
+    "path": "",
+    "version": ""
+  },
+  {
+    "name": "Blender",
+    "id": "BlenderFoundation.Blender",
+    "exe": "blender.exe",
+    "path": "%ProgramFiles%\\Blender Foundation\\Blender 5.1\\blender.exe",
+    "version": "5.1.1"
+  },
+  {
+    "name": "Visual Studio 2026",
+    "id": "Microsoft.VisualStudio.Community",
+    "exe": "",
+    "path": "%ProgramFiles%\\Microsoft Visual Studio\\18\\Community\\Common7\\IDE\\devenv.exe",
+    "version": ""
+  },
+  {
+    "name": "Epic Games Launcher",
+    "id": "EpicGames.EpicGamesLauncher",
+    "exe": "",
+    "path": "%LOCALAPPDATA%\\Epic Games\\Launcher\\EpicGamesLauncher.exe",
+    "version": ""
+  },
+  {
+    "name": "Steam",
+    "id": "Valve.Steam",
+    "exe": "",
+    "path": "%ProgramFiles(x86)%\\Steam\\steam.exe",
+    "version": ""
+  },
+  {
+    "name": "SteamCMD",
+    "id": "Valve.SteamCMD",
+    "exe": "steamcmd.exe",
+    "path": "",
+    "version": ""
+  },
+  {
+    "name": "Codex CLI",
+    "id": "OpenAI.Codex",
+    "exe": "codex.exe",
+    "path": "",
+    "version": ""
+  },
+  {
+    "name": "Claude Code",
+    "id": "Anthropic.ClaudeCode",
+    "exe": "claude.exe",
+    "path": "%USERPROFILE%\\.local\\bin\\claude.exe",
+    "version": ""
+  },
+  {
+    "name": "T3 Code",
+    "id": "T3Tools.T3Code",
+    "exe": "t3.cmd",
+    "path": "%LOCALAPPDATA%\\Programs\\t3code\\T3 Code (Beta).exe",
+    "version": ""
+  }
+]

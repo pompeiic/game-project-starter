@@ -1,0 +1,6 @@
+*.dpapi
+.env*
+__pycache__/
+FabLibrary.*
+/private/
+/out/

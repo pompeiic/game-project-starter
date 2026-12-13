@@ -1,0 +1,21 @@
+---
+name: verification-planner
+description: Choose and run proportional verification after a change, audit test coverage or diagnose a misleading green result.
+---
+
+# Verification Planner
+
+Identify the changed contract and its highest-cost observable failure. Select the least expensive check that exercises that failure. Record revision, environment, seed or fixture, command, matched count, failed count and evidence path.
+
+| Change | Minimum useful evidence |
+|---|---|
+| Documentation | Resolve relative links and compare claims against executable behaviour |
+| Local code | Build the affected target and run focused tests with a positive match count |
+| Shared state | Full affected suite, old record load, deterministic replay or repeated inputs |
+| Network | Host plus client, late join or reconnect, matching committed state |
+| Appearance | Real renderer, narrow and wide layouts, empty and crowded states, input check |
+| Tuning | Fixed seed baseline, swapped sides, spread and outliers |
+| Performance | Comparable hardware and workload, warm-up, sample count, tails, excluded frames |
+| Release | Launch the packaged artifact in a clean environment |
+
+Fail on zero matched tests, stale logs, unexpected skips or mismatched revisions. Distinguish an unavailable check from a pass. Report contamination by background work. Keep an explicit list of untested interactions.

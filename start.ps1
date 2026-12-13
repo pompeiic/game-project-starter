@@ -1,0 +1,31 @@
+[CmdletBinding(SupportsShouldProcess)]
+param([Parameter(Mandatory)][string]$Destination,[switch]$SkillsOnly)
+$ErrorActionPreference = 'Stop'
+$root = Join-Path $PSScriptRoot 'template'
+if ($SkillsOnly) { $root = Join-Path $root '.agents/skills' }
+$target = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
+$files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)
+if (!$files.Count) { throw 'Empty template' }
+foreach ($file in $files) {
+    $relative = $file.FullName.Substring($root.Length + 1)
+    $destinations = @($relative)
+    if (!$SkillsOnly -and ($relative -match '^\.agents[\\/]skills[\\/]')) {
+        $destinations += ($relative -replace '^\.agents', '.claude')
+    }
+    foreach ($relative in $destinations) {
+        $path = Join-Path $target $relative
+        if (Test-Path -LiteralPath $path) { Write-Output "Preserved $relative"; continue }
+        $parent = Split-Path -Parent $path
+        for ($dir = $parent; $dir; $dir = Split-Path -Parent $dir) {
+            if ((Test-Path -LiteralPath $dir) -and ((Get-Item -LiteralPath $dir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                throw "Refusing to follow an existing link at $dir"
+            }
+            if ($dir -eq $target) { break }
+        }
+        if ($PSCmdlet.ShouldProcess($path, 'Create')) {
+            [void][IO.Directory]::CreateDirectory($parent)
+            [IO.File]::Copy($file.FullName,$path,$false)
+            Write-Output "Created $relative"
+        }
+    }
+}

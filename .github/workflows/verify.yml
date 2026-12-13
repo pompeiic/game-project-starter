@@ -1,0 +1,14 @@
+name: Check starter
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify templates and local credential storage
+        shell: powershell
+        run: ./tests/verify.ps1

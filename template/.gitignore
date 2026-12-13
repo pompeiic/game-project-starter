@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.log
+.venv/
+__pycache__/
+.DS_Store
+/private/
+/artifacts/
+
+/Saved/BlenderAssembly/
+*.dpapi
+FabLibrary.csv
+FabLibrary.html
