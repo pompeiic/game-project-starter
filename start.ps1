@@ -1,5 +1,5 @@
 [CmdletBinding(SupportsShouldProcess)]
-param([Parameter(Mandatory)][string]$Destination,[switch]$SkillsOnly)
+param([Parameter(Mandatory)][string]$Destination,[switch]$SkillsOnly,[ValidatePattern("^[A-Za-z][A-Za-z0-9_]{1,39}$")][string]$UnrealModule)
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot 'template'
 if ($SkillsOnly) { $root = Join-Path $root '.agents/skills' }
@@ -37,4 +37,9 @@ if ($fresh -and !$SkillsOnly -and $PSCmdlet.ShouldProcess($target, 'Initialize l
         if ($LASTEXITCODE -eq 0) { & git.exe -C $target lfs install --local }
         if ($LASTEXITCODE -ne 0) { Write-Warning 'Verify Git and LFS setup on the M0 board.' }
     } else { Write-Warning 'Install Git and LFS before adding binary assets.' }
+}
+
+if ($UnrealModule -and !$SkillsOnly -and $PSCmdlet.ShouldProcess($target, 'Create UE 5.8 C++ project')) {
+    & uv run --no-project --python 3.12 python (Join-Path $PSScriptRoot 'studio-desk/unreal_setup.py') setup --root $target --module $UnrealModule
+    if ($LASTEXITCODE -ne 0) { throw 'Unreal setup failed. Existing files were preserved.' }
 }

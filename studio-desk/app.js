@@ -486,10 +486,11 @@ function milestones() {
 }
 
 function newProject(existing = false) {
-    form(existing ? 'Connect a project' : 'Start a game', input('Project name', 'name') + (existing ? input('Absolute path to local project folder', 'path') + '<p>Reads Markdown and screenshots. Board edits stay local to Studio Desk.</p>' : input('What is the player fantasy?', 'idea', '', 2) + input('What does the player do repeatedly?', 'loop', '', 2) + input('References and what to learn from them', 'refs', '', 2) + input('First playable scope and exclusions', 'scope', '', 2) + input('Milestones · one per line', 'milestones', 'Prove the core loop\nFirst playable\nVertical slice\nExternal playtest', 4) + '<p>Adds M0 pre-production before your milestones, a draft GDD and coordinator instructions under %LOCALAPPDATA%\\StudioDesk\\Projects. Initializes local Git and LFS when available. No agent starts automatically.</p>'), existing ? 'Connect folder' : 'Create project', async d => {
+    form(existing ? 'Connect a project' : 'Start a game', input('Project name', 'name') + (existing ? input('Absolute path to local project folder', 'path') + '<p>Reads Markdown and screenshots. Board edits stay local to Studio Desk.</p>' : input('What is the player fantasy?', 'idea', '', 2) + input('What does the player do repeatedly?', 'loop', '', 2) + input('References and what to learn from them', 'refs', '', 2) + input('First playable scope and exclusions', 'scope', '', 2) + input('Milestones · one per line', 'milestones', 'Prove the core loop\nFirst playable\nVertical slice\nExternal playtest', 4) + (p?.mobile ? '' : input('Unreal 5.8 C++ module (optional, e.g. SkyGame)', 'unreal')) + '<p>Adds M0 pre-production before your milestones, a draft GDD and coordinator instructions under %LOCALAPPDATA%\\StudioDesk\\Projects. Initializes local Git and LFS when available. No agent starts automatically.</p>'), existing ? 'Connect folder' : 'Create project', async d => {
         let v = await api('/api/projects', d);
         modal.close();
         await init(v.id)
+        if (d.unreal) await openUnrealSetup()
     })
     $('form .row:last-child').insertAdjacentHTML('beforeend', '<button type="button" data-a="' + (existing ? 'new' : 'connect') + '">' + (existing ? 'New game' : 'Connect existing folder') + '</button>')
 }
@@ -849,3 +850,58 @@ setInterval(() => {
     if (!document.hidden) poll()
 }, 30000)
 window.addEventListener("DOMContentLoaded", () => init())
+async function openUnrealSetup() {
+    const endpoint = url('/unreal'), project = p
+    const state = await api(endpoint)
+    if (p !== project) return
+    const module = state.config.module || project.name.replace(/[^A-Za-z0-9_]/g,'')
+    const driveKey = 'unreal-drive-'+project.id, titlesKey = 'fab-titles-'+project.id
+    const titles = localStorage.getItem(titlesKey) ?? state.titles.join('\n')
+    const action = (id,label) => '<button type="button" data-ue="'+id+'">'+label+'</button>'
+    pop('Unreal setup', '<p>'+esc(project.path)+'</p><div id="uePanel">'+
+        (state.config.module ?
+            '<p>UE '+esc(state.config.engine)+' · '+esc(module)+'. Close this project in Unreal before importing. Other projects can stay open.</p>'+
+            action('build','Build editor target')+'<p>Build only trusted projects. Unreal runs the project’s local build rules.</p>'+
+            '<h3>Project assets</h3>'+input('Exact Fab titles, one per line','titles',titles,5)+
+            '<p>Optional <a target="_blank" rel="noopener" href="https://github.com/Fobal/fab-downloader">Fab Downloader</a> uses an independent Epic sign-in. Download uses uv and your existing session. No purchases or plugin installs. Local import reads private/Fab/&lt;pack&gt;/Content and keeps originals.</p>'+
+            '<div class="tools">'+action('signin','Open Fab Downloader to sign in')+action('download','Download and import')+action('import','Import staged packs')+'</div>'+
+            '<h3>Private pack storage</h3>'+input('Mounted Drive parent folder','drive',localStorage.getItem(driveKey)||state.drive||'')+
+            '<p>Uses '+esc(module)+'-ThirdParty. Archive only content you may store there. Restore verifies SHA-256. Existing conflicting packs are preserved.</p>'+
+            '<div class="tools">'+action('prepare','Create folder')+action('archive','Archive packs')+action('restore','Restore packs')+action('sync','Download, import and archive')+'</div>'
+            : '<p>Create a fresh UE 5.8 C++ project with Git LFS and separate studio and vendor content. Existing Unreal projects are left alone.</p>'+input('C++ module name','module',module)+action('setup','Create Unreal project'))+
+        '<button type="button" hidden data-ue="cancel">Cancel sign-in wait</button><pre id="ueProgress" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></div>',true)
+    const panel = $('#uePanel'), status = $('#ueProgress')
+    const show = job => {
+        status.textContent = job.message ? (job.running?'Working… ':job.ok?'Completed · ':'Needs attention · ')+job.message : ''
+        status.className = job.ok===false ? 'danger' : ''
+        panel.querySelectorAll('button').forEach(button=>{
+            if (button.dataset.ue==='cancel') button.hidden=!job.waiting
+            button.disabled=!!job.running && !(job.waiting && ['cancel','signin'].includes(button.dataset.ue))
+        })
+        if (job.running) setTimeout(async()=>{
+            if (!panel.isConnected || !modal.open) return
+            const next = await api(endpoint)
+            if (!panel.isConnected || !modal.open) return
+            if (next.config.module && !state.config.module && !next.job.running) return openUnrealSetup()
+            show(next.job)
+        },1500)
+    }
+    panel.onclick=async e=>{
+        const op=e.target.dataset.ue
+        if (!op) return
+        const value=name=>panel.querySelector('[name="'+name+'"]')?.value.trim()||''
+        const data={action:op,module:value('module'),drive:value('drive'),titles:value('titles')}
+        if (state.config.module) {
+            localStorage.setItem(driveKey,data.drive)
+            localStorage.setItem(titlesKey,data.titles)
+        }
+        panel.querySelectorAll('button').forEach(button=>button.disabled=true)
+        try {
+            await api(endpoint,data)
+            const fresh=await api(endpoint)
+            if (fresh.config.module && !state.config.module && !fresh.job.running) return openUnrealSetup()
+            show(op==='signin' && !fresh.job.running ? {ok:true,message:'Sign in using Fab Downloader, then close it and choose Download and import.'} : fresh.job)
+        } catch (error) {show({ok:false,message:error.message})}
+    }
+    show(state.job)
+}

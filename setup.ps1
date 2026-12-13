@@ -2,6 +2,7 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [string]$Project,
+    [string]$UnrealModule,
     [string]$TeamRepo,
     [string]$DeskRepo,
     [string]$DashboardRepo,
@@ -89,7 +90,11 @@ if ($uv) {
 if ($Install -and $PSCmdlet.ShouldProcess('Python and Git LFS','Configure')) {
     if ($uv) { Invoke-Checked $uv.Source @('python','install','3.12') } else { $failures.Add('uv unavailable. Restart PowerShell and rerun.') }
     if (Get-Command git.exe -ErrorAction SilentlyContinue) { Invoke-Checked 'git' @('lfs','install','--skip-repo') }
-    if ($Project) { & (Join-Path $PSScriptRoot 'start.ps1') -Destination $Project }
+    if ($Project) {
+        $starterOptions = @{Destination=$Project}
+        if ($UnrealModule) { $starterOptions.UnrealModule=$UnrealModule }
+        & (Join-Path $PSScriptRoot 'start.ps1') @starterOptions
+    }
 }
 if ($BlenderMcp -and $PSCmdlet.ShouldProcess($Project,'Register project-specific Blender server in Codex CLI')) {
     $blender = Find-Program ($programs | Where-Object name -eq 'Blender')

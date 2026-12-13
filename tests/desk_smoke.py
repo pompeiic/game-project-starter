@@ -20,12 +20,15 @@ def run():
             headers={"Origin": origin},
             json={
                 "name": "First game",
+                "unreal": "FirstGame",
                 "idea": "Find the lost sheep",
                 "milestones": "First encounter",
             },
         )
         route = "/api/" + response.json["id"]
         p = client.get(route, base_url=origin).json
+        assert (Path(p["path"]) / "FirstGame.uproject").is_file()
+        assert client.get(route + "/unreal", base_url=origin).json["config"]["module"] == "FirstGame"
         assert p["milestones"] == ["M0 · Pre-production", "M1 · First encounter"]
         assert len(p["tasks"]) == 8
         assert "Find the lost sheep" in (Path(p["path"]) / "docs/gdd.md").read_text("utf8")

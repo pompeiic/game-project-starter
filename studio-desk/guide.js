@@ -77,11 +77,12 @@ async function home() {
     const previews = p.tasks.filter(t => p.previewInfo[t.id])
     const lane = name => p.tasks.filter(t => t.lane === name).length
     const guideLabel = localStorage.getItem('walk-' + p.id) ? 'Resume walkthrough' : 'Start walkthrough'
-    page.innerHTML = '<div class="overview">' + head(p.name, 'Production overview · ' + lane('Done') + ' of ' + p.tasks.length + ' tasks done', '<button id="startGuide">' + guideLabel + '</button>') +
+    page.innerHTML = '<div class="overview">' + head(p.name, 'Production overview · ' + lane('Done') + ' of ' + p.tasks.length + ' tasks done', '<div class="tools">' + (p.mobile ? '' : '<button id="unrealSetup">Unreal setup</button>') + '<button id="startGuide">' + guideLabel + '</button></div>') +
         '<div class="pulse">' + stat(0, 'In progress', lane('In progress'), 'busy') + stat(12, 'In review', lane('Review'), 'pending') + stat(5, 'Agents running', '…', 'running') + stat(7, 'New reports', '…', 'reportsCount') + '</div>' +
         '<div class="homeGrid"><div><section id="latest" aria-live="polite">Checking local playtests…</section><div class="sectionLabel"><h2>Action queue</h2>' + btn('go', 'Task board →', 'plain', 0) + '</div><div class="queue">' + nextItems() + '</div></div>' +
         '<div><div class="sectionLabel"><h2>Playtest builds</h2>' + btn('go', 'Reviews →', 'plain', 12) + '</div><div class="tiles">' + (previews.map(candidate).join('') || '<article class="build"><h3>Plan a first playtest</h3><p>Choose a task, write down the expected result and add one edge case. You can review it without a registered executable.</p>' + btn('go', 'Choose a task', '', 0) + '</article>') + '</div><div class="tools">' + btn('go', 'Milestones', '', 1) + btn('go', 'Changes', '', 8) + btn('go', 'Verification', '', 9) + '</div></div></div>' +
         '<details class="lesson"><summary>Install Studio Desk on desktop or phone</summary><p>Use Install app in Edge or Chrome. Keep the desktop server running. ' + (p.deviceUrl ? 'On your phone, connect Tailscale with the PC owner account. Open <a href="' + esc(p.deviceUrl) + '">' + esc(p.deviceUrl) + '</a> and choose Add to Home Screen in Safari or Install app in Chrome.' : '') + '</p></details>' + (p.mobile ? '<a href="https://' + new URL(p.deviceUrl).hostname + '/">Open T3 with your account ↗</a>' : '') + '</div>'
+    if ($('#unrealSetup')) $('#unrealSetup').onclick = openUnrealSetup
     $('#startGuide').onclick = $('#tour').onclick
     updateCounts()
     try {

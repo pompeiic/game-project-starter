@@ -1,4 +1,4 @@
-"""Loopback-only game project desk. Existing projects are read-only."""
+"""Loopback-only game project desk. Project setup writes require explicit local actions."""
 
 import io
 import json
@@ -24,6 +24,7 @@ import production
 import quality
 import reviews
 import sharing
+import unreal_setup
 from dashboard import dashboard
 
 BASE = Path(__file__).parent.resolve()
@@ -408,7 +409,20 @@ def create():
         answers = {
             key: field(d, key, 4000) for key in ("idea", "loop", "refs", "scope")
         }
+        module = field(d, "unreal", 40)
+        if module:
+            check(not request.environ.get("desk.mobile"), "Desktop only.")
+            check(
+                re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{1,39}", module)
+                and not Path(module).is_reserved(),
+                "Choose a module name starting with a letter, without spaces.",
+            )
         setup = preproduction.initialize(base, answers, plans)
+        if module:
+            try:
+                setup += " " + unreal_setup.setup(base, module)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                setup += " Retry Unreal setup on Overview. " + str(exc)
         return register(base, name, plans, setup)
 
 
@@ -416,6 +430,9 @@ def get(pid):
     if pid not in state["projects"]:
         abort(404)
     return state["projects"][pid]
+
+
+unreal_setup.attach(app, get, check, field)
 
 
 @app.get("/api/<pid>")
