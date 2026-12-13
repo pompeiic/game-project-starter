@@ -22,7 +22,7 @@ try {
     if ((Get-Command git.exe -ErrorAction SilentlyContinue) -and !(Test-Path "$project\.git")) {throw 'No local repository'}
     [IO.File]::WriteAllText("$project\docs\gdd.md",'keep design')
     foreach ($folder in '.agents','.claude') {
-        if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne 5) {throw "Missing skills in $folder"}
+        if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne 6 -or !(Test-Path "$project\$folder\skills\game-ui-ux\SKILL.md")) {throw "Missing skills in $folder"}
     }
     if (!(Test-Path "$project\CLAUDE.md")) {throw 'Missing Claude instructions'}
     [IO.File]::WriteAllText("$project\AGENTS.md",'keep edits')

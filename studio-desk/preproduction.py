@@ -3,6 +3,22 @@
 import shutil
 import subprocess
 
+UI_SKILL = """---
+name: game-ui-ux
+description: Explore a game's interface direction through comparable interactive mockups and turn a director-approved concept into a verified style guide. Use for HUD, menu and controller UX concept reviews.
+---
+
+# Game UI and UX review
+
+Read the game design, decisions, status and input constraints. Identify the player task, intended display, primary input and a failure state. Record unknowns as assumptions. Use original or licensed visual material.
+
+1. Prepare a Studio Desk review card with the design owner, dependencies, player outcome and evidence. When a persistent goal is requested, include concept delivery, director selection and the final style guide in its objective.
+2. Mock up three distinct directions for the same task and HUD state. Use the same stats, bindings and content. Vary information hierarchy and interaction as well as color. Mark example values. Include the busiest moment and show what changes when the player acts.
+3. Deliver a local interactive comparison with a clear way to switch directions and states. Verify keyboard and pointer access, focus order, controller mapping, reduced motion, narrow layouts, TV readability and non-color cues. Record which devices and sizes were actually tested. Keep test captures private.
+4. Explain the tradeoffs. Ask the director one focused selection question. Record their choice and any requested combination in decisions. Leave the review open until then.
+5. Turn the selected design into docs/ui-style-guide.md with named tokens, type scale, spacing and safe areas, icons, components and states, navigation, input glyphs, localization, motion and accessibility rules. Include engine implementation examples, references to the chosen mockups and pass criteria. Recheck the mockups against the guide and attach evidence to the card.
+"""
+
 M0 = "M0 · Pre-production"
 PLANS = ["Prove the core loop", "First playable", "Vertical slice", "External playtest"]
 STEPS = [
@@ -121,6 +137,8 @@ def initialize(root, answers, plans):
         for tool in ("git", "git-lfs", "gh", "uv", "python")
     )
     for path, body in {
+        ".agents/skills/game-ui-ux/SKILL.md": UI_SKILL,
+        ".claude/skills/game-ui-ux/SKILL.md": UI_SKILL,
         **documents(root.name, answers, plans),
         "AGENTS.md": "# Working agreement\n\n" + GUIDE,
         "CLAUDE.md": "@AGENTS.md\n",
@@ -133,7 +151,7 @@ def initialize(root, answers, plans):
         ".gitattributes": "* text=auto\n*.uasset filter=lfs diff=lfs merge=lfs -text\n*.umap filter=lfs diff=lfs merge=lfs -text\n",
     }.items():
         target = root / path
-        target.parent.mkdir(exist_ok=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(body, encoding="utf8")
     git = shutil.which("git")
     for args in (["init", "-b", "main"], ["lfs", "install", "--local"]):
