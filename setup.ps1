@@ -2,6 +2,9 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [string]$Project,
+    [string]$TeamRepo,
+    [string]$DeskRepo,
+    [string]$DashboardRepo,
     [switch]$Install,
     [switch]$BlenderMcp,
     [switch]$ConfigureKeys,
@@ -46,6 +49,14 @@ function Sync-ToolPath {
 }
 if ($Project) {
     $Project=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Project)
+}
+if ($DashboardRepo -and (!$DeskRepo -or !$Project)) { throw 'Use -DashboardRepo with -DeskRepo and -Project.' }
+foreach ($remote in @($DeskRepo,$DashboardRepo)) {
+    if ($remote -and $remote -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]{0,38}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$') { throw 'Use OWNER/REPO for the source repositories.' }
+    if ($remote -and $remote -eq $TeamRepo) {throw 'Use a separate repository for snapshots.'}
+}
+if ($TeamRepo -and (!$Project -or $TeamRepo -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]{0,38}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$')) {
+    throw 'Specify -Project and -TeamRepo OWNER/PRIVATE-REPO.'
 }
 if ($BlenderMcp -and !$Project) { throw 'Specify -Project for Blender MCP.' }
 if ($Install -and !(Get-Command winget -ErrorAction SilentlyContinue)) { throw 'Install Windows App Installer from https://aka.ms/getwinget first.' }
@@ -106,4 +117,31 @@ $accounts=Join-Path $PSScriptRoot 'accounts.ps1'
 if (($ConfigureKeys -or $SignIn) -and $PSCmdlet.ShouldProcess('Current Windows user','Configure selected accounts')) {
     & $accounts -Configure:$ConfigureKeys -SignIn:$SignIn -ShowStatus
 } else { & $accounts -ShowStatus }
+if ($TeamRepo -and $PSCmdlet.ShouldProcess($TeamRepo,'Verify and connect a private team review repository for this project')) {
+    if (!(Test-Path -LiteralPath $Project -PathType Container)) {throw 'Create the project folder first.'}
+    Invoke-Checked uv @('run','--no-project','--python','3.12','python',(Join-Path $PSScriptRoot 'team_portal.py'),$Project,'--connect',$TeamRepo)
+}
+function Get-StudioSource([string]$Remote,[string]$Directory) {
+    $expected="https://github.com/$Remote.git"
+    if (Test-Path -LiteralPath $Directory) {
+        $origin = & git -C $Directory remote get-url origin
+        if ($LASTEXITCODE -or $origin -ne $expected -or !(Test-Path -LiteralPath (Join-Path $Directory '.git'))) {
+            throw "Existing folder has a different origin. Choose another -ToolsRoot."
+        }
+        Write-Host "Keeping existing checkout in $Directory. Update it with git pull --ff-only when ready."
+    } else {
+        Invoke-Checked git @('clone','--',$expected,$Directory)
+    }
+}
+if ($DeskRepo -and $PSCmdlet.ShouldProcess($DeskRepo,'Clone trusted Studio Desk sources and connect optional local playtest dashboard')) {
+    $desk = Join-Path $ToolsRoot 'StudioDesk'
+    Get-StudioSource $DeskRepo $desk
+    if (!(Test-Path -LiteralPath (Join-Path $desk 'Start Studio Desk.cmd'))) { throw 'Missing Studio Desk launcher.' }
+    if ($DashboardRepo) {
+        $dashboard=Join-Path $ToolsRoot 'PlaytestDashboard'
+        Get-StudioSource $DashboardRepo $dashboard
+        Invoke-Checked uv @('run','--no-project','--python','3.12','python',(Join-Path $PSScriptRoot 'connect_dashboard.py'),$Project,$dashboard)
+    }
+    Write-Host "Review the checkout, then start $desk\Start Studio Desk.cmd and connect the project folder."
+}
 if ($failures.Count) { throw ($failures -join [Environment]::NewLine) }

@@ -21,6 +21,15 @@ In the starter folder, open PowerShell. A plain check makes no changes. Choose a
 
 If local scripts are disabled, review them first. For a single invocation use `powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1` with the same switches. Do not change the machine-wide execution policy.
 
+## Hybrid workspace
+
+[Connect a private team portal](TEAM.md) to share selected reviews from Studio Desk or the standalone publisher. Keep build and agent execution local and collect external playtests through your existing authenticated service.
+
+~~~powershell
+.\setup.ps1 -Project 'D:\Projects\Example' -TeamRepo 'YOUR-ORG/example-reviews' -WhatIf
+.\setup.ps1 -Project 'D:\Projects\Example' -TeamRepo 'YOUR-ORG/example-reviews'
+~~~
+
 ## Scope
 
 - **Install** uses [WinGet](https://aka.ms/getwinget) to install missing entries from programs.json. Review vendor agreements and elevation prompts. Installs Git, LFS, GitHub CLI, uv, Python 3.12, FFmpeg, Blender 5.1.1, Visual Studio 2026 Community with game development C++ and Windows SDK, Epic Games Launcher, Steam, SteamCMD, Codex CLI, Claude Code and T3 Code. A compatible existing application may be reused. It does not upgrade existing software. Restart the shell after new tools change PATH and rerun the check. For existing Visual Studio installations use Modify for missing workloads. Verify your eligibility for Community or supply a licensed installation.

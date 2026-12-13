@@ -21,6 +21,13 @@ cd game-project-starter</pre>
 <h2>03 &nbsp; Account settings</h2>
 <p>Use Claude Code’s browser login for a subscription. Skip the optional Anthropic API key unless you use API billing. Choose only the services you use. Enter keys in the local encrypted prompt. Skip optional fields with Enter. Official account pages open separately.</p>
 <p><a href="https://aistudio.google.com/apikey">Gemini</a> · <a href="https://platform.tripo3d.ai/">Tripo</a> · <a href="https://elevenlabs.io/app/settings/api-keys">ElevenLabs</a> · <a href="https://supabase.com/dashboard/account/tokens">Supabase</a> · <a href="https://sentry.io/settings/account/auth-tokens/">Sentry</a> · <a href="https://partner.steamgames.com/">Steamworks</a></p>
+<h2>04 &nbsp; Connect a private team portal</h2>
+<p>Keep the project, agent controls, builds and raw playtest data on the workstation. Testers use your authenticated feedback service. Team members read selected reviews through GitHub with their own accounts.</p>
+<p>Create a <a href="https://github.com/new">private repository</a> with a README and a main branch. Check organization access before sharing. Replace the sample folder and repository on each workstation.</p>
+<pre>gh auth login
+.\setup.ps1 -Project 'D:\Projects\Example' -TeamRepo 'YOUR-ORG/example-reviews' -WhatIf
+.\setup.ps1 -Project 'D:\Projects\Example' -TeamRepo 'YOUR-ORG/example-reviews'</pre>
+<p>Connecting uploads nothing. Teams with source access can also use <code>-DeskRepo</code> and <code>-DashboardRepo</code> to install the local workspace and connect live playtests. <a href="https://github.com/pompeiic/game-project-starter/blob/main/TEAM.md">Review the sharing workflow and safety checks →</a></p>
 <h2>Five skills for day one</h2><ol>
 <li><b>playtest-triage</b> · Align evidence with the session clock.</li>
 <li><b>change-review</b> · Trace a failure from input to visible outcome.</li>

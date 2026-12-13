@@ -12,3 +12,8 @@ jobs:
       - name: Verify templates and local credential storage
         shell: powershell
         run: ./tests/verify.ps1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check team sharing offline
+        run: python -m unittest discover -s tests -p test_team.py
