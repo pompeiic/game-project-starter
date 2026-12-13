@@ -50,7 +50,7 @@ function Sync-ToolPath {
 if ($Project) {
     $Project=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Project)
 }
-if ($DashboardRepo -and (!$DeskRepo -or !$Project)) { throw 'Use -DashboardRepo with -DeskRepo and -Project.' }
+if ($DashboardRepo -and !$Project) { throw 'Use -DashboardRepo with -Project.' }
 foreach ($remote in @($DeskRepo,$DashboardRepo)) {
     if ($remote -and $remote -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]{0,38}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$') { throw 'Use OWNER/REPO for the source repositories.' }
     if ($remote -and $remote -eq $TeamRepo) {throw 'Use a separate repository for snapshots.'}
@@ -133,9 +133,12 @@ function Get-StudioSource([string]$Remote,[string]$Directory) {
         Invoke-Checked git @('clone','--',$expected,$Directory)
     }
 }
-if ($DeskRepo -and $PSCmdlet.ShouldProcess($DeskRepo,'Clone trusted Studio Desk sources and connect optional local playtest dashboard')) {
+Write-Host "Studio Desk is included. Open $PSScriptRoot\Start Studio Desk.cmd"
+if (($DeskRepo -or $DashboardRepo) -and $PSCmdlet.ShouldProcess('Studio Desk','Connect trusted Desk sources or dashboard')) {
+    if ($DeskRepo) {
     $desk = Join-Path $ToolsRoot 'StudioDesk'
     Get-StudioSource $DeskRepo $desk
+    } else { $desk = Join-Path $PSScriptRoot 'studio-desk' }
     if (!(Test-Path -LiteralPath (Join-Path $desk 'Start Studio Desk.cmd'))) { throw 'Missing Studio Desk launcher.' }
     if ($DashboardRepo) {
         $dashboard=Join-Path $ToolsRoot 'PlaytestDashboard'

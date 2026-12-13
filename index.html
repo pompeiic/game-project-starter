@@ -6,6 +6,11 @@
 <p>Clone in PowerShell to receive updates with Git. Choose Use this template on GitHub to start an independent copy.</p>
 <pre>git clone https://github.com/pompeiic/game-project-starter.git
 cd game-project-starter</pre>
+<h2>Open Studio Desk</h2>
+<p>The clone includes a local workspace for design, tasks, screenshots and playtest reviews. Double-click <strong>Start Studio Desk.cmd</strong> in the starter folder or run this in PowerShell.</p>
+<pre>&amp; '.\Start Studio Desk.cmd'</pre>
+<p>Accept the optional uv installation if needed. Keep the console open. Choose Add project, then Start walkthrough. No game engine or account is required. Install the app from Edge or Chrome for a desktop shortcut.</p>
+<p><a href="https://github.com/pompeiic/game-project-starter/tree/main/studio-desk">Browse Studio Desk and phone setup →</a></p>
 <h2>01 &nbsp; Check your tools</h2>
 <p>Review the scripts in your clone. The first command only checks what is installed. Replace the sample folder with your project path.</p>
 <pre>.\setup.ps1
@@ -27,7 +32,7 @@ cd game-project-starter</pre>
 <pre>gh auth login
 .\setup.ps1 -Project 'D:\Projects\Example' -TeamRepo 'YOUR-ORG/example-reviews' -WhatIf
 .\setup.ps1 -Project 'D:\Projects\Example' -TeamRepo 'YOUR-ORG/example-reviews'</pre>
-<p>Connecting uploads nothing. Teams with source access can also use <code>-DeskRepo</code> and <code>-DashboardRepo</code> to install the local workspace and connect live playtests. <a href="https://github.com/pompeiic/game-project-starter/blob/main/TEAM.md">Review the sharing workflow and safety checks →</a></p>
+<p>Connecting uploads nothing. Use <code>-DashboardRepo</code> with a trusted dashboard repository to connect live playtests. <code>-DeskRepo</code> selects an alternative Desk checkout. <a href="https://github.com/pompeiic/game-project-starter/blob/main/TEAM.md">Review the sharing workflow and safety checks →</a></p>
 <h2>Five skills for day one</h2><ol>
 <li><b>playtest-triage</b> · Align evidence with the session clock.</li>
 <li><b>change-review</b> · Trace a failure from input to visible outcome.</li>

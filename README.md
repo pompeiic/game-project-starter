@@ -9,6 +9,20 @@ cd game-project-starter
 
 [Setup guide](https://pompeiic.github.io/game-project-starter/) · [Fab catalogue](https://pompeiic.github.io/game-project-starter/library.html)
 
+## Download and start Studio Desk
+
+Studio Desk comes with this clone. Double-click **Start Studio Desk.cmd** in the top folder. You can also use PowerShell.
+
+~~~powershell
+& '.\Start Studio Desk.cmd'
+~~~
+
+The launcher offers to install uv if missing. The first run downloads Python and the locked dependencies. Leave the console open and go to [Studio Desk](http://127.0.0.1:45831/). No Unreal Engine, T3 account, private clone or API key is required for the local board. Choose **Add project** and connect a trusted folder or start with an idea. Select **Start walkthrough** on Overview.
+
+For an app icon choose Install app in Edge or Chrome. This shortcut still uses the local server. Close the server before updating with `git pull --ff-only`. Your private data stays under %LOCALAPPDATA%\\StudioDesk. Keep project files, accounts and feedback out of the starter repository. See the [Desk guide](studio-desk/README.md) for private dashboards, optional integrations and mobile access.
+
+## Full development setup
+
 Edit programs.json to change installed applications. Keep detection and installation switches in setup.ps1, provider prompts in accounts.ps1 and reusable files in template. Run `powershell -NoProfile -ExecutionPolicy Bypass -File tests/verify.ps1` in a clone before pushing changes. The starter can be used without the game repository.
 
 In the starter folder, open PowerShell. A plain check makes no changes. Choose a project outside this starter. A fresh checkout should have Git and Git LFS active before pulling large binary assets.

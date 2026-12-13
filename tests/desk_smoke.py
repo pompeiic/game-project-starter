@@ -1,0 +1,66 @@
+"""Validate the bundled Desk against a blank store, without a project checkout."""
+
+import os, sys, tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "studio-desk"))
+
+
+def run():
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ["STUDIO_HOME"] = folder
+        import studio, reviews
+
+        client = studio.app.test_client()
+        origin = studio.ORIGIN
+        assert client.get("/api/projects", base_url=origin).json["projects"] == []
+        response = client.post(
+            "/api/projects",
+            base_url=origin,
+            headers={"Origin": origin},
+            json={
+                "name": "First game",
+                "idea": "Find the lost sheep",
+                "milestones": "First encounter",
+            },
+        )
+        route = "/api/" + response.json["id"]
+        p = client.get(route, base_url=origin).json
+        assert p["tasks"] and p["docs"] and not p["dashboard"]
+        assert client.get(route + "/feedback", base_url=origin).json["rows"] == []
+        for item in (
+            "/",
+            "/tokens.css",
+            "/guide.js",
+            "/desk.webmanifest",
+            "/desk-icon/192.png",
+        ):
+            assert client.get(item, base_url=origin).status_code == 200
+        root = Path(folder)
+        cfg = {
+            "root": folder,
+            "revision": "a" * 40,
+            "engine": str(root / "UnrealEditor.exe"),
+        }
+        assert not reviews.module_name(cfg)
+        (root / "Example.uproject").touch()
+        assert reviews.module_name(cfg) == "Example"
+        assert not reviews.packet(
+            p,
+            p["tasks"][0],
+            {"previews": {p["tasks"][0].get("code") or p["tasks"][0]["id"]: cfg}},
+        )["ready"]
+        key = p["tasks"][0].get("code") or p["tasks"][0]["id"]
+        studio.config["projects"] = {p["path"]: {"previews": {key: cfg}}}
+        for folder_name in (str(root), str(root / "missing")):
+            cfg["root"] = folder_name
+            result = client.get(route, base_url=origin)
+            assert (
+                result.status_code == 200
+                and not result.json["previewInfo"][p["tasks"][0]["id"]]["ready"]
+            )
+        print("Desk smoke passed")
+
+
+if __name__ == "__main__":
+    run()

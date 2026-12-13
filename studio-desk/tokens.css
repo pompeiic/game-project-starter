@@ -1,0 +1,10 @@
+:root {
+    color-scheme: dark;
+    --base: #11151b;
+    --panel: #1b212a;
+    --line: #2c333d;
+    --ink: #f2f4f6;
+    --sub: #a1adba;
+    --mint: #ade3bd;
+    font: 14px/1.5 "Segoe UI", sans-serif
+}
