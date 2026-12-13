@@ -73,7 +73,19 @@ def register(
         folder.mkdir(parents=True, exist_ok=True)
         (folder / (key + ".jpg")).write_bytes(buffer.getvalue())
         cfg["captures"].append({"label": label, "id": key})
-    opts.setdefault("previews", {})[task] = cfg
+    previews = opts.setdefault("previews", {})
+    previous = previews.get(task, {})
+    if previous.get("root") and Path(previous["root"]) != root:
+        history = opts.setdefault("feedbackHistory", {})
+        label = task + " · " + previous.get("revision", "")[:10]
+        history[label] = {
+            "root": previous["root"],
+            "revision": previous.get("revision", ""),
+        }
+    for label, record in list(opts.get("feedbackHistory", {}).items()):
+        if Path(record["root"]) == root:
+            del opts["feedbackHistory"][label]
+    previews[task] = cfg
     if path.exists():
         shutil.copyfile(path, home / "before-preview.json")
     tmp = home / "sources-preview.tmp"

@@ -52,11 +52,16 @@ def reviewed(p):
     return Path(settings(p).get("design", p["path"]))
 
 
+def feedback_roots(p):
+    opts = settings(p)
+    return {**opts.get("feedbackHistory", {}), **opts.get("previews", {})}
+
+
 def local_reports(p, force=False):
     with lock:
         if force or p["id"] not in report_cache:
             rows, skipped = production.reports(Path(p["path"]))
-            for label, preview in settings(p).get("previews", {}).items():
+            for label, preview in feedback_roots(p).items():
                 if not preview.get("root"):
                     continue
                 folder = Path(preview["root"]).resolve()
@@ -1006,9 +1011,7 @@ def report_picture(pid, key):
     r = local_reports(p)[0].get(key)
     if not r:
         abort(404)
-    folder = (
-        settings(p).get("previews", {}).get(r.get("preview"), {}).get("root", p["path"])
-    )
+    folder = feedback_roots(p).get(r.get("preview"), {}).get("root", p["path"])
     blob = production.screenshot(r["shot"], Path(folder).resolve())
     if not blob:
         abort(404)
