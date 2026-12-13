@@ -3,7 +3,6 @@
 param(
     [string]$Project,
     [switch]$Install,
-    [switch]$Motion,
     [switch]$BlenderMcp,
     [switch]$ConfigureKeys,
     [switch]$SignIn,
@@ -80,21 +79,6 @@ if ($Install -and $PSCmdlet.ShouldProcess('Python and Git LFS','Configure')) {
     if ($uv) { Invoke-Checked $uv.Source @('python','install','3.12') } else { $failures.Add('uv unavailable. Restart PowerShell and rerun.') }
     if (Get-Command git.exe -ErrorAction SilentlyContinue) { Invoke-Checked 'git' @('lfs','install','--skip-repo') }
     if ($Project) { & (Join-Path $PSScriptRoot 'start.ps1') -Destination $Project }
-}
-if ($Motion -and $PSCmdlet.ShouldProcess($ToolsRoot,'Prepare MotionBricks with pinned revision and isolated Python')) {
-    if (!(Get-Command nvidia-smi -ErrorAction SilentlyContinue)) { throw 'MotionBricks requires an NVIDIA GPU and compatible driver.' }
-    $mb=Join-Path $ToolsRoot 'motionbricks'
-    $revision='54fc563aeaaf819a753d72cc9fdc6713989cdd43'
-    if (!(Test-Path -LiteralPath $mb)) {
-        [void][IO.Directory]::CreateDirectory($mb)
-        Invoke-Checked git @('-C',$mb,'init')
-        Invoke-Checked git @('-C',$mb,'remote','add','origin','https://github.com/NVlabs/motionbricks.git')
-        Invoke-Checked git @('-C',$mb,'fetch','--depth','1','origin',$revision)
-        Invoke-Checked git @('-C',$mb,'checkout','--detach',$revision)
-    }
-    if ((& git -C $mb rev-parse HEAD) -ne $revision -or (& git -C $mb status --porcelain)) { throw 'Unexpected MotionBricks checkout. Choose another -ToolsRoot.' }
-    Invoke-Checked git @('-C',$mb,'lfs','pull')
-    Invoke-Checked uv @('sync','--directory',$mb,'--python','3.12','--frozen')
 }
 if ($BlenderMcp -and $PSCmdlet.ShouldProcess($Project,'Register project-specific Blender server in Codex CLI')) {
     $blender = Find-Program ($programs | Where-Object name -eq 'Blender')
