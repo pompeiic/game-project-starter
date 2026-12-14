@@ -9,6 +9,7 @@ param(
     [string]$DashboardRepo,
     [switch]$Install,
     [switch]$BlenderMcp,
+    [switch]$GameTools,
     [switch]$ConfigureKeys,
     [switch]$SignIn,
     [switch]$FabCatalogue,
@@ -61,6 +62,7 @@ foreach ($remote in @($DeskRepo,$DashboardRepo)) {
 if ($TeamRepo -and (!$Project -or $TeamRepo -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]{0,38}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$')) {
     throw 'Specify -Project and -TeamRepo OWNER/PRIVATE-REPO.'
 }
+if ($GameTools -and !$Project) { throw 'Specify -Project for GameTools.' }
 if ($BlenderMcp -and !$Project) { throw 'Specify -Project for Blender MCP.' }
 if ($Install -and !(Get-Command winget -ErrorAction SilentlyContinue)) { throw 'Install Windows App Installer from https://aka.ms/getwinget first.' }
 foreach ($app in $programs) {
@@ -103,7 +105,10 @@ if ($Install -and $PSCmdlet.ShouldProcess('Python and Git LFS','Configure')) {
         & (Join-Path $PSScriptRoot 'start.ps1') @starterOptions
     }
 }
-if ($BlenderMcp -and $PSCmdlet.ShouldProcess($Project,'Register project-specific Blender server in Codex CLI')) {
+# Keep project tools outside source control. T3 registration belongs to its project MCP API.
+$prepareTools = $GameTools -or ($Install -and $Project)
+$bridgeReady = $false
+if (($BlenderMcp -or $prepareTools) -and $PSCmdlet.ShouldProcess($Project,'Prepare background Blender bridge')) {
     $blender = Find-Program ($programs | Where-Object name -eq 'Blender')
     if (!$blender -or !$uv -or !(Test-Path -LiteralPath $Project -PathType Container)) { throw 'Missing Blender, uv or project folder.' }
     $target = Join-Path $ToolsRoot 'blender-v1'
@@ -112,8 +117,27 @@ if ($BlenderMcp -and $PSCmdlet.ShouldProcess($Project,'Register project-specific
         $src=Join-Path $PSScriptRoot "blender\$file"
         $dst=Join-Path $target $file
         if (!(Test-Path -LiteralPath $dst)) { [IO.File]::Copy($src,$dst,$false) }
-        if ((Get-FileHash -LiteralPath $src).Hash -ne (Get-FileHash -LiteralPath $dst).Hash) { throw 'Different Blender bridge already present. Choose a separate -ToolsRoot.' }
+        # A Git checkout may have converted LF to CRLF. Any code difference is still a conflict.
+        if ([IO.File]::ReadAllText($src).Replace("`r`n","`n") -cne [IO.File]::ReadAllText($dst).Replace("`r`n","`n")) {
+            throw 'Different Blender bridge already present. Choose a separate -ToolsRoot.'
+        }
     }
+    $bridgeReady = $true
+    if ($prepareTools) {
+        $envRoot=Join-Path $ToolsRoot 'game-tools-v1'
+        $python=Join-Path $envRoot 'Scripts\python.exe'
+        if (!(Test-Path -LiteralPath $python -PathType Leaf)) {
+            Invoke-Checked $uv.Source @('venv','--python','3.12',$envRoot)
+        }
+        Invoke-Checked $uv.Source @('pip','install','--python',$python,'--only-binary',':all:','--require-hashes','-r',(Join-Path $PSScriptRoot 'game-tools\requirements.txt'))
+        $server=Join-Path $target 'server.py'
+        Invoke-Checked $python @('-I',(Join-Path $PSScriptRoot 'game-tools\check.py'),$server,$blender)
+        Write-Host "UI test interpreter and Blender MCP command = $python"
+        Write-Host "Blender MCP arguments (each a separate value) = -I | $server | $Project | $blender"
+        Write-Host 'Use the project MCP settings in T3. No global server was added.'
+    }
+}
+if ($BlenderMcp -and ($bridgeReady -or $WhatIfPreference) -and $PSCmdlet.ShouldProcess($Project,'Register project-specific Blender server in Codex CLI')) {
     $name='blender-'+((Split-Path -Leaf $Project) -replace '[^a-zA-Z0-9_-]','-')
     $cmd=@('run','--script',(Join-Path $target 'server.py'),$Project,$blender)
     $known=(& codex mcp list --json | ConvertFrom-Json) | Where-Object name -eq $name

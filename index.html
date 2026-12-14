@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Project starter · Windows</title>
 <style>body{background:#f6f5ee;color:#153b35;max-width:820px;margin:5vw auto;padding:1.4rem;font:17px/1.58 system-ui}h1{font:clamp(38px,7vw,72px)/1 Georgia;margin:.4em 0}h2{font:30px Georgia;margin:1.5em 0 .4em}li{padding:.65rem 0;border-top:1px solid #becdc3}pre{padding:1rem;background:#153b35;color:#fff;overflow:auto;font-size:14px}small{letter-spacing:.13em}a{color:#145344}a.repo{display:inline-block;background:#15564a;padding:.7rem 1.1rem;color:white;border-radius:6px;text-decoration:none}code{overflow-wrap:anywhere}</style>
 <small>FIELD GUIDE &nbsp; / &nbsp; WINDOWS 11</small><h1>Set up a game project.</h1>
-<p>Check your workstation, install missing tools and start with five reusable skills. The setup runs on your PC. This page never asks for credentials.</p>
+<p>Check your workstation, install missing tools and start with the project skills. The setup runs on your PC. This page never asks for credentials.</p>
 <a class="repo" href="https://github.com/pompeiic/game-project-starter">Open GitHub repository ↗</a> <a style="display:inline-block;padding:12px" href="./library.html">Browse 935 Fab listings →</a>
 <p>Clone in PowerShell to receive updates with Git. Choose Use this template on GitHub to start an independent copy.</p>
 <pre>git clone https://github.com/pompeiic/game-project-starter.git
@@ -22,7 +22,9 @@ cd game-project-starter</pre>
 <p>Includes Git and LFS, GitHub CLI, uv and Python, Blender, FFmpeg, Visual Studio C++, Epic Games Launcher, Steam and SteamCMD, Codex CLI, Claude Code and T3 Code. Existing project files are preserved. Run the check again after setup.</p>
 <p>Install Unreal Engine 5.8 through Epic. In Visual Studio verify the game development workload and Windows SDK. Refresh your <a href="https://www.fab.com/library">Fab library</a> before exporting a local catalogue.</p>
 <pre>.\setup.ps1 -FabCatalogue</pre>
-<p>The Fab export is optional. The Blender MCP assembles local building and character parts and returns a preview.</p>
+<p>The Fab export is optional. A full project install checks Playwright with Edge and runs a Blender assembly in the background. For an existing project with Blender, Edge and uv, run only the tools step.</p>
+<pre>.\setup.ps1 -Project 'D:\Projects\Example' -GameTools</pre>
+<p>For T3, use the printed command and arguments in the current project’s MCP settings. Keep local paths private.</p>
 <h2>03 &nbsp; Account settings</h2>
 <p>Use Claude Code’s browser login for a subscription. Skip the optional Anthropic API key unless you use API billing. Choose only the services you use. Enter keys in the local encrypted prompt. Skip optional fields with Enter. Official account pages open separately.</p>
 <p><a href="https://aistudio.google.com/apikey">Gemini</a> · <a href="https://platform.tripo3d.ai/">Tripo</a> · <a href="https://elevenlabs.io/app/settings/api-keys">ElevenLabs</a> · <a href="https://supabase.com/dashboard/account/tokens">Supabase</a> · <a href="https://sentry.io/settings/account/auth-tokens/">Sentry</a> · <a href="https://partner.steamgames.com/">Steamworks</a></p>

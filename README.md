@@ -66,6 +66,21 @@ If local scripts are disabled, review them first. For a single invocation use `p
 
 The settings are Windows DPAPI ciphertext under %LOCALAPPDATA%\ProjectStarter\accounts, scoped to this Windows user and machine. Programs running as that user can decrypt them. Remove the corresponding .dpapi file to forget a saved entry. Startup does not change existing global environment variables. In a trusted PowerShell session run `.\accounts.ps1 -Activate` to populate that process and its future children. Close the shell and those children to end their access. Use `.\accounts.ps1 -ShowStatus` to check presence without displaying values. Do not put keys in URLs, the website, scripts, command arguments or source control. Provider billing and entitlement checks are separate.
 
+## Background game tools
+
+A full Windows install with `-Project` prepares a separate Python 3.12 environment under the local ProjectStarter tools folder. It installs hash-checked [Playwright](https://github.com/microsoft/playwright) and the MCP Python SDK, then checks the installed Edge browser and Blender in the background. The check uses a synthetic triangle in a temporary project and opens no desktop windows.
+
+On an existing workstation with uv, Microsoft Edge and Blender, install or verify just these tools without scaffolding a project or changing any accounts.
+
+```powershell
+.\setup.ps1 -Project 'D:\Projects\Example' -GameTools -WhatIf
+.\setup.ps1 -Project 'D:\Projects\Example' -GameTools
+```
+
+For T3, use the printed command and four arguments as a project-scoped stdio server named `blender-assembly`. The interpreter runs the local bridge with `-I`, then the server path, project folder and Blender executable. Keep those absolute paths on the workstation. Setup leaves T3 registration to the project coordinator. Codex CLI registration remains an independent option. Browser tests cover HTML concepts. Check a native game in its engine.
+
+To update versions, edit `game-tools/requirements.in` and regenerate with `uv pip compile game-tools/requirements.in --python-version 3.12 --python-platform windows --no-header --no-annotate --only-binary=:all: --generate-hashes -o game-tools/requirements.txt`. Rerun the isolated check. Use a separate tools root when testing incompatible bridge changes.
+
 ## Blender assembly
 
 -BlenderMcp with -Project copies the versioned server under %LOCALAPPDATA%\ProjectStarter and registers a project-named server in the Codex CLI profile. Registration is visible to that profile. Use the T3 project MCP settings for T3-hosted clients, with the same uv executable and arguments. Only configure one copy per client. The first run downloads the MCP Python SDK with uv. Use -BlenderPath for a custom executable.

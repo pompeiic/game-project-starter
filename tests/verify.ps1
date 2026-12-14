@@ -16,6 +16,13 @@ try {
     & (Join-Path $kit 'start.ps1') -Destination $project -PrivateGitHub -WhatIf
     if (Test-Path -LiteralPath $project) {throw 'Preview changed files'}
     & (Join-Path $kit 'start.ps1') -Destination $project
+    $tools = Join-Path $testRoot 'Tool preview'
+    & (Join-Path $kit 'setup.ps1') -Project $project -GameTools -ToolsRoot $tools -WhatIf
+    if (Test-Path -LiteralPath $tools) { throw 'Tools preview wrote files' }
+    $requirements = Get-Content -Raw (Join-Path $kit 'game-tools/requirements.txt')
+    if ($requirements -notmatch 'playwright==' -or $requirements -notmatch 'mcp==' -or $requirements -notmatch '--hash=sha256:') {
+        throw 'Missing game tool pins'
+    }
     $blocked=$false
     try { & (Join-Path $kit 'start.ps1') -Destination $project -PrivateGitHub -WhatIf }
     catch { $blocked=$_.Exception.Message -like '*empty project folder*' }
