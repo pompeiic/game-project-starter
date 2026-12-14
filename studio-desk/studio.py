@@ -752,12 +752,19 @@ def housekeeping(p):
     except (OSError, ValueError, subprocess.SubprocessError):
         rows = []
     coord = next((r for r in rows if r.get("link") == p.get("coordinator")), None)
+    # Leads the coordinator reported from other machines are archived the same way.
+    rows = rows + leads.rows(p, rows)
 
     def ask(link, message):
         desk.send(p["path"], desk.thread_id(link), message)
 
+    keep = settings(p).get("keepChats", [])
     summary = cleanup.run(
-        p, days, rows, ask if coord and not coord.get("settled") else None
+        p,
+        days,
+        rows,
+        ask if coord and not coord.get("settled") else None,
+        keep if isinstance(keep, list) else [],
     )
     with lock:
         p["lastCleanup"] = {

@@ -46,7 +46,7 @@ def rows(p, local):
     have = {r.get("link") for r in local}
     out = []
     for link, x in (p.get("leads") or {}).items():
-        if link in have:
+        if link in have or x.get("archived"):
             continue
         status = STATES.get(x.get("state"), "unknown")
         if status == "running" and _age(x.get("updatedAt")) > STALE:

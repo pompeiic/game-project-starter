@@ -6,8 +6,10 @@ and nothing in it changed for `cleanupDays` days (sources.json, default 3, 0 tur
 Linked folders inside it (for example Content/ThirdParty junctions to the real art packs) are
 unhooked first, so removing the workspace never touches what they point to.
 
-T3's command line can't archive conversations. Finished agent chats are therefore listed for the
-project's coordinator, which archives them with its T3 tools; each chat is asked for once.
+T3's command line can't archive conversations. Finished agent chats (whoever started them, on any
+machine) are therefore listed for the project's coordinator, which archives them with its T3
+tools; each chat is asked for once. The coordinator and the chats named in `keepChats`
+(sources.json, titles or links) are never listed.
 """
 
 import os
@@ -132,9 +134,25 @@ def restore(unhooked):
         )
 
 
-def finished_chats(p, rows):
-    """Local agent chats of Done tasks whose work is in the game and that aren't archived yet."""
+def kept(row, keep):
+    """A standing chat the director keeps, named by title or link in keepChats."""
+    names = {str(k).strip().casefold() for k in keep or () if str(k).strip()}
+    return (
+        str(row.get("title", "")).strip().casefold() in names
+        or str(row.get("link", "")).casefold() in names
+    )
+
+
+def finished_chats(p, rows, keep=()):
+    """Agent chats of Done tasks whose work is in the game and that aren't archived yet.
+
+    Any agent counts: one Studio Desk started, one the coordinator started on this PC, or a
+    lead the coordinator reported from another machine. The coordinator and standing chats
+    (keepChats) stay.
+    """
     by_link = {r.get("link"): r for r in rows}
+    # A chat that still serves another open task stays.
+    open_links = {t.get("link") for t in p["tasks"] if t["lane"] != "Done"}
     out = []
     for t in p["tasks"]:
         row = by_link.get(t.get("link"))
@@ -143,31 +161,42 @@ def finished_chats(p, rows):
             t["lane"] == "Done"
             and row
             and not row.get("settled")
-            and not row.get("remoteMachine")
+            and not row.get("parentThreadId")
             and desk.state(row) in ("finished", "stopped")
             and m.get("state", "merged") in ("merged", "unknown")
             and t.get("link") != p.get("coordinator")
-            # Only chats Studio Desk started; long-running leads stay as they are.
-            and str(row.get("title", "")).startswith("Desk-")
+            and t.get("link") not in open_links
+            and not kept(row, keep)
             and not t.get("archiveAsked")
         ):
-            out.append(t)
+            out.append((t, row))
     return out[:20]
 
 
 def archive_message(chats):
+    def line(t, row):
+        where = row.get("remoteMachine")
+        return (
+            "- "
+            + t["title"]
+            + ": "
+            + t["link"]
+            + (" (on " + where + ")" if where else "")
+        )
+
     return "\n".join(
         [
             "Studio Desk housekeeping: these agent conversations are finished and their work "
-            "is in the game. Please archive (settle) them in T3 so they leave the list. Don't "
-            "change anything else.",
+            "is in the game. Please archive them with your T3 tools (organize each with action "
+            "archive; for another machine pass its environmentId) so they leave the list. "
+            "Don't change anything else.",
             "",
-            *("- " + t["title"] + ": " + t["link"] for t in chats),
+            *(line(t, row) for t, row in chats),
         ]
     )
 
 
-def run(p, days, rows=None, send=None):
+def run(p, days, rows=None, send=None, keep=()):
     """Clean one project. Returns a summary for the page. Never holds the board lock."""
     summary = {"removed": [], "kept": [], "freed": 0, "archive": 0, "problem": ""}
     if not _running.acquire(blocking=False):
@@ -187,11 +216,15 @@ def run(p, days, rows=None, send=None):
                 summary["removed"].append(tree.name)
                 summary["freed"] += freed
         coord = p.get("coordinator", "")
-        chats = finished_chats(p, rows or []) if send and coord else []
+        chats = finished_chats(p, rows or [], keep) if send and coord else []
         if chats:
             try:
                 send(coord, archive_message(chats))
-                for t in chats:
+                for t, row in chats:
+                    # A reported lead leaves the Agents page once its chat is archived.
+                    lead = (p.get("leads") or {}).get(t["link"])
+                    if lead is not None and row.get("remoteMachine"):
+                        lead["archived"] = board.quality.now()
                     t["archiveAsked"] = board.quality.now()
                 summary["archive"] = len(chats)
             except Exception as e:  # noqa: BLE001 - housekeeping must never break the page
