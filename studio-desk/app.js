@@ -836,7 +836,8 @@ function agentView() {
     const order = x => ['waiting', 'working'].includes(x.state) ? 0 : 1
     const rows = agents.filter(x => !x.settled).sort((a, b) => order(a) - order(b))
     const busy = x => ['working', 'waiting'].includes(x.state)
-    page.innerHTML = head('Agents', online ? 'Agent conversations in T3 for this project. Busy agents show their latest message and update every few seconds.' : 'T3 isn’t reachable for this folder. The board still works.') + '<div class="list">' + rows.map(x => '<div class="row"><a class="item" target="_blank" rel="noopener" href="' + esc(x.link) + '"><i class="dot' + (x.state === 'working' ? ' live' : '') + '" style="--c:' + (busy(x) ? colors[3] : colors[0]) + '"></i><div><h3>' + esc(x.title) + (x.link === p.coordinator ? ' <span class="tag" style="--c:#ade3bd" data-tip="Plans the work, starts the agents and merges approved work.">Coordinator</span>' : '') + '</h3>' + (busy(x) ? '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p><p class="liveMeta">' + esc(liveMeta(x)) + '</p>' : '<p>' + esc([x.remoteMachine ? 'On ' + x.remoteMachine : x.model, x.updatedAt && 'Last active ' + ago(x.updatedAt)].filter(Boolean).join(' · ')) + '</p>') + '</div>' + badge(agentBadges[x.state] || agentBadges.unknown) + ' ↗</a>' + (p.tasks.some(t => t.link === x.link) ? '<button data-a="linked" data-id="' + agents.indexOf(x) + '" data-tip="Open the task this agent works on.">View task</button>' : '<button data-a="track" data-id="' + agents.indexOf(x) + '" data-tip="Makes a new task linked to this conversation.">＋ Add to board</button>') + '</div>').join('') + '</div>'
+    const tidy = p.lastCleanup ? 'Last cleanup ' + ago(p.lastCleanup.date) + ': ' + p.lastCleanup.removed + (p.lastCleanup.removed === 1 ? ' workspace' : ' workspaces') + ' removed, ' + (p.lastCleanup.freed / 1e9).toFixed(1) + ' GB freed.' : 'Workspaces of finished agents are removed a few days after their work is in the game.'
+    page.innerHTML = head('Agents', online ? 'Agent conversations in T3 for this project. Busy agents show their latest message and update every few seconds.' : 'T3 isn’t reachable for this folder. The board still works.', p.mobile ? '' : '<button data-a="cleanUp" data-tip="Removes agent workspaces whose work is merged into the main version, have no uncommitted files and weren’t used for a few days. Linked art folders are left alone.">Clean up workspaces</button>') + '<p class="sub agentsTidy">' + esc(tidy) + '</p>' + '<div class="list">' + rows.map(x => '<div class="row"><a class="item" target="_blank" rel="noopener" href="' + esc(x.link) + '"><i class="dot' + (x.state === 'working' ? ' live' : '') + '" style="--c:' + (busy(x) ? colors[3] : colors[0]) + '"></i><div><h3>' + esc(x.title) + (x.link === p.coordinator ? ' <span class="tag" style="--c:#ade3bd" data-tip="Plans the work, starts the agents and merges approved work.">Coordinator</span>' : '') + '</h3>' + (busy(x) ? '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p><p class="liveMeta">' + esc(liveMeta(x)) + '</p>' : '<p>' + esc([x.remoteMachine ? 'On ' + x.remoteMachine : x.model, x.updatedAt && 'Last active ' + ago(x.updatedAt)].filter(Boolean).join(' · ')) + '</p>') + '</div>' + badge(agentBadges[x.state] || agentBadges.unknown) + ' ↗</a>' + (p.tasks.some(t => t.link === x.link) ? '<button data-a="linked" data-id="' + agents.indexOf(x) + '" data-tip="Open the task this agent works on.">View task</button>' : '<button data-a="track" data-id="' + agents.indexOf(x) + '" data-tip="Makes a new task linked to this conversation.">＋ Add to board</button>') + '</div>').join('') + '</div>'
 }
 
 function specialists(question = '', doc = '') {
@@ -903,6 +904,26 @@ document.addEventListener('click', async e => {
             search.value = '';
             read(id);
             break
+        case 'cleanUp': {
+            b.disabled = true
+            b.textContent = 'Cleaning up…'
+            try {
+                const r = await api(url('/cleanup'), {})
+                if (r.off) warn('Cleanup is turned off for this project (cleanupDays in sources.json).')
+                else warn(r.problem || (r.removed.length ? 'Removed ' + r.removed.length + (r.removed.length === 1 ? ' workspace' : ' workspaces') + ', freed ' + (r.freed / 1e9).toFixed(1) + ' GB.' : 'Nothing to remove yet.') + (r.archive ? ' Asked your coordinator to archive ' + r.archive + ' finished chats.' : ''))
+                if (!r.off && !r.problem) p.lastCleanup = {
+                    date: new Date().toISOString(),
+                    removed: r.removed.length,
+                    freed: r.freed,
+                    archive: r.archive
+                }
+                agentView()
+            } finally {
+                b.disabled = false
+                b.textContent = 'Clean up workspaces'
+            }
+            break
+        }
         case 'track': {
             const x = agents[+id];
             await save({

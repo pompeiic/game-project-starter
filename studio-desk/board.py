@@ -622,6 +622,8 @@ def integrate_message(p, base, publish):
             "the game and delete scratch files such as logs and screenshots. Studio Desk checks "
             "this to confirm your work arrived."
         ),
+        "7. When your work is in the game, archive (settle) this T3 conversation with your T3 "
+        "tools, so it leaves the list.",
         "If a step fails, stop and say in plain words what blocks it.",
         "",
         (
@@ -689,6 +691,7 @@ def coordinator_message(p, t, merge, publish):
             "say so."
         ),
         "Tell the creative director in plain words when it's in the game and what you checked.",
+        "Then archive (settle) the agent's T3 conversation, so it leaves the list.",
     ]
     return "\n".join(lines)
 

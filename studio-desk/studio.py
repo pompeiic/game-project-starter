@@ -18,6 +18,7 @@ from PIL import Image, ImageOps
 from waitress import serve
 
 import board
+import cleanup
 import companion
 import coordinator
 import delivery
@@ -738,6 +739,52 @@ def queue_ready(p):
     return ready
 
 
+def housekeeping(p):
+    """Remove finished agent workspaces and ask the coordinator to archive finished chats."""
+    days = settings(p).get("cleanupDays", cleanup.DAYS)
+    if not isinstance(days, int) or isinstance(days, bool) or days <= 0:
+        return {"off": True, "removed": [], "kept": [], "freed": 0, "archive": 0}
+    try:
+        rows = desk.threads(p["path"])
+    except (OSError, ValueError, subprocess.SubprocessError):
+        rows = []
+    coord = next((r for r in rows if r.get("link") == p.get("coordinator")), None)
+
+    def ask(link, message):
+        desk.send(p["path"], desk.thread_id(link), message)
+
+    summary = cleanup.run(
+        p, days, rows, ask if coord and not coord.get("settled") else None
+    )
+    with lock:
+        p["lastCleanup"] = {
+            "date": quality.now(),
+            "removed": len(summary["removed"]),
+            "freed": summary["freed"],
+            "archive": summary["archive"],
+        }
+        save()
+    return summary
+
+
+def housekeeper():
+    """Clean every project an hour after start, then every 6 hours."""
+    time.sleep(3600)
+    while True:
+        for p in list(state["projects"].values()):
+            try:
+                housekeeping(p)
+            except Exception:  # noqa: BLE001 - housekeeping must never stop the server
+                pass
+        time.sleep(6 * 3600)
+
+
+@app.post("/api/<pid>/cleanup")
+def clean_up(pid):
+    check(not request.environ.get("desk.mobile"), "Clean up from your PC.")
+    return jsonify(housekeeping(get(pid)))
+
+
 def background(fn, *args):
     """Run work that may take a minute, such as starting an agent, without holding a request."""
     threading.Thread(target=fn, args=args, daemon=True).start()
@@ -1279,6 +1326,7 @@ if __name__ == "__main__":
 
     if len(sys.argv) > 1:
         register(Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else "")
+    threading.Thread(target=housekeeper, daemon=True).start()
     if not os.getenv("STUDIO_NO_OPEN"):
         threading.Timer(1, lambda: webbrowser.open(ORIGIN)).start()
     if phone:
