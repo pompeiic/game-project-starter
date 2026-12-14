@@ -13,6 +13,12 @@ Read the project agreement, GDD, status, decisions and relevant changes. Use the
 
 Record owner, dependencies, expected player-visible change, exact base, owned files, acceptance checks and evidence. Reserve shared interfaces, integration, documentation and final checks for one named writer. Split read-only research from writes. If two leads need the same file, assign it to one, agree an interface and queue dependent edits. Folder ownership covers its descendants. Include generated files and asset source packages.
 
+## Durable goals
+
+Preserve the director's /goal semantics. For several explicit goals use separate lead conversations when available so each has its own persistent objective. Send the full objective as /goal with player-visible outcomes and evidence requirements. Read back the goal status for each lead. A running conversation, a completed assignment or a branch push alone does not establish a durable goal. If persistence is unavailable, state that gap and retain the outstanding work under the coordinator's active goal. Never create a persistent goal for a routine request that did not ask for one.
+
+Require verification in the integrated game for each player-facing objective. Ask leads to hand off a testable revision early and keep responsibility through the evidence review. Return concrete observations from the actual build, request fixes for unmet criteria and recheck the combined result. Keep the goal open while material issues remain. Use completion criteria, not elapsed time, to judge impact.
+
 ## Automatic placement
 
 1. Inspect local and linked environments and their current load, project registration, open work, access, model availability and branch state. With T3 use t3_environment_links, t3_environment_read, t3_project_list and the appropriate thread and worktree readers. Verify the repository identity. Never match by title alone. A linked machine does not imply it has the engine, licensed content, LFS, plugins, GPU, a matching revision or permission to receive private material.
