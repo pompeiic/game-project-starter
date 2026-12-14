@@ -266,6 +266,76 @@ def check_merges(p, tasks, rows=(), limit=3):
     return found
 
 
+# A task code at the start of a title: "M5.2 Fluid action", "M3.1: Combat".
+CODE = re.compile(r"\s*([A-Za-z]{1,4}\d+(?:\.\d+)+)(?=[\s:|\-]|$)")
+
+
+def code(title):
+    m = CODE.match(str(title or ""))
+    return m.group(1).upper() if m else ""
+
+
+def _name(title):
+    return " ".join(str(title or "").split()).casefold()
+
+
+def card_for(p, title):
+    """The one open, unlinked card an agent is named after: the same code or the same title."""
+    c, name = code(title), _name(title)
+    if not name:
+        return None
+    found = [
+        t
+        for t in p["tasks"]
+        if not t.get("link")
+        and not t.get("launch")
+        and not t.get("queued")
+        and t["lane"] != "Done"
+        and ((c and code(t["title"]) == c) or _name(t["title"]) == name)
+    ]
+    return found[0] if len(found) == 1 else None
+
+
+def link_named(p, rows):
+    """Link busy agents that someone else started, often the coordinator, to their cards.
+
+    Only an agent that works or waits, isn't linked yet and names exactly one open card
+    (M5.2 ...) is linked. Studio Desk's own starts (Desk-...) are linked when they start.
+    Helper chats of a lead are skipped. An agent a card ever had, for example one you
+    unlinked or one a newer agent replaced, is never linked again by name.
+    """
+    linked = {t.get("link") for t in p["tasks"] if t.get("link")}
+    seen = {e.get("link") for t in p["tasks"] for e in t.get("events", [])}
+    changed = False
+    for r in rows:
+        link = r.get("link")
+        if (
+            not isinstance(link, str)
+            or not link.startswith(desk.LINK)
+            or link in linked
+            or link in seen
+            or link == p.get("coordinator")
+            or r.get("parentThreadId")
+            or r.get("settled")
+            or str(r.get("title", "")).startswith("Desk-")
+            or desk.state(r) not in ("working", "waiting")
+        ):
+            continue
+        t = card_for(p, r.get("title"))
+        if not t:
+            continue
+        t["link"] = link
+        # A new agent's work gets its own approval; an old merge result doesn't apply.
+        t.pop("merge", None)
+        event = {"kind": "linked", "date": quality.now(), "link": link}
+        if r.get("remoteMachine"):
+            event["machine"] = r["remoteMachine"]
+        t.setdefault("events", []).append(event)
+        linked.add(link)
+        changed = True
+    return changed
+
+
 def reconcile(p, rows, checked=None):
     """Keep linked tasks in step with their agents and return a state per task.
 

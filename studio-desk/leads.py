@@ -124,16 +124,25 @@ def attach(app, projects, task, check, field, lock, save):
                 linked = t["id"]
                 p["rev"] += 1
             elif want:
-                t = next(
-                    (
-                        x
-                        for x in p["tasks"]
-                        if want in (x["id"], x.get("code")) and not x.get("link")
-                    ),
-                    None,
+                found = [
+                    x
+                    for x in p["tasks"]
+                    if not x.get("link")
+                    and not x.get("launch")
+                    and not x.get("queued")
+                    and x["lane"] != "Done"
+                    and (
+                        want in (x["id"], x.get("code"))
+                        or want.upper() == board.code(x["title"])
+                    )
+                ]
+                t = found[0] if len(found) == 1 else None
+                check(
+                    t,
+                    "No single open, unlinked task with that id or code. Send its id.",
                 )
-                check(t, "No unlinked task with that id or code.")
                 t["link"] = link
+                t.pop("merge", None)
                 t.setdefault("events", []).append(
                     {
                         "kind": "linked",

@@ -646,8 +646,11 @@ def agents(pid):
     # Approved work that never reached the game is found once per task.
     merges = board.check_merges(p, list(p["tasks"]), rows)
     with lock:
+        # Agents the coordinator started join the cards they are named after (M5.2 ...).
+        named = board.link_named(p, rows)
         # Linked tasks follow their agents: working means In progress, finished means Review.
         states, changed = board.reconcile(p, rows, merges)
+        changed = changed or named
         # The coordinator is a project role: found from the board when nobody picked one.
         if coordinator.ensure(p, rows):
             save()
