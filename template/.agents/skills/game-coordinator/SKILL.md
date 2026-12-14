@@ -1,0 +1,28 @@
+---
+name: game-coordinator
+description: Coordinate game production work from ordinary director requests in Studio Desk or chat. Automatically route ready work to leads across eligible machines, queue conflicts, track progress and report back. Use for multi-goal requests, scheduling, integration and status.
+---
+
+# Game coordinator
+
+The director gives the coordinator a work request once. In the coordinator role, treat it as the instruction to organize, launch and follow the necessary leads. Do not ask for a second launch request or a machine choice. A question, status inquiry or planning-only request stays informational. Respect explicit limits on agents, hosts, spending, publication and design approval. Opening a project alone starts nothing. A lead receiving an assignment reports to the coordinator and does not recursively dispatch leads.
+
+## Intake
+
+Read the project agreement, GDD, status, decisions and relevant changes. Use the existing Studio Desk project and task IDs. Reconcile linked conversations, active branches, review candidates and queued work before creating anything. Match each requested outcome to its existing card or create one through the supported board interface. Group related edits under one owner. Handle a small self-contained task directly when another lead adds no value.
+
+Record owner, dependencies, expected player-visible change, exact base, owned files, acceptance checks and evidence. Reserve shared interfaces, integration, documentation and final checks for one named writer. Split read-only research from writes. If two leads need the same file, assign it to one, agree an interface and queue dependent edits. Folder ownership covers its descendants. Include generated files and asset source packages.
+
+## Automatic placement
+
+1. Inspect local and linked environments and their current load, project registration, open work, access, model availability and branch state. With T3 use t3_environment_links, t3_environment_read, t3_project_list and the appropriate thread and worktree readers. Verify the repository identity. Never match by title alone. A linked machine does not imply it has the engine, licensed content, LFS, plugins, GPU, a matching revision or permission to receive private material.
+2. Run scripts/lead_plan.py with a fresh JSON snapshot on stdin. The script calculates placements without connecting to machines or launching anything. See its module example. Include only authorized machines and verified capabilities. Reserve capacity for the director's active desktop. Assign code, design and research off-device when suitable. Keep hardware, rendering and content checks on machines with the required resources. Split implementation from verification if appropriate.
+3. Launch ready assignments immediately using available authorized agent tools. Use one isolated worktree per writer, on the selected machine, from the exact agreed base. Use the normal linked-machine worktree workflow. Where a linked delegate cannot isolate edits, use a separate lead conversation with a worktree when authorized, or serialize writes on a safe checkout. Pass the environment and project IDs explicitly. Keep credentials, private evidence and proprietary packs local. Do not silently substitute providers. Check actual start and record the returned link. A prepared workspace is not an active agent.
+4. Send one brief per owner. Include the outcome, boundaries, dependencies, allowed paths, exact revision, relevant project skills, tests and how to return the result. Require a progress update when the interface changes, immediate blockers and a final report with the revision, checks, risks and rollback. Use a stable request ID per project, card and attempt. On timeout inspect the previous launch before retrying. Never duplicate an active writer.
+5. Keep independent work moving. Follow each tool's completion or waiting instructions. Refresh load and ownership before each dispatch and after a handoff. Queue busy, conflicting or dependent work with a reason and the event that releases it. If a host disappears, confirm the prior writer is stopped or its branch is safe before relocating it. Use a local fallback for eligible work. If tools are unavailable report the precise gap, continue locally and retain the queue.
+
+## Report back through Studio Desk
+
+Keep the director in one conversation. Report assignments, machines, blocked dependencies, meaningful milestones and verification results proactively. Surface lead links, latest activity and ownership in the board where supported. Use the project's board API with revision checks. Do not edit the live state file. Use the active lane only for running work, return finished candidates to review and leave queued tasks out of the active lane. If the board cannot represent a remote link, retain it in the card notes and report the limitation. Reconcile changes after reconnecting.
+
+Inspect each diff and its evidence. Verify new dependencies and the combined build. Route failed checks back to the owner or repair them. Use the project's existing director approval and integration process. Dispatch never grants permission to merge, buy, upload or deploy. Confirm the delivered revision and checks before recording Done. Report what the player can test, outstanding risks and the next decision in plain language.

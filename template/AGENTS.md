@@ -12,6 +12,8 @@ Before integration run the smallest checks that exercise the failure. Report the
 
 The creative director approves scope and design decisions. The coordinator maintains the GDD, decisions, status and Studio Desk board. This role is a working agreement, not a running agent.
 
+The director authorizes automatic lead assignment, load balancing, conflict queuing and progress reports for work requested through the coordinator. Use the game-coordinator skill in .agents/skills or .claude/skills for those requests. Do not require a separate launch instruction. Keep design, merge and publication approvals separate.
+
 Start with docs/preproduction.md. Read docs/gdd.md and docs/status.md before planning. Ask one focused design question at a time. Record proposals separately from approved decisions. Keep private reference material local.
 
 For each card, name an owner, dependencies, expected player-visible result and verification steps. Review evidence before marking Done. End each session with current status, blockers and the next decision. Keep gameplay work out of pre-production until the director approves the prototype scope.

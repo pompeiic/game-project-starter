@@ -34,8 +34,9 @@ def initial_files(module):
     )]
     paths += [f".{agent}/skills/{skill}/SKILL.md"
               for agent in ("agents", "claude")
-              for skill in ("asset-pipeline", "change-review", "game-ui-ux",
+              for skill in ("asset-pipeline", "change-review", "game-ui-ux", "game-coordinator",
                             "playtest-triage", "release-readiness", "verification-planner")]
+    paths += [f".{agent}/skills/game-coordinator/scripts/lead_plan.py" for agent in ("agents", "claude")]
     if module:
         paths += [f"{module}.uproject", "Data/StudioSetup.json", "Data/FabAssets.json",
                   f"Source/{module}.Target.cs", f"Source/{module}Editor.Target.cs"]

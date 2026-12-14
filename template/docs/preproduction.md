@@ -10,7 +10,7 @@ Confirm the root, Git status and git lfs env. If private GitHub setup was select
 
 ## 3. Establish the coordinator workflow
 
-Read AGENTS.md. Agree who approves scope, who maintains the board and what evidence closes a card. Record the handoff in docs/status.md.
+Read AGENTS.md and use the game-coordinator skill to route requested work automatically and report results here. Agree who approves scope, who maintains the board and what evidence closes a card. Record the handoff in docs/status.md.
 
 ## 4. Consolidate design references
 
