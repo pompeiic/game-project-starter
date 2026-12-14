@@ -5,6 +5,8 @@ Example:
  "active":["Source/HUD"],"done":["brief"],
  "jobs":[{"id":"ui","needs":["code"],"writes":["Source/HUD/Menu.cpp"],"after":["brief"]}]}
 
+Hosts may list available routes, e.g. ["astra-high", "astra-ultra", "opus"].
+Jobs can set important, codingOnly or an explicit route. Missing host routes require a live check.
 Slots are available concurrency including busy workers. Exclude unreachable or unauthorized
 hosts. Use pressure "none", "elevated" or "severe" for the worst observed pressure.
 """
@@ -34,6 +36,17 @@ def paths(items):
     return result
 
 
+def model_route(job):
+    require(all(type(job.get(k, False)) is bool for k in ("codingOnly", "important")))
+    if "route" in job:
+        route = job["route"]
+        require(isinstance(route, str) and route and route.strip() == route)
+        return route
+    if job.get("codingOnly"):
+        return "opus"
+    return "astra-ultra" if job.get("important") else "astra-high"
+
+
 def plan(data):
     require(isinstance(data, dict))
     hosts, jobs = data.get("hosts"), data.get("jobs")
@@ -51,6 +64,8 @@ def plan(data):
         require(0 <= h["cpu"] <= 100 and h["freeGB"] >= 0)
         require(h.get("pressure", "none") in ("none", "elevated", "severe"))
         names(h.get("capabilities"))
+        if "routes" in h:
+            names(h["routes"])
         capacity[h["id"]] = busy
 
     result = []
@@ -59,15 +74,19 @@ def plan(data):
         needs = names(job.get("needs"))
         missing = names(job.get("after", [])) - done
         eligible = [h for h in hosts if needs <= set(h["capabilities"])]
-        ready = [h for h in eligible if capacity[h["id"]] < h["slots"]
+        route = model_route(job)
+        matched = [h for h in eligible if "routes" not in h or route in h["routes"]]
+        ready = [h for h in matched if capacity[h["id"]] < h["slots"]
                  and h.get("pressure") != "severe" and h["freeGB"] > 0]
-        record = {"id": job["id"]}
+        record = {"id": job["id"], "route": route}
         if job["id"] in done:
             record["skip"] = "completed"
         elif missing:
             record["queue"] = "waiting for " + ", ".join(sorted(missing))
         elif any(a == b or a in b.parents or b in a.parents for a in writes for b in occupied):
             record["queue"] = "overlapping ownership"
+        elif eligible and not matched:
+            record["queue"] = "missing model route"
         elif not ready:
             record["queue"] = "capacity" if eligible else "missing capability"
         else:

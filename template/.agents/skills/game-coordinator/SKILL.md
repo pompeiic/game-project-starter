@@ -13,6 +13,18 @@ Read the project agreement, GDD, status, decisions and relevant changes. Use the
 
 Record owner, dependencies, expected player-visible change, exact base, owned files, acceptance checks and evidence. Reserve shared interfaces, integration, documentation and final checks for one named writer. Split read-only research from writes. If two leads need the same file, assign it to one, agree an interface and queue dependent edits. Folder ownership covers its descendants. Include generated files and asset source packages.
 
+## Model selection
+
+Use these defaults for new coordinator sessions and lead assignments. Honor the director's explicit model, provider or effort first. Respect the host's launch permissions. Never claim an existing session changed model.
+
+- Astra High for routine coordination, planning, research and mixed work.
+- Astra Ultra for important or high-impact work, including major player-facing design, visual fidelity, architecture, complex integration and release decisions.
+- Opus through Claude Hub in T3 for entirely coding-based tasks with a defined outcome, including implementation and its tests. This takes precedence over importance. A visual judgment or design brief remains mixed work even when implementation involves code.
+
+Classify each job before placement. Mark important work with important=true and code-only work with codingOnly=true. Use route for an explicit override. Supply each host's routes using the live catalog and known access, omitting failed or unauthenticated providers. The planner returns a route for each assignment. Resolve astra-high and astra-ultra to GPT-6.3 Astra with reasoningEffort high or ultra, and opus to Claude Opus 5.5 with provider default effort. In T3 use Claude Hub (claude-hub) for Opus. Outside T3 use the project's configured Opus provider. Verify each identifier against the selected host before launching. Use an explicit route matching any other director-specified configuration. Never guess based on a provider name.
+
+For T3, set the exact model and provider instance on launch. Use modelSelection.options for a lead conversation and target.options for a delegated task. Confirm returned model, effort and run state. A catalog entry alone does not establish access. If a launch fails, report the reason, preserve completed work and request direction before changing providers or models. Do not retry an active assignment. Keep unrelated work moving.
+
 ## Durable goals
 
 Preserve the director's /goal semantics. For several explicit goals use separate lead conversations when available so each has its own persistent objective. Send the full objective as /goal with player-visible outcomes and evidence requirements. Read back the goal status for each lead. A running conversation, a completed assignment or a branch push alone does not establish a durable goal. If persistence is unavailable, state that gap and retain the outstanding work under the coordinator's active goal. Never create a persistent goal for a routine request that did not ask for one.
