@@ -2544,3 +2544,9 @@ button.chosen {
 .coordChoose h3 {
     margin-top: 6px
 }
+
+/* The coordinator's card in Agent working: not a task, opens the coordinator chat. */
+.coordCard {
+    border-color: #4f8f6a;
+    background: linear-gradient(115deg, #1d2f29, #1c2530)
+}

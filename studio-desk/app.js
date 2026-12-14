@@ -209,7 +209,7 @@ async function load(id, refresh = false) {
 }
 // Apply an /agents answer: live agent states, and the board when the server moved cards.
 // Only changes that move cards or badges redraw a page. New agent messages update in place.
-const shape = () => JSON.stringify([online, p.coordinator, coordinatorBusy(), Object.entries(agentStates).map(([id, x]) => [id, x.state, x.machine, x.status, x.title])])
+const shape = () => JSON.stringify([online, p.coordinator, agents.find(x => x.link === p.coordinator)?.state, Object.entries(agentStates).map(([id, x]) => [id, x.state, x.machine, x.status, x.title])])
 
 function applyAgents(r) {
     const before = shape()
@@ -239,6 +239,9 @@ function applyAgents(r) {
 
 // Refresh what busy agents say without redrawing the page.
 function liveLines() {
+    const boss = $('[data-live-coord]'),
+        coord = agents.find(x => x.link === p.coordinator)
+    if (boss && coord?.activity) boss.textContent = coord.activity
     for (const el of document.querySelectorAll('[data-live]')) {
         const s = agentStates[el.dataset.live]
         if (!s) continue
@@ -304,6 +307,7 @@ function status(t) {
         if (a === 'remote') return ['On ' + (agentStates[t.id].machine || 'another computer'), '', 'Runs on another computer. When it’s done, drag the card to Your review.']
         if (!online || a === 'unknown') return ['Status unknown', '', online ? 'T3 reported a status Studio Desk doesn’t know.' : 'T3 isn’t reachable, so this agent’s status is unknown.']
         if (a === 'waiting') return ['Needs your answer', 'warn', 'The agent asked you something. Reply in T3.']
+        if (agentStates[t.id]?.machine && a === 'working') return ['On ' + agentStates[t.id].machine, 'live', 'Runs on ' + agentStates[t.id].machine + '. Your coordinator reports what it is doing.']
         if (t.merge?.state === 'integrating') return ['Adding to the game', 'live', 'You approved it. The agent is merging its work into the main version and checking it.']
         if (a === 'starting') return ['Starting', 'live', 'The agent got the task and is about to start.']
         return ['', 'live', 'An agent is working on this right now.']
@@ -402,6 +406,14 @@ const emptyLane = {
     'Done': 'Nothing approved yet.'
 }
 
+// The coordinator works on the whole project, so it gets its own card in Agent working instead of a task.
+function coordCard() {
+    const x = agents.find(a => a.link === p.coordinator && ['working', 'waiting'].includes(a.state))
+    if (!x) return ''
+    const merging = p.tasks.filter(t => t.merge?.state === 'coordinator')
+    return '<button class="card coordCard" data-a="openCoord" data-tip="Your coordinator plans the work, starts agents and merges approved work. Click to open its chat."><span class="tag" style="--c:#ade3bd">Coordinator</span><h3>' + esc(x.title) + '</h3><p class="liveLine" data-live-coord>' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p>' + (merging.length ? '<p class="sub">Merging ' + esc(merging.map(t => t.title).join(', ')) + '</p>' : '') + '<div class="meta"><span>' + (x.helpers ? x.helpers + (x.helpers > 1 ? ' helpers working' : ' helper working') : '') + '</span>' + badge(x.state === 'waiting' ? ['Needs your answer', 'warn', 'Your coordinator asked you something. Open the chat to answer.'] : ['', 'live', 'Your coordinator is working right now.']) + '</div></button>'
+}
+
 function board() {
     const tasks = p.tasks.filter(t => (!filter || t.ms === filter) && (!owner || t.owner === owner))
     const done = tasks.filter(x => x.lane === 'Done').length
@@ -416,8 +428,9 @@ function board() {
                 hidden = lane === 'Done' && !doneOpen && all.length > 6 ? all.length - 6 : 0,
                 shown = hidden ? all.slice(0, 6) : all
             // Running agents without a task explain why the sidebar shows activity.
-            const loose = lane === 'In progress' && !all.length ? agents.filter(x => ['working', 'waiting'].includes(x.state) && !p.tasks.some(t => t.link === x.link)).length : 0
-            return '<section class="lane" data-lane="' + i + '"><div class="lanehead"><span class="lanename" data-tip="' + esc(laneTips[lane]) + '"><i class="dot" style="--c:' + colors[i] + '"></i>' + laneNames[lane] + '</span><span class="badge">' + all.length + '</span><div class="spacer"></div>' + (lane === 'Backlog' ? '<button class="plain" data-a="add" data-id="' + i + '" aria-label="New task" data-tip="New task">＋</button>' : '') + '</div>' + shown.map(t => card(t) + cardAction(t, lane)).join('') + (all.length ? '' : '<p class="laneEmpty">' + emptyLane[lane] + (loose ? ' <button class="plain" data-a="agents" data-tip="See every agent conversation in this project.">' + loose + (loose > 1 ? ' agents are' : ' agent is') + ' working without a task</button>' : '') + '</p>') + (hidden ? '<button class="moreDone" data-a="moreDone">Show ' + hidden + ' more</button>' : '') + '</section>'
+            const boss = lane === 'In progress' ? coordCard() : ''
+            const loose = lane === 'In progress' && !all.length && !boss ? agents.filter(x => ['working', 'waiting'].includes(x.state) && x.link !== p.coordinator && !p.tasks.some(t => t.link === x.link)).length : 0
+            return '<section class="lane" data-lane="' + i + '"><div class="lanehead"><span class="lanename" data-tip="' + esc(laneTips[lane]) + '"><i class="dot" style="--c:' + colors[i] + '"></i>' + laneNames[lane] + '</span><span class="badge">' + all.length + '</span><div class="spacer"></div>' + (lane === 'Backlog' ? '<button class="plain" data-a="add" data-id="' + i + '" aria-label="New task" data-tip="New task">＋</button>' : '') + '</div>' + boss + shown.map(t => card(t) + cardAction(t, lane)).join('') + (all.length || boss ? '' : '<p class="laneEmpty">' + emptyLane[lane] + (loose ? ' <button class="plain" data-a="agents" data-tip="See every agent conversation in this project.">' + loose + (loose > 1 ? ' agents are' : ' agent is') + ' working without a task</button>' : '') + '</p>') + (hidden ? '<button class="moreDone" data-a="moreDone">Show ' + hidden + ' more</button>' : '') + '</section>'
         }).join('') + '</div>'
     $('#ms').onchange = e => {
         filter = e.target.value;
@@ -823,7 +836,7 @@ function agentView() {
     const order = x => ['waiting', 'working'].includes(x.state) ? 0 : 1
     const rows = agents.filter(x => !x.settled).sort((a, b) => order(a) - order(b))
     const busy = x => ['working', 'waiting'].includes(x.state)
-    page.innerHTML = head('Agents', online ? 'Agent conversations in T3 for this project. Busy agents show their latest message and update every few seconds.' : 'T3 isn’t reachable for this folder. The board still works.') + '<div class="list">' + rows.map(x => '<div class="row"><a class="item" target="_blank" rel="noopener" href="' + esc(x.link) + '"><i class="dot' + (x.state === 'working' ? ' live' : '') + '" style="--c:' + (busy(x) ? colors[3] : colors[0]) + '"></i><div><h3>' + esc(x.title) + (x.link === p.coordinator ? ' <span class="tag" style="--c:#ade3bd" data-tip="Plans the work, starts the agents and merges approved work.">Coordinator</span>' : '') + '</h3>' + (busy(x) ? '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p><p class="liveMeta">' + esc(liveMeta(x)) + '</p>' : '<p>' + esc([x.model, x.updatedAt && 'Last active ' + ago(x.updatedAt)].filter(Boolean).join(' · ')) + '</p>') + '</div>' + badge(agentBadges[x.state] || agentBadges.unknown) + ' ↗</a>' + (p.tasks.some(t => t.link === x.link) ? '<button data-a="linked" data-id="' + agents.indexOf(x) + '" data-tip="Open the task this agent works on.">View task</button>' : '<button data-a="track" data-id="' + agents.indexOf(x) + '" data-tip="Makes a new task linked to this conversation.">＋ Add to board</button>') + '</div>').join('') + '</div>'
+    page.innerHTML = head('Agents', online ? 'Agent conversations in T3 for this project. Busy agents show their latest message and update every few seconds.' : 'T3 isn’t reachable for this folder. The board still works.') + '<div class="list">' + rows.map(x => '<div class="row"><a class="item" target="_blank" rel="noopener" href="' + esc(x.link) + '"><i class="dot' + (x.state === 'working' ? ' live' : '') + '" style="--c:' + (busy(x) ? colors[3] : colors[0]) + '"></i><div><h3>' + esc(x.title) + (x.link === p.coordinator ? ' <span class="tag" style="--c:#ade3bd" data-tip="Plans the work, starts the agents and merges approved work.">Coordinator</span>' : '') + '</h3>' + (busy(x) ? '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p><p class="liveMeta">' + esc(liveMeta(x)) + '</p>' : '<p>' + esc([x.remoteMachine ? 'On ' + x.remoteMachine : x.model, x.updatedAt && 'Last active ' + ago(x.updatedAt)].filter(Boolean).join(' · ')) + '</p>') + '</div>' + badge(agentBadges[x.state] || agentBadges.unknown) + ' ↗</a>' + (p.tasks.some(t => t.link === x.link) ? '<button data-a="linked" data-id="' + agents.indexOf(x) + '" data-tip="Open the task this agent works on.">View task</button>' : '<button data-a="track" data-id="' + agents.indexOf(x) + '" data-tip="Makes a new task linked to this conversation.">＋ Add to board</button>') + '</div>').join('') + '</div>'
 }
 
 function specialists(question = '', doc = '') {

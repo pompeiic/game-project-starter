@@ -22,6 +22,7 @@ import companion
 import coordinator
 import delivery
 import desk_tools as desk
+import leads
 import playtest
 import preproduction
 import github_setup
@@ -636,6 +637,8 @@ def agents(pid):
     except (OSError, ValueError, subprocess.SubprocessError):
         return jsonify(online=False, rows=[], models=[], base=None, states={})
     known = request.args.get("rev", type=int)
+    # Leads the coordinator runs on other machines, as it reported them.
+    rows = rows + leads.rows(p, rows)
     # What busy agents are doing, their questions and laptop helpers need one thread lookup
     # each; done outside the lock and cached.
     board.enrich(p["path"], rows, list(p["tasks"]))
@@ -680,6 +683,7 @@ def agents(pid):
                         "pendingBackgroundTasks",
                         "settled",
                         "branch",
+                        "remoteMachine",
                     )
                 },
                 "state": desk.state(t),
@@ -1253,6 +1257,7 @@ board.attach(
 )
 
 coordinator.attach(app, HOME, get, settings, reviewed, check, field, lock, save)
+leads.attach(app, lambda: state["projects"], task, check, field, lock, save)
 
 delivery.attach(
     app,

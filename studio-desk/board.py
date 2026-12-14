@@ -136,7 +136,8 @@ def enrich(path, rows, tasks):
     for row in rows:
         t = linked.get(row.get("link"))
         tid = desk.thread_id(row.get("link"))
-        if not tid:
+        # Leads on other machines can't be asked here; the coordinator reports them.
+        if not tid or row.get("remoteMachine"):
             continue
         now = desk.state(row)
         if not (now == "working" or (t and now == "finished" and remote(t))):
@@ -305,7 +306,7 @@ def reconcile(p, rows, checked=None):
             "status": (row or {}).get("status", ""),
             "updatedAt": (row or {}).get("updatedAt", ""),
             "title": (row or {}).get("title", ""),
-            "machine": remote(t),
+            "machine": remote(t) or (row or {}).get("remoteMachine", ""),
             "activity": (row or {}).get("activity", ""),
             "helpers": helpers(row),
         }
@@ -893,6 +894,32 @@ def attach(
         thread = desk.thread_id(link)
         if not thread:
             return jsonify(available=False, linked=False)
+        lead = (p.get("leads") or {}).get(link)
+        if lead:
+            # A lead on another machine: its latest message as the coordinator reported it.
+            html, images = render(
+                lead.get("message", "")[:60000],
+                report_roots(p, reviewed, home, ""),
+                p["path"],
+                lambda n: "/api/" + pid + "/report/" + tid + "/image/" + str(n),
+            )
+            reports[pid, tid] = images
+            return jsonify(
+                available=True,
+                linked=True,
+                link=link,
+                machine=lead.get("machine", ""),
+                state={
+                    "working": "working",
+                    "waiting": "waiting",
+                    "finished": "finished",
+                    "stopped": "stopped",
+                }.get(lead.get("state"), "unknown"),
+                updatedAt=lead.get("updatedAt", ""),
+                html=html,
+                empty=not lead.get("message"),
+                changes=[],
+            )
         try:
             data = desk.show(p["path"], thread, 6)
         except (OSError, ValueError, subprocess.SubprocessError):

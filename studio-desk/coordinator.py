@@ -17,11 +17,14 @@ import desk_tools as desk
 
 # Messages shown in the panel, newest last.
 SHOWN = 24
+LEAD_REPORTS = "Studio Desk only sees conversations on its own PC. For every lead on another machine, report it when it starts, asks the director something, finishes or stops: POST http://127.0.0.1:45831/api/agents/report with header Origin: http://127.0.0.1:45831 and JSON with project (the project folder), link (the lead's T3 link), title, machine, state (working, waiting, finished or stopped), message (its latest message in Markdown, its final report when it finishes) and, on the first report, task (the card's id or code, or \"new\"). In PowerShell use Invoke-RestMethod -Method Post -ContentType application/json."
 BRIEF = (
     "You are this project's coordinator. The creative director talks to you through Studio "
     "Desk and has no programming background. Read CLAUDE.md or AGENTS.md first and follow "
     "the project's rules for planning, delegating and merging. Plan work as tasks on the "
     "board, keep answers short and plain, and say what you need from them.\n\n"
+    + LEAD_REPORTS
+    + "\n\n"
     "First message from the creative director:\n"
 )
 
