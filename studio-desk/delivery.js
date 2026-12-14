@@ -80,7 +80,7 @@ async function releases() {
     if (token !== run) return
     const blockers = d.tasks.filter(t => t.blocking),
         open = d.tasks.filter(t => t.lane !== 'Done' && !t.blocking)
-    const issues = rows => rows.map(t => line(t.title, esc(t.lane), btn('deliveryOpen', 'Inspect', '', t.id))).join('')
+    const issues = rows => rows.map(t => line(t.title, esc(laneNames[stage(t)] || t.lane), btn('deliveryOpen', 'Details', '', t.id))).join('')
     page.innerHTML = head('Releases', 'Local evidence only. Confirm live branches in Steamworks.', btn('go', 'Refresh', '', 11)) + '<div class="dispatchBody">' + taskPicker() + '<h3>' + blockers.length + ' release blockers</h3>' + issues(blockers) + '<details><summary>' + open.length + ' other open tasks</summary>' + issues(open) + '</details><h3>Windows packages</h3>' + (d.builds.map(x => {
         const job = d.jobs.find(j => j.sha === x.sha && !j.dirty && x.checks['Clean source'])
         const missing = Object.values(x.checks).includes(false) || blockers.length || job?.status !== 'Passed'

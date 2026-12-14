@@ -15,16 +15,8 @@ import quality
 
 def guide(t, opts):
     lines = [x.strip(" -*") for x in t.get("notes", "").splitlines() if x.strip()][:8]
-    return (
-        t["title"],
-        "Reproduce the original case and compare it with the proposed change.",
-        [
-            *lines,
-            "Verify the expected outcome and one failure or edge case.",
-            "Check adjacent behaviour and record remaining issues.",
-        ],
-        "",
-    )
+    # No written guide: the review page shows the task text itself, without a separate checklist.
+    return (t["title"], "", lines, "")
 
 
 def trusted_preview(t, opts):
@@ -43,12 +35,19 @@ def packet(p, t, opts):
     title, setup, steps, limits = guide(t, opts)
     cfg = trusted_preview(t, opts)
     events = t.get("events", [])
+    # New work after the registered build (a new agent, or notes sent back to the same agent)
+    # means that build no longer shows the current result.
     rev = next(
         (
-            ("" if x["kind"] == "implementation" else x.get("revision", ""))
+            (
+                ""
+                if x["kind"] in ("implementation", "changes")
+                else x.get("revision", "")
+            )
             for x in reversed(events[cfg.get("startEvent", 0) :])
             if x["kind"]
             in ("review", "testing", "reviewed", "tested", "implementation")
+            or (x["kind"] == "changes" and x.get("sent") is True)
         ),
         cfg.get("revision", ""),
     )
@@ -142,7 +141,7 @@ def launch(cfg, check):
     )
 
 
-def attach(app, home, get, settings, check, field, lock, save, local_reports):
+def attach(app, home, get, settings, check, field, lock, save, known_report):
     processes = {}
 
     def lookup(pid, tid):
@@ -162,11 +161,13 @@ def attach(app, home, get, settings, check, field, lock, save, local_reports):
         d = request.get_json()
         with lock:
             p, t, data = lookup(pid, tid)
+            action = field(d, "action")
+            # Opening the preview changes nothing, so only the build itself must match.
             check(
-                d.get("rev") == p["rev"] and d.get("key") == data["key"],
+                d.get("key") == data["key"]
+                and (action == "launch" or d.get("rev") == p["rev"]),
                 "Review changed. Refresh first.",
             )
-            action = field(d, "action")
             if action == "launch":
                 check(data["ready"], "No matching build available.")
                 proc = processes.get((pid, tid))
@@ -248,7 +249,8 @@ def attach(app, home, get, settings, check, field, lock, save, local_reports):
                 t.setdefault("pastReviews", []).append(last)
             t["playReview"] = record
             if action == "changes":
-                t["lane"] = "In progress"
+                # No agent works on it yet, so the task waits in Backlog (shown as To do).
+                t["lane"] = "Backlog"
             if action != "save":
                 t.setdefault("events", []).append(
                     {
@@ -280,7 +282,7 @@ def attach(app, home, get, settings, check, field, lock, save, local_reports):
             p = get(pid)
             key = field(d, "id", 120)
             check(
-                p["rev"] == d.get("rev") and key in local_reports(p)[0],
+                p["rev"] == d.get("rev") and known_report(p, key),
                 "Report changed. Refresh first.",
             )
             status = field(d, "status")

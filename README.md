@@ -19,7 +19,7 @@ Studio Desk comes with this clone. Double-click **Start Studio Desk.cmd** in the
 
 The launcher offers to install uv if missing. The first run downloads Python and the locked dependencies. Leave the console open and go to [Studio Desk](http://127.0.0.1:45831/). No Unreal Engine, T3 account, private clone or API key is required for the local board. Choose **Add project** and connect a trusted folder or start with an idea. Select **Start walkthrough** on Overview.
 
-For an app icon choose Install app in Edge or Chrome. This shortcut still uses the local server. Close the server before updating with `git pull --ff-only`. Your private data stays under %LOCALAPPDATA%\\StudioDesk. Keep project files, accounts and feedback out of the starter repository. See the [Desk guide](studio-desk/README.md) for private dashboards, optional integrations and mobile access.
+For an app icon choose Install app in Edge or Chrome. This shortcut still uses the local server. Close the server before updating with `git pull --ff-only`. Your private data stays under %LOCALAPPDATA%\\StudioDesk. Keep project files, accounts and feedback out of the starter repository. See the [Desk guide](studio-desk/README.md) for live playtest data, optional integrations and mobile access.
 
 ## Pre-production
 

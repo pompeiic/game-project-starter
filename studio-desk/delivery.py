@@ -206,7 +206,7 @@ def attach(
                     )
                     t["lane"] = "Done"
                 else:
-                    t["lane"] = "In progress" if kind == "changes" else "Review"
+                    t["lane"] = "Backlog" if kind == "changes" else "Review"
             elif kind == "issue":
                 record["blocking"] = bool(d.get("blocking"))
                 t["blocking"] = record["blocking"]

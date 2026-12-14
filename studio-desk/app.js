@@ -14,10 +14,27 @@ paths.push('M5 5h14v14H5z M8 9h8 M8 13h5', 'M8 3v18 M8 12q9 0 9-7 M15 5h4')
 paths.push('M4 13l5 5L20 5 M4 5h4', 'M3 5h18v14H3z M12 5v14', 'M4 14v6h16v-6 M12 16V3L7 8 M12 3l5 5')
 const icon = i => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[i] + '"/></svg>'
 paths.push('M5 4h14v17H5z M9 3h6v4H9z M8 13l3 3 5-6')
-const tabs = ['Task board', 'Milestones', 'Game design', 'Documents', 'Screenshots', 'T3 agents', 'Specialists', 'Playtests', 'Changes', 'Verification', 'Visual history', 'Releases', 'Reviews', 'Overview', 'Live overview', 'Feedback', 'Sessions', 'Replays', 'Performance', 'Crashes'],
+// 14: bars for the playtest summary, 15: a gauge for performance.
+paths.push('M5 20V11 M12 20V4 M19 20v-6', 'M4 17a8 8 0 0116 0 M12 17l4-5')
+const tabs = ['Task board', 'Milestones', 'Game design', 'Documents', 'Screenshots', 'Agents', 'Specialists', 'Reports', 'Changes', 'Verification', 'Visual history', 'Releases', 'Reviews', 'Overview', 'Playtest summary', 'Reports', 'Sessions', 'Replays', 'Performance', 'Crashes'],
     colors = ['#a3afbf', '#8fbaff', '#e9bf78', '#8bd7a7']
+// Stored lanes stay Backlog / In progress / Review / Done (docs/production.md uses them). People see these names.
+const laneNames = {
+        'Backlog': 'To do',
+        'In progress': 'Agent working',
+        'Review': 'Your review',
+        'Done': 'Done'
+    },
+    laneTips = {
+        'Backlog': 'No agent is working on these. Open a task to start one.',
+        'In progress': 'Agents are working on these, or waiting for your answer.',
+        'Review': 'Waiting for your yes or no. Open a card to see the result.',
+        'Done': 'You approved these.'
+    }
 let cfg, p, tab = 0,
     agents = [],
+    agentStates = {},
+    doneOpen = false,
     online = false,
     filter = '',
     owner = '',
@@ -42,6 +59,20 @@ const api = (route, data) => fetch(route, data ? {
     return v
 })
 const url = (end = '') => '/api/' + p.id + end
+// Links inside agent messages: web links open outside, T3 links open the conversation, the rest is text.
+function safeLinks(scope) {
+    for (const link of scope.querySelectorAll('.reportBody a:not(.reportShot)')) {
+        const href = link.getAttribute('href') || ''
+        if (/^https:\/\//i.test(href)) {
+            link.target = '_blank'
+            link.rel = 'noopener noreferrer'
+        } else if (href.startsWith('t3-thread://v2/')) {
+            link.href = 'https://app.t3.codes/threads/' + href.slice(15)
+            link.target = '_blank'
+            link.rel = 'noopener noreferrer'
+        } else link.replaceWith(document.createTextNode(link.textContent))
+    }
+}
 
 function warn(message) {
     if (modal.open) {
@@ -52,15 +83,79 @@ function warn(message) {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => $('#toast').textContent = '', 5000)
 }
+// A short message at the bottom of the window, optionally with one action such as Undo.
+function toast(message, label = '', action = null) {
+    const box = $('#toast')
+    box.replaceChildren(message)
+    if (label) {
+        const b = document.createElement('button')
+        b.textContent = label
+        b.onclick = async () => {
+            box.textContent = ''
+            await action()
+        }
+        box.append(' ', b)
+    }
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => box.textContent = '', label ? 10000 : 5000)
+}
 window.onunhandledrejection = e => warn(e.reason.message)
 $('#glass').innerHTML = icon(7)
 
 function pop(t, body, wide = false) {
+    hideTip()
     modal.className = wide ? 'wide' : '';
     modal.innerHTML = '<div class="heading"><h2>' + esc(t) + '</h2>' + btn('close', '✕', 'plain') + '</div><p class="danger" id="err"></p>' + body;
     if (!modal.open) modal.showModal();
     modal.scrollTop = 0
 }
+
+// Tooltips: any element with data-tip. One floating label, kept inside the window and above dialogs.
+const tip = document.createElement('div')
+tip.id = 'tip'
+tip.setAttribute('role', 'tooltip')
+let tipFor = null,
+    tipTimer = 0
+
+function showTip(el) {
+    if (!el.isConnected || !el.dataset.tip) return
+    const host = el.closest('dialog[open]') || document.body
+    if (tip.parentNode !== host) host.append(tip)
+    tipFor = el
+    tip.textContent = el.dataset.tip
+    tip.className = 'show'
+    const r = el.getBoundingClientRect(),
+        w = tip.offsetWidth,
+        h = tip.offsetHeight
+    tip.style.left = Math.round(Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8)) + 'px'
+    tip.style.top = Math.round(r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8) + 'px'
+}
+
+function hideTip() {
+    clearTimeout(tipTimer)
+    tipFor = null
+    tip.className = ''
+}
+document.addEventListener('pointerover', e => {
+    const el = e.target.closest?.('[data-tip]')
+    if (el === tipFor) return
+    hideTip()
+    if (el && e.pointerType !== 'touch') tipTimer = setTimeout(() => showTip(el), 300)
+})
+document.addEventListener('focusin', e => {
+    const el = e.target.closest?.('[data-tip]')
+    hideTip()
+    if (el && e.target.matches(':focus-visible')) showTip(el)
+})
+for (const kind of ['pointerdown', 'scroll', 'focusout', 'dragstart']) document.addEventListener(kind, hideTip, true)
+document.addEventListener('keydown', e => e.key === 'Escape' && hideTip())
+// Touch screens have no hover: tapping a small "i" shows its text.
+document.addEventListener('click', e => {
+    const i = e.target.closest?.('.info')
+    if (!i) return
+    e.preventDefault()
+    showTip(i)
+})
 async function init(id) {
     cfg = await api('/api/projects')
     id = id || localStorage.project
@@ -90,10 +185,13 @@ async function load(id, refresh = false) {
     if (token !== run) return
     reports = [];
     reportFilter = '';
+    if (refresh) liveStale = true;
     p = data;
     resetLibrary();
     localStorage.project = p.id;
     agents = [];
+    agentStates = {};
+    doneOpen = false;
     owner = filter = selectedDoc = '';
     online = null;
     $('#projects').title = p.path
@@ -105,19 +203,131 @@ async function load(id, refresh = false) {
     if (pick) openReview(pick.id)
     else go(refresh ? tab : firstLoad && location.hash && tabs[Number(location.hash.slice(1))] ? Number(location.hash.slice(1)) : 13)
     poll()
+    // The coordinator panel follows the chosen project.
+    coordFor = ''
+    if (coordOpen) drawCoord()
 }
+// Apply an /agents answer: live agent states, and the board when the server moved cards.
+// Only changes that move cards or badges redraw a page. New agent messages update in place.
+const shape = () => JSON.stringify([online, p.coordinator, coordinatorBusy(), Object.entries(agentStates).map(([id, x]) => [id, x.state, x.machine, x.status, x.title])])
+
+function applyAgents(r) {
+    const before = shape()
+    agents = r.rows || []
+    online = r.online
+    agentStates = r.states || {}
+    // The coordinator is a project role; the server finds it from the board when nobody picked one.
+    if (typeof r.coordinator === 'string') p.coordinator = r.coordinator
+    // The server moves linked tasks when their agent starts or finishes. Never go back to an older board.
+    const moved = !!r.tasks && r.rev > p.rev
+    if (moved) {
+        p.tasks = r.tasks
+        p.rev = r.rev
+    }
+    const live = agents.filter(x => ['working', 'waiting'].includes(x.state))
+    $('#activity').innerHTML = '<small data-tip="Agents working in this project right now, with or without a task.">Agents · ' + (online ? live.length + ' working' : 'T3 offline') + '</small>' + live.slice(0, 4).map(x => '<button data-a="agents" data-tip="' + esc(x.activity || 'Working.') + '"><i class="dot live"></i><span class="truncate">' + esc(x.title) + '</span></button>').join('')
+    if (search.value) return
+    if (tab === 5) agentView()
+    if (tab === 13) updateCounts()
+    if (moved || before !== shape()) {
+        if (tab === 0 && !dragging) board()
+        if (tab === 12) reviewsChanged()
+    }
+    liveLines()
+    markCoord()
+}
+
+// Refresh what busy agents say without redrawing the page.
+function liveLines() {
+    for (const el of document.querySelectorAll('[data-live]')) {
+        const s = agentStates[el.dataset.live]
+        if (!s) continue
+        el.textContent = s.activity || (s.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')
+        const meta = el.parentElement?.querySelector('.liveMeta')
+        if (meta) meta.textContent = liveMeta(s)
+    }
+}
+const liveMeta = s => [s.updatedAt && 'Updated ' + ago(s.updatedAt), s.helpers ? s.helpers + (s.helpers > 1 ? ' helpers working' : ' helper working') : ''].filter(Boolean).join(' · ')
+let pollTimer = 0
 async function poll() {
     if (!p) return
-    let epoch = ++agentEpoch,
-        r = await api(url('/agents'))
-    if (epoch !== agentEpoch) return
-    agents = r.rows;
-    online = r.online
-    let live = agents.filter(x => x.status === 'running')
-    $('#activity').innerHTML = '<small>T3 · ' + (online ? live.length + ' running' : 'offline') + '</small>' + live.slice(0, 4).map(x => btn('agents', '<i class="dot"></i><span class="truncate">' + esc(x.title) + '</span>')).join('')
-    if (tab === 5 && !search.value) agentView()
-    if (tab === 13) updateCounts()
-    showStatuses()
+    clearTimeout(pollTimer)
+    const epoch = ++agentEpoch,
+        project = p
+    try {
+        const r = await api(url('/agents?rev=' + p.rev))
+        if (epoch !== agentEpoch || project !== p) return
+        applyAgents(r)
+    } catch {} finally {
+        if (epoch === agentEpoch) {
+            // Every few seconds while an agent works, so its latest message stays current.
+            const busy = agents.some(x => ['working', 'waiting'].includes(x.state))
+            pollTimer = setTimeout(() => document.hidden ? null : poll(), busy ? 8000 : 30000)
+        }
+    }
+}
+document.addEventListener('visibilitychange', () => !document.hidden && p && poll())
+
+// Where a task shows on the board. Only a live agent puts a task in Agent working.
+function stage(t) {
+    if (t.lane === 'Done') return 'Done'
+    const a = agentStates[t.id]?.state
+    // The coordinator's own task keeps its place: its turns are mostly about other work.
+    if (agentStates[t.id]?.coordinator) return t.lane === 'Review' ? 'Review' : t.lane === 'In progress' && ['working', 'waiting'].includes(a) ? 'In progress' : 'Backlog'
+    if (['working', 'waiting', 'starting'].includes(a)) return 'In progress'
+    if (t.lane === 'Review') return 'Review'
+    if (t.lane === 'In progress') {
+        if (['finished', 'stopped'].includes(a)) return 'Review'
+        // An agent on another computer, or one we can't check yet, keeps its place.
+        if (a === 'remote' || (t.link && (!online || a === undefined || a === 'unknown'))) return 'In progress'
+        // No agent linked, but a playable build is ready: that is something to review.
+        if (!t.link && p.previewInfo?.[t.id]?.ready) return 'Review'
+    }
+    // Without an agent, nothing is in progress.
+    return 'Backlog'
+}
+
+const lastDecision = t => [...(t.events || [])].reverse().find(e => ['approved', 'changes', 'playtest accept', 'approve'].includes(e.kind))
+
+// One short badge per card: [label, tone, tooltip]. An empty label shows only the live dot.
+function status(t) {
+    const a = agentStates[t.id]?.state,
+        s = stage(t)
+    if (t.launch) return ['Start not confirmed', 'warn', 'Couldn’t confirm that the agent started. Open the task to check.']
+    if (t.queued) return ['Queued', '', t.queued.problem || 'Starts by itself once “' + (p.tasks.find(x => x.id === t.queued.after)?.title || 'the other task') + '” is approved and in the game.']
+    if (agentStates[t.id]?.coordinator && t.lane !== 'Done' && t.lane !== 'Review') {
+        if (s === 'In progress') return ['Coordinator', 'live', 'Your coordinator works on this task. Its turns are about the whole project, so this card only moves when you move it.']
+        if (t.lane === 'In progress') return ['With the coordinator', '', 'Your coordinator owns this task. It isn’t working right now.']
+    }
+    if (s === 'In progress') {
+        if (online === null || (online && t.link && a === undefined)) return ['Checking…', '', 'Asking T3 what this agent is doing.']
+        if (a === 'remote') return ['On ' + (agentStates[t.id].machine || 'another computer'), '', 'Runs on another computer. When it’s done, drag the card to Your review.']
+        if (!online || a === 'unknown') return ['Status unknown', '', online ? 'T3 reported a status Studio Desk doesn’t know.' : 'T3 isn’t reachable, so this agent’s status is unknown.']
+        if (a === 'waiting') return ['Needs your answer', 'warn', 'The agent asked you something. Reply in T3.']
+        if (t.merge?.state === 'integrating') return ['Adding to the game', 'live', 'You approved it. The agent is merging its work into the main version and checking it.']
+        if (a === 'starting') return ['Starting', 'live', 'The agent got the task and is about to start.']
+        return ['', 'live', 'An agent is working on this right now.']
+    }
+    if (s === 'Review' && t.merge?.state === 'failed') return ['Couldn’t add it', 'bad', 'You approved it, but the agent couldn’t add its work to the game. Open it to see why.']
+    if (s === 'Done' && t.merge?.state === 'waiting') return ['Not in the game yet', 'warn', 'Approved, but its work isn’t in the main version yet. Open it to add it.']
+    if (s === 'Done' && t.merge?.state === 'pr') return ['Waiting for merge', 'warn', 'The agent opened a pull request. It’s in the game once that is merged.']
+    if (s === 'Done' && t.merge?.state === 'coordinator') return ['Coordinator merging', coordinatorBusy() ? 'live' : '', 'You approved it. Your coordinator is adding it to the game. The badge goes away once Git finds the work in the main version.']
+    if (s === 'Review') return [reviewStatus(t), a === 'stopped' ? 'bad' : 'good', a === 'stopped' ? 'The agent stopped before finishing. Open it to see what it did.' : 'Open it to see what was done, then say yes or no.']
+    if (s === 'Backlog') {
+        if (lastDecision(t)?.kind === 'changes') return ['Changes requested', 'warn', 'You asked for changes. Start an agent to make them.']
+        if (t.lane === 'In progress') return t.link ? ['Agent not found', '', 'Its conversation isn’t in T3 anymore. Link another or start one.'] : ['Marked as started', '', 'No agent is linked. Link the one working on it, or start one.']
+    }
+    return null
+}
+const coordinatorBusy = () => agents.some(x => x.link === p.coordinator && ['working', 'waiting'].includes(x.state))
+const coordinatorName = () => agents.find(x => x.link === p.coordinator)?.title || 'your coordinator'
+const badge = x => x ? '<span class="badge ' + x[1] + '" data-tip="' + esc(x[2]) + '"' + (x[0] ? '' : ' aria-label="' + esc(x[2]) + '"') + '>' + (x[1] === 'live' ? '<i class="dot live"></i>' : '') + esc(x[0]) + '</span>' : ''
+
+const navIcons = {
+    13: 0,
+    14: 14,
+    16: 5,
+    18: 15
 }
 
 function nav() {
@@ -125,18 +335,25 @@ function nav() {
         'Studio': [13],
         'Production': [0, 1, 12],
         'Library': [2, 3, 4],
-        'Playtesting': p.dashboard ? [7, 14, 15, 16, 17, 18, 19] : [7],
+        'Playtesting': p.playtest ? [7, 14, 16, 18] : [7],
         'Team': p.mobile ? [5] : [5, 6],
         'Delivery': [8, 9, 10, 11]
     }
-    $('#jumpSection').innerHTML = Object.entries(sections).map(([group, ids]) => '<optgroup label="' + group + '">' + ids.map(i => '<option value="' + i + '" ' + (tab === i ? 'selected' : '') + '>' + (i === 7 ? 'Local reports' : tabs[i]) + '</option>').join('') + '</optgroup>').join('')
+    $('#jumpSection').innerHTML = Object.entries(sections).map(([group, ids]) => '<optgroup label="' + group + '">' + ids.map(i => '<option value="' + i + '" ' + (tab === i ? 'selected' : '') + '>' + tabs[i] + '</option>').join('') + '</optgroup>').join('')
     $('#jumpSection').onchange = e => go(+e.target.value)
-    $('#nav').innerHTML = Object.entries(sections).map(([name, ids]) => '<small>' + name + '</small>' + ids.map(i => btn('go', icon([0, 8, 7, 5, 11, 1, 9][i - 13] ?? i) + (i === 7 ? 'Local reports' : tabs[i]), i === tab ? 'active' : '', i)).join('')).join('')
+    $('#nav').innerHTML = Object.entries(sections).map(([name, ids]) => '<small>' + name + '</small>' + ids.map(i => btn('go', icon(navIcons[i] ?? i) + tabs[i], i === tab ? 'active' : '', i)).join('')).join('')
 }
 
 function go(i) {
     if (!p) return newProject()
-    if ((i >= 14 && !p.dashboard) || (p.mobile && i === 6)) i = 13
+    // Older addresses: live feedback is part of Reports, replays of Sessions, crashes of the summary.
+    if (i === 15) i = 7
+    if (i === 17) {
+        ptView = 'replays'
+        i = 16
+    }
+    if (i === 19) i = 14
+    if ((i >= 14 && !p.playtest) || (p.mobile && i === 6)) i = 13
     if ($('#guide').children.length && i !== tourTab) stopTour()
     clearTimeout(timer);
     ++run;
@@ -148,7 +365,7 @@ function go(i) {
     nav();
     window.scrollTo(0, 0)
     const gdd = p.docs.find(x => /(^|\/)gdd\.md$/i.test(x)) || p.docs.find(x => /game.design/i.test(x));
-    [board, milestones, () => gdd ? read(gdd) : page.innerHTML = head('Game design', 'Add docs/gdd.md in your project and refresh.'), docs, gallery, agentView, specialists, inbox, changes, verification, visualHistory, releases, reviews, home, ...channels.map((x, j) => () => live(j))][i]()
+    [board, milestones, () => gdd ? read(gdd) : page.innerHTML = head('Game design', 'Add docs/gdd.md in your project and refresh.'), docs, gallery, agentView, specialists, inbox, changes, verification, visualHistory, releases, reviews, home, ptSummary, inbox, ptSessions, ptSessions, ptPerformance, ptSummary][i]()
 }
 const pic = (name, full = false) => url('/image?file=' + encodeURIComponent(name) + (full ? '&full=1' : ''))
 const covers = {
@@ -164,26 +381,43 @@ const covers = {
 
 function card(t) {
     const code = t.code || (t.source ? t.ms.split(' ')[0] : ''),
-        cover = t.attachments?.find(f => isImage(f) && p.images.includes(f)) || covers[code] && p.images.find(x => x.includes(covers[code]))
-    return '<button class="card" draggable="true" data-a="edit" data-id="' + t.id + '">' + (cover ? '<img loading="lazy" draggable="false" alt="" src="' + pic(cover) + '">' : '') + '<span class="tag" style="--c:' + colors[cfg.lanes.indexOf(t.lane)] + '">' + esc(code || t.ms || 'Task') + '</span><h3>' + esc(t.title) + '</h3><div class="meta"><span class="truncate">' + icon(5) + esc(t.owner || t.area || (t.report ? 'Playtest' : 'Unassigned')) + '</span>' + (t.link ? '<span class="badge" data-thread="' + esc(t.link) + '">' + esc(agents.find(x => x.link === t.link)?.status || 'Linked') + '</span>' : t.launch ? 'Check T3' : t.attachments?.length ? 'Files · ' + t.attachments.length : t.source ? icon(3) : '') + '</div></button>'
+        cover = t.attachments?.find(f => isImage(f) && p.images.includes(f)) || covers[code] && p.images.find(x => x.includes(covers[code])),
+        flag = status(t),
+        files = t.attachments?.length || 0,
+        s = agentStates[t.id],
+        // What a busy agent last said, so you don't have to open T3.
+        live = stage(t) === 'In progress' && s && ['working', 'waiting'].includes(s.state) ? '<p class="liveLine" data-live="' + esc(t.id) + '">' + esc(s.activity || (s.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p>' : ''
+    return '<button class="card" draggable="true" data-a="edit" data-id="' + t.id + '">' + (cover && !live ? '<img loading="lazy" draggable="false" alt="" src="' + pic(cover) + '">' : '') + '<span class="tag" style="--c:' + colors[cfg.lanes.indexOf(stage(t))] + '">' + esc(code || t.ms || 'Task') + '</span><h3>' + esc(t.title) + '</h3>' + live + '<div class="meta"><span class="truncate">' + icon(5) + esc(t.owner || t.area || (t.report ? 'Playtest' : 'Unassigned')) + '</span>' + (flag ? badge(flag) : files ? '<span data-tip="' + files + (files > 1 ? ' attached files' : ' attached file') + '">' + icon(3) + files + '</span>' : t.source ? '<span data-tip="From ' + esc(t.source) + '">' + icon(3) + '</span>' : '') + '</div></button>'
 }
 
-function showStatuses() {
-    for (const node of document.querySelectorAll('[data-thread]')) {
-        const t = agents.find(x => x.link === node.dataset.thread)
-        node.textContent = t?.status || 'Linked'
-    }
+// Extra action under a card, only when the agent waits for you in T3.
+function cardAction(t, lane) {
+    if (lane === 'In progress' && agentStates[t.id]?.state === 'waiting' && t.link) return '<a class="btn reviewCard" target="_blank" rel="noopener" href="' + esc(t.link) + '" data-tip="Opens the agent’s conversation in T3.">Answer the agent ↗</a>'
+    return ''
+}
+const emptyLane = {
+    'Backlog': 'Nothing planned.',
+    'In progress': 'No task has a working agent.',
+    'Review': 'Nothing to check.',
+    'Done': 'Nothing approved yet.'
 }
 
 function board() {
     const tasks = p.tasks.filter(t => (!filter || t.ms === filter) && (!owner || t.owner === owner))
     const done = tasks.filter(x => x.lane === 'Done').length
-    page.innerHTML = head('Task board', p.name + '  /  ' + tasks.length + ' tasks' + (p.baseline ? '  ·  Reviewed at ' + p.baseline : ''), '<div class="row">' + (p.docs.includes('docs/production.md') ? btn('evidence', 'Source', '', 'docs/production.md') : '') + btn('add', '＋ New task', 'primary') + '</div>') +
+    const plan = p.docs.includes('docs/production.md') ? '<button data-a="evidence" data-id="docs/production.md" data-tip="This board comes from docs/production.md. Changes made here stay in Studio Desk.">Plan file</button>' : ''
+    page.innerHTML = head('Task board', p.name + ' · ' + tasks.length + ' tasks', '<div class="row">' + plan + btn('add', '＋ New task', 'primary') + '</div>') +
         (p.warning ? '<p class="note">' + esc(p.warning) + '</p>' : '') +
-        '<div class="tools"><select id="ms" aria-label="Milestone filter"><option value="">All milestones</option>' + opts(p.milestones, filter) + '</select><select id="who" aria-label="Owner filter"><option value="">All owners</option>' + opts([...new Set(p.tasks.map(t => t.owner).filter(Boolean))], owner) + '</select><div class="spacer"></div><span class="sub">' + done + ' of ' + tasks.length + ' complete</span><div class="progress"><i style="width:' + 100 * done / (tasks.length || 1) + '%"></i></div></div>' +
+        '<div class="tools"><select id="ms" aria-label="Milestone filter"><option value="">All milestones</option>' + opts(p.milestones, filter) + '</select><select id="who" aria-label="Owner filter"><option value="">All owners</option>' + opts([...new Set(p.tasks.map(t => t.owner).filter(Boolean))], owner) + '</select><div class="spacer"></div><span class="sub">' + done + ' of ' + tasks.length + ' done</span><div class="progress"><i style="width:' + 100 * done / (tasks.length || 1) + '%"></i></div></div>' +
         '<div class="board">' + cfg.lanes.map((lane, i) => {
-            const a = tasks.filter(t => t.lane === lane);
-            return '<section class="lane" data-lane="' + i + '"><div class="lanehead"><i class="dot" style="--c:' + colors[i] + '"></i>' + lane + '<span class="badge">' + a.length + '</span><div class="spacer"></div>' + btn('add', '＋', 'plain', i) + '</div>' + a.map(t => card(t) + (i === 2 ? btn('guided', esc(reviewStatus(t)) + ' →', 'reviewCard', t.id) : '')).join('') + '</section>'
+            // Cards that need attention (a question, a stop, missing agent) go first.
+            const flagged = t => ['warn', 'bad', ''].includes(status(t)?.[1]) ? 1 : 0
+            const all = tasks.filter(t => stage(t) === lane).sort((a, b) => flagged(b) - flagged(a)),
+                hidden = lane === 'Done' && !doneOpen && all.length > 6 ? all.length - 6 : 0,
+                shown = hidden ? all.slice(0, 6) : all
+            // Running agents without a task explain why the sidebar shows activity.
+            const loose = lane === 'In progress' && !all.length ? agents.filter(x => ['working', 'waiting'].includes(x.state) && !p.tasks.some(t => t.link === x.link)).length : 0
+            return '<section class="lane" data-lane="' + i + '"><div class="lanehead"><span class="lanename" data-tip="' + esc(laneTips[lane]) + '"><i class="dot" style="--c:' + colors[i] + '"></i>' + laneNames[lane] + '</span><span class="badge">' + all.length + '</span><div class="spacer"></div>' + (lane === 'Backlog' ? '<button class="plain" data-a="add" data-id="' + i + '" aria-label="New task" data-tip="New task">＋</button>' : '') + '</div>' + shown.map(t => card(t) + cardAction(t, lane)).join('') + (all.length ? '' : '<p class="laneEmpty">' + emptyLane[lane] + (loose ? ' <button class="plain" data-a="agents" data-tip="See every agent conversation in this project.">' + loose + (loose > 1 ? ' agents are' : ' agent is') + ' working without a task</button>' : '') + '</p>') + (hidden ? '<button class="moreDone" data-a="moreDone">Show ' + hidden + ' more</button>' : '') + '</section>'
         }).join('') + '</div>'
     $('#ms').onchange = e => {
         filter = e.target.value;
@@ -202,18 +436,35 @@ function board() {
         l.ondrop = e => {
             e.preventDefault();
             l.classList.remove('overdrop');
-            let t = p.tasks.find(t => t.id === e.dataTransfer.getData('text/plain'));
-            if (t) save({
+            dragging = false
+            const t = p.tasks.find(t => t.id === e.dataTransfer.getData('text/plain')),
+                lane = cfg.lanes[+l.dataset.lane]
+            if (!t || (stage(t) === lane && t.lane === lane)) return
+            const a = agentStates[t.id]?.state
+            // Only a real agent puts a task in Agent working.
+            if (lane === 'In progress') {
+                if (!t.link || a === 'missing') return previewLaunch(t, 'implementation', '', !!t.link)
+                if (['finished', 'stopped'].includes(a)) return openReview(t.id, true)
+                return
+            }
+            // While an agent works on it, the card stays with the agent. Done is always allowed.
+            if (['working', 'waiting', 'starting'].includes(a) && lane !== 'Done') return warn('An agent is working on this. Stop it in T3 or unlink it first.')
+            save({
                 ...t,
-                lane: cfg.lanes[+l.dataset.lane]
+                lane
             })
         }
     })
 }
+let dragging = false
 document.ondragstart = e => {
     const b = e.target.closest('[draggable=true]');
-    if (b) e.dataTransfer.setData('text/plain', b.dataset.id)
+    if (!b) return
+    dragging = true
+    hideTip()
+    e.dataTransfer.setData('text/plain', b.dataset.id)
 }
+document.ondragend = () => dragging = false
 async function save(d, launchAfter = false) {
     let current = p,
         resp = await api(url('/edit'), {
@@ -227,14 +478,42 @@ async function save(d, launchAfter = false) {
     if (filter && d.ms !== undefined && d.ms !== filter) filter = ''
     if (owner && d.owner !== undefined && d.owner !== owner) owner = ''
     if (owner && !p.tasks.some(t => t.owner === owner)) owner = '';
-    go(tab === 1 ? 1 : tab === 7 && !$('#channel') ? 7 : 0)
-    if (launchAfter) await previewLaunch(saved)
+    go([1, 7, 14, 16, 18].includes(tab) ? tab : 0)
+    // A task that had an agent before gets a fresh conversation.
+    if (launchAfter) await previewLaunch(saved, 'implementation', '', !!saved.link)
+}
+
+// Small "i" next to a label. Hover or focus shows the text.
+const infoTip = text => '<span class="info" tabindex="0" role="note" aria-label="' + esc(text) + '" data-tip="' + esc(text) + '">i</span>'
+const agentWords = {
+    working: 'working',
+    waiting: 'needs your answer',
+    starting: 'starting',
+    finished: 'finished',
+    stopped: 'stopped',
+    unknown: ''
+}
+
+// Which agent conversation belongs to this task, and how to reach it.
+function agentPanel(t, open = false) {
+    if (t.link) {
+        const s = status(t),
+            flag = s?.[0] ? s : ['Agent ' + (agentWords[agentStates[t.id]?.state] || 'linked'), s?.[1] || '', s?.[2] || 'The agent conversation linked to this task.']
+        return '<div class="agentRow">' + badge(flag) + '<a target="_blank" rel="noopener" href="' + esc(t.link) + '" data-tip="Opens the agent’s conversation in T3.">Open conversation ↗</a><div class="spacer"></div><button type="button" class="plain" data-a="unlinkAgent" data-id="' + esc(t.id) + '" data-tip="Disconnect this conversation from the task.">Unlink</button></div>'
+    }
+    // Conversations that mention the task code (for example M12) come first, then busy ones.
+    const code = t.code && new RegExp('(^|[^a-z0-9])' + t.code.replace(/[^A-Za-z0-9]/g, '') + '([^a-z0-9]|$)', 'i')
+    const match = x => !!code && code.test(x.title + ' ' + (x.branch || ''))
+    const order = x => (match(x) ? 0 : 2) + ((open ? ['finished', 'stopped'] : ['waiting', 'working', 'starting']).includes(x.state) ? 0 : 1)
+    const free = agents.filter(x => !x.settled && !p.tasks.some(o => o.link === x.link)).sort((a, b) => order(a) - order(b))
+    if (!online || !free.length) return ''
+    return '<details class="linkAgent"' + (open || free.some(match) ? ' open' : '') + '><summary data-tip="Connect the T3 conversation that works or worked on this.">Link an agent</summary><div class="linkPick"><select class="agentPick" aria-label="Agent conversation">' + (free.some(match) ? '' : '<option value="">Choose a conversation…</option>') + free.map(x => '<option value="' + esc(x.link) + '">' + esc(x.title) + (agentWords[x.state] ? ' · ' + agentWords[x.state] : '') + (match(x) ? ' · suggested' : '') + '</option>').join('') + '</select><button type="button" data-a="linkAgent" data-id="' + esc(t.id) + '" data-tip="If this agent is still working, the task moves to Agent working.">Link</button></div></details>'
 }
 const input = (title, key, value = '', multi = false) => '<label>' + title + (multi ? '<textarea rows="' + multi + '" name="' + key + '">' + esc(value) + '</textarea>' : '<input name="' + key + '" value="' + esc(value) + '">') + '</label>'
 
 function form(title, fields, submit, handler) {
     pop(title, '<form>' + fields + '<div class="row"><button class="primary">' + submit + '</button></div></form>')
-    $('form').onsubmit = async e => {
+    modal.querySelector('form').onsubmit = async e => {
         e.preventDefault();
         let b = e.submitter || e.target.querySelector("button.primary");
         b.disabled = true;
@@ -270,52 +549,102 @@ function edit(id, lane, seed = {}) {
     if (t.launch) return pendingLaunch(t)
     const draftKey = 'draft-' + p.id + '-' + (id || t.report || seed.title || 'new')
     const draft = JSON.parse(sessionStorage.getItem(draftKey) || 'null')
-    const v = draft && draft.rev === p.rev ? {
+    // A draft survives other tasks moving. It is dropped only when this task itself changed.
+    const base = JSON.stringify([t.title, t.notes, t.ms, t.owner, t.attachments])
+    const v = draft && draft.base === base ? {
         ...t,
         ...draft.fields
     } : t
+    const shown = stored ? stage(stored) : t.lane
     const files = [...(v.attachments || [])]
     const evidence = t.evidence || t.source
     const code = t.code || 'Task'
-    const linked = t.link ? '<a target="_blank" rel="noopener" href="' + esc(t.link) + '">Open linked T3 thread ↗</a>' : ''
     let info = ''
     if (t.baseline && ['lane', 'title', 'notes'].some(k => t.baseline[k] !== t[k])) {
-        info = '<details><summary>Local changes · source status ' + esc(t.baseline.lane) + '</summary><p>' + esc(t.baseline.title) + '</p><p>' + esc(t.baseline.notes) + '</p><button type="button" id="restore">Use source values</button></details>'
+        info = '<details><summary>Edited here · the plan file says “' + esc(t.baseline.lane) + '”</summary><p>' + esc(t.baseline.title) + '</p><p>' + esc(t.baseline.notes) + '</p><button type="button" id="restore">Use the plan file’s version</button></details>'
     }
     const source = evidence ? '<div class="evidence">' + icon(3) + ' <span>' + esc(evidence) + '</span>' + (p.docs.includes(evidence) ? '<button type="button" data-a="evidence" data-id="' + esc(evidence) + '">Read</button>' : '') + '</div>' : ''
+    // Status choices: a live agent keeps its card; an unlinked card can stay "Marked as started".
+    const live = stored && ['working', 'waiting', 'starting'].includes(agentStates[t.id]?.state),
+        started = stored && t.lane === 'In progress' && shown === 'Backlog',
+        initial = started ? 'In progress' : shown,
+        off = l => l === 'In progress' ? !(shown === 'In progress' || started) : live && l !== 'Done',
+        pick = v.lane !== t.lane && cfg.lanes.includes(v.lane) && !off(v.lane) ? v.lane : initial
+    const laneOptions = cfg.lanes.map(l => '<option value="' + l + '" ' + (l === pick ? 'selected' : '') + (off(l) ? ' disabled' : '') + '>' + (l === 'In progress' && started ? 'Marked as started' : laneNames[l]) + '</option>').join('')
     form(id ? 'Task details' : 'New task',
-        '<div class="row"><span class="tag" style="--c:' + colors[cfg.lanes.indexOf(t.lane)] + '">' + esc(code) + '</span><span class="sub">' + esc(t.area || (t.report ? 'Playtest feedback' : 'Local task')) + '</span></div>' +
+        '<div class="row"><span class="tag" style="--c:' + colors[cfg.lanes.indexOf(shown)] + '">' + esc(code) + '</span><span class="sub">' + esc(t.area || (t.report ? 'Playtest feedback' : '')) + '</span></div>' +
         input('Title', 'title', v.title) +
-        '<div class="fields"><label>Status<select name="lane">' + opts(cfg.lanes, v.lane) + '</select></label><label>Owner<input list="owners" name="owner" placeholder="Unassigned" value="' + esc(v.owner) + '"></label></div>' +
+        '<div class="fields"><label>Status ' + infoTip('Agent working is set by itself while an agent runs.') + '<select name="lane">' + laneOptions + '</select></label><label>Owner ' + infoTip('Who is responsible: a person or an agent role.') + '<input list="owners" name="owner" placeholder="Unassigned" value="' + esc(v.owner) + '"></label></div>' +
         '<datalist id="owners">' + opts([...Object.keys(cfg.roles), ...agents.map(x => x.title)]) + '</datalist>' +
         '<label>Milestone<select name="ms"><option value="">None</option>' + opts(p.milestones, v.ms) + '</select></label>' +
-        input('Notes and acceptance criteria', 'notes', v.notes, 5) +
-        '<div class="context">' + source + linked + info +
+        input('Goal and how to check it ' + infoTip('The agent gets this as its instructions.'), 'notes', v.notes, 5) +
+        '<div class="context">' + (stored ? agentPanel(stored) : '') + source + info +
         (t.report ? '<button type="button" data-a="origin" data-id="' + esc(t.report) + '">View report</button>' : '') +
         '<p id="draft"></p></div>',
         'Save task', async (d, b) => {
+            // Keep the stored lane unless the person picked another status.
+            const lane = d.lane === undefined || d.lane === initial ? (p.tasks.find(x => x.id === id)?.lane || t.lane) : d.lane
             await save({
                 ...d,
+                lane,
                 id,
                 report: t.report,
-                attachments: files
+                attachments: files,
+                // What this window showed, so changes made elsewhere are not overwritten.
+                ...(stored ? {
+                    seen: {
+                        title: t.title || '',
+                        notes: t.notes || '',
+                        ms: t.ms || '',
+                        owner: t.owner || '',
+                        attachments: t.attachments || []
+                    }
+                } : {})
             }, b.id === "prepare");
             sessionStorage.removeItem(draftKey)
         })
-    if (id) {
-        const access = document.createElement('button')
-        access.type = 'button'
-        access.textContent = 'Delivery · review, test and approve'
-        access.onclick = () => $('#draft').textContent ? warn('Save your task before opening delivery.') : taskDelivery(t)
-        const guided = document.createElement('button')
-        guided.type = 'button'
-        guided.textContent = 'Guided review'
-        guided.className = 'primary'
-        guided.onclick = () => $('#draft').textContent ? warn('Save your task before reviewing.') : openReview(t.id)
-        $('.context').append(guided, access)
+    if (stored) {
+        const next = document.createElement('button')
+        next.type = 'button'
+        if (shown === 'Review') {
+            next.textContent = 'Review →'
+            next.className = 'primary'
+            next.dataset.tip = 'See what the agent did, then say yes or no.'
+        } else if (t.lane === 'Done' && ['waiting', 'pr'].includes(t.merge?.state)) {
+            next.textContent = 'Add it to the game →'
+            next.className = 'primary'
+            next.dataset.tip = 'Approved, but its work isn’t in the main version yet.'
+        } else if (t.link && ['finished', 'stopped'].includes(agentStates[t.id]?.state)) {
+            next.textContent = 'Send notes to the agent →'
+            next.dataset.tip = 'Opens the review, where your notes go back to the same agent.'
+            next.dataset.no = '1'
+        } else if (p.previewInfo?.[t.id]?.ready) {
+            next.textContent = 'Try the build →'
+            next.dataset.tip = 'Opens the review page with the playable build.'
+        }
+        next.onclick = () => $('#draft').textContent ? warn('Save or cancel your changes first.') : openReview(t.id, !!next.dataset.no)
+        if (next.textContent) $('.context').append(next)
+        if (t.queued) {
+            // A queued start can be called off; nothing has started yet.
+            const stop = document.createElement('button')
+            stop.type = 'button'
+            stop.textContent = 'Cancel the queued start'
+            stop.dataset.tip = 'The agent won’t start by itself. Nothing was sent yet.'
+            stop.onclick = async () => {
+                Object.assign(p, await api(url('/launch'), {
+                    id: t.id,
+                    rev: p.rev,
+                    action: 'unqueue'
+                }))
+                modal.close()
+                if (tab === 0) board()
+                warn('The queued start is cancelled.')
+            }
+            $('.context').append(stop)
+        }
     }
     modal.classList.add('editor')
-    const f = $('form')
+    const f = modal.querySelector('form')
     f.onkeydown = e => {
         if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !e.defaultPrevented) {
             e.preventDefault();
@@ -326,7 +655,7 @@ function edit(id, lane, seed = {}) {
     f.elements.title.maxLength = 200
     f.elements.owner.maxLength = 200
     f.elements.notes.maxLength = 80000
-    const footer = $('form .row:last-child')
+    const footer = $('form > .row:last-child')
     footer.classList.add('footer')
     footer.insertAdjacentHTML('afterbegin', (id ? '<button type="button" class="danger plain" data-a="delete" data-id="' + id + '">Delete</button>' : '') + '<div class="spacer"></div><button type="button" id="discard">Cancel</button>')
     $('#discard').onclick = () => {
@@ -334,11 +663,11 @@ function edit(id, lane, seed = {}) {
         modal.close()
     }
     if (v !== t) $('#draft').textContent = 'Draft restored. Cancel discards it.'
-    if (!t.link) footer.querySelector('.primary').insertAdjacentHTML('beforebegin', '<button id="prepare" type="submit" title="Save and review the brief before starting a T3 agent">Save &amp; launch…</button>')
+    if (shown === 'Backlog') footer.querySelector('.primary').insertAdjacentHTML('beforebegin', '<button id="prepare" type="submit" data-tip="Shows the agent’s instructions first. Nothing starts until you confirm.">Save &amp; start agent…</button>')
     attachmentControls(f, files, () => f.oninput())
     f.oninput = () => {
         sessionStorage.setItem(draftKey, JSON.stringify({
-            rev: p.rev,
+            base,
             fields: {
                 ...Object.fromEntries(new FormData(f)),
                 attachments: files
@@ -347,136 +676,13 @@ function edit(id, lane, seed = {}) {
         $('#draft').textContent = 'Draft kept in this tab. Cancel discards it.'
     }
     if ($('#restore')) $('#restore').onclick = () => {
-        for (const k of ['title', 'lane', 'notes', 'ms']) f.elements[k].value = t.baseline[k];
+        for (const k of ['title', 'notes', 'ms']) f.elements[k].value = t.baseline[k];
+        // The plan's status only applies when that choice is open right now.
+        if (!f.elements.lane.querySelector('option[value="' + t.baseline.lane + '"]')?.disabled) f.elements.lane.value = t.baseline.lane;
         f.oninput()
     }
     modal.scrollTop = 0
 }
-let reports = [],
-    reportFilter = '',
-    inboxEpoch = 0
-const reportUrl = (key, large = false) => url('/feedback/' + encodeURIComponent(key) + (large ? '?full=1' : ''))
-
-function openReport(r) {
-    const t = p.tasks.find(x => x.report === r.id)
-    pop('Playtest report', '<p>' + esc([r.source, r.category, r.date, r.build, r.map, r.clock, r.seed && 'Seed ' + r.seed].filter(Boolean).join(' · ')) + '</p><pre>' + esc(r.message) + '</pre>' +
-        (r.shot ? '<a href="' + reportUrl(r.id, true) + '" target="_blank" rel="noopener"><img src="' + reportUrl(r.id, true) + '" alt="Playtest screenshot"></a>' : '<p>Screenshot unavailable</p>') +
-        (r.lead ? '<h3>Recorded follow-up</h3><pre>' + esc(r.lead) + '</pre>' : '') +
-        (t ? btn('edit', 'Open task · ' + esc(t.lane), 'primary', t.id) : btn('triage', 'Create task', 'primary', r.id)) +
-        (t ? btn('guided', 'Review fix', '', t.id) : '') +
-        '<section class="reviewBlock"><h3>Local triage</h3><label>Linked task<select id="reportTask"><option value="">No linked task</option>' + p.tasks.filter(x => !x.report || x === t).map(x => '<option value="' + esc(x.id) + '" ' + (x === t ? 'selected' : '') + '>' + esc(x.title) + '</option>').join('') + '</select></label><select aria-label="Report state" id="reportState">' + opts(triageStates, reportStatus(r)) + '</select><textarea id="triageNote" rows="3" maxlength="1600" placeholder="Reproduction, fix or retest evidence">' + esc(p.triage?.[r.id]?.note || '') + '</textarea><button id="saveTriage">Save triage</button></section>')
-    const project = p
-    $('#saveTriage').onclick = async () => {
-        const res = await api(url('/triage'), {
-            id: r.id,
-            rev: p.rev,
-            status: $('#reportState').value,
-            task: $('#reportTask').value,
-            note: $('#triageNote').value
-        })
-        if (project !== p) return
-        Object.assign(p, res)
-        modal.close()
-        if (tab === 7 && $('#inbox')) inbox()
-        warn('Triage saved locally.')
-    }
-}
-
-function triage(r) {
-    const existing = p.tasks.find(x => x.report === r.id)
-    if (existing) return edit(existing.id)
-    const details = r.details || [r.date, r.build, r.map, r.clock, r.seed && 'Seed ' + r.seed].filter(Boolean).join(' · ')
-    edit('', 0, {
-        ms: '',
-        report: r.id,
-        title: (r.message || 'Playtest feedback').slice(0, 104),
-        notes: [r.message, details, r.lead, p.triage?.[r.id]?.note, 'Verify on a current build and record the result.'].filter(Boolean).join('\n\n')
-    })
-}
-
-const channels = ['playtest.overview', 'playtest.feedback', 'playtest.sessions', 'playtest.replays', 'playtest.performance', 'sentry.crashes']
-
-function live(j = 1) {
-    if (!p.dashboard) return
-    page.innerHTML = head(tabs[14 + j], 'Live playtesting', btn('go', 'Local reports', '', 7)) +
-        '<iframe id="channel" title="' + tabs[14 + j] + '" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" src="' + p.dashboard + '/index.html#/' + encodeURIComponent(p.dashboardSlug || 'default') + '/' + channels[j] + '"></iframe>'
-}
-window.addEventListener('message', e => {
-    if (!p?.dashboard || e.origin !== p.dashboard || e.source !== $('#channel')?.contentWindow || modal.open) return
-    const r = e.data
-    if (r?.kind === 'zoom' && typeof r.open === 'boolean') {
-        $('#channel').classList.toggle('viewingImage', r.open)
-        return
-    }
-    if (r?.kind === 'size' && Number.isFinite(r.height)) {
-        $('#channel').style.height = Math.min(60000, Math.max(520, r.height + 12)) + 'px'
-        return
-    }
-    if (r?.kind === 'route' && channels.includes(r.module)) {
-        tab = 14 + channels.indexOf(r.module)
-        history.replaceState(null, '', '#' + tab)
-        nav()
-        $('#page h1').textContent = tabs[tab]
-        return
-    }
-    if (r?.kind === 'feedback' && typeof r.id === 'string' && r.id.length <= 120 && typeof r.message === 'string' && typeof r.details === 'string')
-        triage({
-            ...r,
-            message: r.message.slice(0, 4000),
-            details: r.details.slice(0, 500)
-        })
-})
-const triageStates = ['New', 'Investigating', 'Retest', 'Resolved', 'Duplicate', 'Archived']
-const reportStatus = r => p.triage?.[r.id]?.status || (r.source === 'Archive' ? 'Archived' : 'New')
-let inboxState = '',
-    inboxProject = '',
-    inboxCategory = '',
-    inboxBuild = '',
-    inboxTracked = 0
-async function inbox() {
-    if (inboxProject !== p.id) {
-        inboxProject = p.id;
-        inboxState = inboxCategory = inboxBuild = '';
-        inboxTracked = 0
-    }
-    const token = ++inboxEpoch,
-        current = p
-    page.innerHTML = head('Playtests', 'Reading local and archived feedback…')
-    const res = await api(url('/feedback?refresh=1'))
-    if (current !== p || tab !== 7 || token !== inboxEpoch || search.value) return
-    reports = res.rows
-    page.innerHTML = head('Local reports', reports.length + ' reports · game, preview builds and archive' + (res.skipped ? ' · ' + res.skipped + ' unreadable' : ''), p.dashboard ? btn('live', 'Live channels', 'primary') : '') +
-        '<div class="triageBar">' + ['', ...triageStates].map(x => btn('stateFilter', (x || 'All') + ' <b>' + reports.filter(r => !x || (reportStatus(r)) === x).length + '</b>', x === inboxState ? 'chosen' : '', x)).join('') + '</div><div class="tools inboxFilters"><select id="reportBuild" aria-label="Build"><option value="">All builds</option>' + opts([...new Set(reports.map(r => r.build).filter(Boolean))], inboxBuild) + '</select><input type="search" id="reportQuery" placeholder="Search reports, seed, build" value="' + esc(reportFilter) + '"><select id="category"><option value="">All categories</option>' + opts([...new Set(reports.map(x => x.category))], inboxCategory) + '</select><select id="tracked"><option>All reports</option><option>With task</option><option>Without task</option></select></div><div class="list" id="inbox"></div>'
-
-    $('#tracked').selectedIndex = inboxTracked
-    for (const button of document.querySelectorAll('.triageBar button')) button.onclick = () => {
-        inboxState = button.dataset.id
-        for (const el of document.querySelectorAll('.triageBar button')) el.classList.toggle('chosen', el === button)
-        draw()
-    }
-
-    function draw() {
-        inboxCategory = $('#category').value
-        inboxTracked = $('#tracked').selectedIndex
-        inboxBuild = $('#reportBuild').value
-        reportFilter = $('#reportQuery').value
-        const category = $('#category').value,
-            tracked = $('#tracked').selectedIndex
-        $('#inbox').innerHTML = reports.map(r => {
-            const t = p.tasks.find(x => x.report === r.id)
-            const status = reportStatus(r)
-            if ((inboxState && status !== inboxState) || (inboxBuild && inboxBuild !== r.build)) return ''
-            if ((category && category !== r.category) || (tracked === 1 && !t) || (tracked === 2 && t) || ![...Object.values(r), p.triage?.[r.id]?.note].join(' ').toLowerCase().includes(reportFilter.toLowerCase())) return ''
-            return btn('report', (r.shot ? '<img loading="lazy" src="' + reportUrl(r.id) + '" alt="">' : '<span class="noimg">No image</span>') +
-                '<div><p>' + esc([r.date.slice(0, 10), r.category, r.build, r.map, r.clock].filter(Boolean).join(' · ')) + '</p><h3>' + esc(r.message.slice(0, 155)) + '</h3><p>' + esc(p.triage?.[r.id]?.note || r.lead || r.source) + '</p></div><span class="badge">' + esc(t ? status + ' · ' + t.lane : status) + '</span>', 'item feedback', r.id)
-        }).join('') || '<p>No matching reports. Captures appear in Saved/Playtest/Feedback or docs/playtest/reports.</p>'
-    }
-    $('#reportQuery').oninput = draw;
-    $('#reportBuild').onchange = $('#category').onchange = draw;
-    $('#tracked').onchange = draw;
-    draw()
-}
-
 function milestones() {
     page.innerHTML = head('Milestones', 'Select a milestone to open its board. Refresh reconciles reviewed rows and keeps local edits.', btn('milestone', '＋ Milestone', 'primary')) + '<div class="list">' + p.milestones.map(m => {
         let a = p.tasks.filter(t => t.ms === m),
@@ -493,7 +699,7 @@ function newProject(existing = false) {
         if (d.unreal) await openUnrealSetup()
         if (v.githubResult) warn(v.githubResult)
     })
-    $('form .row:last-child').insertAdjacentHTML('beforeend', '<button type="button" data-a="' + (existing ? 'new' : 'connect') + '">' + (existing ? 'New game' : 'Connect existing folder') + '</button>')
+    modal.querySelector('form > .row:last-child').insertAdjacentHTML('beforeend', '<button type="button" data-a="' + (existing ? 'new' : 'connect') + '">' + (existing ? 'New game' : 'Connect existing folder') + '</button>')
 }
 
 function links(rows) {
@@ -556,7 +762,7 @@ async function read(name, term = '', line = 0) {
         const linked = ids.map(id => p.tasks.find(t => t.code === id)).filter(Boolean)
         if (!linked.length) continue
         row.className = 'connections'
-        row.innerHTML = linked.map(t => btn('edit', '<i class="dot" style="--c:' + colors[cfg.lanes.indexOf(t.lane)] + '"></i>' + esc(t.code + ' · ' + t.title) + ' <span>' + esc(t.lane) + '</span>', 'relation', t.id)).join('')
+        row.innerHTML = linked.map(t => btn('edit', '<i class="dot" style="--c:' + colors[cfg.lanes.indexOf(stage(t))] + '"></i>' + esc(t.code + ' · ' + t.title) + ' <span>' + esc(laneNames[stage(t)]) + '</span>', 'relation', t.id)).join('')
     }
     const sections = [...document.querySelectorAll('article h2,article h3')]
     $('.toc').innerHTML = sections.map((h, i) => btn('jump', esc(h.textContent), '', i)).join('')
@@ -593,22 +799,31 @@ async function find() {
     const token = ++run,
         terms = q.toLowerCase().split(/\s+/),
         match = x => terms.every(t => x.toLowerCase().includes(t))
-    const [files, feedback] = await Promise.all([api(url('/find?q=' + encodeURIComponent(q))), api(url('/feedback'))])
+    const [files] = await Promise.all([api(url('/find?q=' + encodeURIComponent(q))), loadReports().catch(() => null)])
     if (token !== run) return
-    reports = feedback.rows
     const related = reports.filter(r => Object.values(r).join(' ').toLowerCase().includes(q.toLowerCase()))
     const tasks = p.tasks.filter(t => match([t.title, t.notes, t.owner, t.area, t.ms, t.evidence, ...(t.attachments || [])].join(' ')))
     resultImages = p.images.filter(match);
     imageSet = resultImages
     page.innerHTML = head('Search results', tasks.length + ' tasks · ' + related.length + ' reports · ' + files.length + ' top documents · ' + resultImages.length + ' images', btn('query', 'Ask a specialist')) +
-        '<div class="list">' + (tasks.length ? '<h2>Tasks</h2>' + tasks.slice(0, 10).map(t => btn('edit', esc(t.title) + ' · ' + esc(t.lane), 'item', t.id)).join('') : '') +
+        '<div class="list">' + (tasks.length ? '<h2>Tasks</h2>' + tasks.slice(0, 10).map(t => btn('edit', esc(t.title) + ' · ' + esc(laneNames[stage(t)]), 'item', t.id)).join('') : '') +
         (related.length ? '<h2>Playtests</h2>' + related.slice(0, 5).map(r => btn('report', esc(r.date.slice(0, 10) + ' · ' + r.message.slice(0, 125)), 'item', r.id)).join('') : '') +
         (files.length ? '<h2>Documents</h2>' + links(files.slice(0, 6)) : '') + (resultImages.length ? '<h2>Screenshots</h2><div id="results">' + thumbs(resultImages) + '</div>' : '') + links(files.slice(6)) + '</div>'
 }
 
+const agentBadges = {
+    working: ['Working', 'live', 'Working right now.'],
+    waiting: ['Needs your answer', 'warn', 'Asked you something. Open it to reply.'],
+    finished: ['Finished', '', 'Done for now. It continues when you send a message.'],
+    stopped: ['Stopped early', 'bad', 'Stopped before finishing.'],
+    unknown: ['Status unknown', '', 'T3 reported a status Studio Desk doesn’t know.']
+}
+
 function agentView() {
-    let rows = agents.slice().sort((a, b) => Number(b.status === 'running') - Number(a.status === 'running'))
-    page.innerHTML = head('T3 agents', online ? 'Local T3 threads · unsettled only · refreshes every 30 seconds' : 'T3 unavailable for this folder. The local board is still available.') + '<div class="list">' + rows.map(x => '<div class="row"><a class="item" target="_blank" rel="noopener" href="' + esc(x.link) + '"><i class="dot" style="--c:' + (x.status === 'running' ? colors[3] : colors[0]) + '"></i><div><h3>' + esc(x.title) + '</h3><p>' + esc([x.providerInstanceId, x.model, x.updatedAt && new Date(x.updatedAt).toLocaleString()].filter(Boolean).join(' · ')) + '</p></div><span class="badge">' + esc(x.status || 'No status') + '</span> ↗</a>' + (p.tasks.some(t => t.link === x.link) ? btn('linked', 'View task', '', agents.indexOf(x)) : btn('track', '＋ Track', '', agents.indexOf(x))) + '</div>').join('') + '</div>'
+    const order = x => ['waiting', 'working'].includes(x.state) ? 0 : 1
+    const rows = agents.filter(x => !x.settled).sort((a, b) => order(a) - order(b))
+    const busy = x => ['working', 'waiting'].includes(x.state)
+    page.innerHTML = head('Agents', online ? 'Agent conversations in T3 for this project. Busy agents show their latest message and update every few seconds.' : 'T3 isn’t reachable for this folder. The board still works.') + '<div class="list">' + rows.map(x => '<div class="row"><a class="item" target="_blank" rel="noopener" href="' + esc(x.link) + '"><i class="dot' + (x.state === 'working' ? ' live' : '') + '" style="--c:' + (busy(x) ? colors[3] : colors[0]) + '"></i><div><h3>' + esc(x.title) + (x.link === p.coordinator ? ' <span class="tag" style="--c:#ade3bd" data-tip="Plans the work, starts the agents and merges approved work.">Coordinator</span>' : '') + '</h3>' + (busy(x) ? '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p><p class="liveMeta">' + esc(liveMeta(x)) + '</p>' : '<p>' + esc([x.model, x.updatedAt && 'Last active ' + ago(x.updatedAt)].filter(Boolean).join(' · ')) + '</p>') + '</div>' + badge(agentBadges[x.state] || agentBadges.unknown) + ' ↗</a>' + (p.tasks.some(t => t.link === x.link) ? '<button data-a="linked" data-id="' + agents.indexOf(x) + '" data-tip="Open the task this agent works on.">View task</button>' : '<button data-a="track" data-id="' + agents.indexOf(x) + '" data-tip="Makes a new task linked to this conversation.">＋ Add to board</button>') + '</div>').join('') + '</div>'
 }
 
 function specialists(question = '', doc = '') {
@@ -660,27 +875,13 @@ document.addEventListener('click', async e => {
             break
         case 'origin': {
             const current = p
-            const res = await api(url('/feedback'))
-            if (p !== current || !modal.open) return
-            reports = res.rows
-            const r = reports.find(x => x.id === id)
-            if (r) openReport(r)
-            else if (p.dashboard) {
-                modal.close();
-                tab = 7;
-                nav();
-                go(15)
-            } else warn('Report unavailable')
+            if (!reports.some(x => x.id === id)) await loadReports()
+            if (p !== current) return
+            openReport(reports.find(x => x.id === id))
             break
         }
         case 'triage':
             triage(reports.find(r => r.id === id));
-            break
-        case 'live':
-            go(15);
-            break
-        case 'channel':
-            $('#channel').src = p.dashboard + '/index.html#/' + encodeURIComponent(p.dashboardSlug || 'default') + '/' + id;
             break
         case 'evidence':
             modal.close();
@@ -694,13 +895,56 @@ document.addEventListener('click', async e => {
             await save({
                 title: x.title.slice(0, 200),
                 owner: x.title.slice(0, 200),
-                notes: 'Tracked from T3. Board status is managed locally.',
-                lane: x.status === 'running' ? 'In progress' : 'Backlog',
+                notes: 'Added from an agent conversation in T3.',
+                lane: ['working', 'waiting'].includes(x.state) ? 'In progress' : x.state === 'finished' || x.state === 'stopped' ? 'Review' : 'Backlog',
                 link: x.link,
                 ms: ''
             });
+            poll()
             break
         }
+        case 'linkAgent': {
+            const link = b.closest('.linkPick').querySelector('select').value
+            if (!link) {
+                warn('Choose a conversation first.')
+                break
+            }
+            const res = await api(url('/link/' + id), {
+                link
+            })
+            Object.assign(p, res)
+            const inDialog = modal.open
+            go(tab)
+            await poll()
+            if (inDialog && tab !== 12) edit(id)
+            break
+        }
+        case 'unlinkAgent':
+            if (!confirm('Disconnect this agent conversation from the task? The conversation stays in T3.')) break
+            Object.assign(p, await api(url('/link/' + id), {
+                link: ''
+            }))
+            const wasOpen = modal.open
+            go(tab)
+            await poll()
+            if (wasOpen && tab !== 12) edit(id)
+            break
+        case 'startFor': {
+            const t = p.tasks.find(x => x.id === id)
+            if (t) previewLaunch(t, 'implementation', '', !!t.link)
+            break
+        }
+        case 'sendNotes':
+            openReview(id, true)
+            break
+        case 'linkFor':
+            edit(id)
+            modal.querySelector('details.linkAgent')?.setAttribute('open', '')
+            break
+        case 'moreDone':
+            doneOpen = true
+            board()
+            break
         case 'linked':
             edit(p.tasks.find(t => t.link === agents[+id].link).id);
             break
@@ -719,9 +963,13 @@ document.addEventListener('click', async e => {
         case 'add':
             edit('', id);
             break
-        case 'edit':
-            edit(id);
+        case 'edit': {
+            // On the board, a card waiting for your decision opens its review.
+            const t = p.tasks.find(x => x.id === id)
+            if (b.classList.contains('card') && t && stage(t) === 'Review') openReview(id)
+            else edit(id);
             break
+        }
         case 'delete':
             if (confirm('Delete this local task?')) save({
                 action: 'delete',
@@ -784,7 +1032,8 @@ document.addEventListener('click', async e => {
             break
         case 'copyBrief':
             await navigator.clipboard.writeText($('#launchPrompt').value);
-            warn('Brief copied');
+            b.textContent = 'Copied ✓'
+            setTimeout(() => b.isConnected && (b.textContent = 'Copy instructions'), 2000)
             break
         case 'launch':
             dispatchTask(b, 'start');
@@ -848,9 +1097,6 @@ document.onkeydown = e => {
     }
     if (e.key === 'Escape' && !modal.open && search.value) go(tab)
 }
-setInterval(() => {
-    if (!document.hidden) poll()
-}, 30000)
 window.addEventListener("DOMContentLoaded", () => init())
 async function openUnrealSetup() {
     const endpoint = url('/unreal'), project = p

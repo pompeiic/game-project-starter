@@ -5,7 +5,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from studio import HOME, PORT, config, state
+from studio import HOME, PORT, state
 
 
 def ts(*args):
@@ -30,24 +30,23 @@ def setup(project):
         raise ValueError("Sign in to Tailscale on the PC first.")
     current = json.loads(ts("serve", "status", "--json")) or {}
     routes = {}
-    for i in range(2 if config.get("dashboard") else 1):
-        port = str(8443 + i)
-        destination = f"http://127.0.0.1:{PORT + 2 + i}"
-        host = dns + ":" + port
-        if current.get("AllowFunnel", {}).get(host):
-            raise ValueError("Public listener refused")
-        if port in current.get("TCP", {}):
-            if (
-                current.get("Web", {})
-                .get(host, {})
-                .get("Handlers", {})
-                .get("/", {})
-                .get("Proxy")
-                != destination
-            ):
-                raise ValueError("Port already in use " + port)
-        else:
-            routes[port] = destination
+    port = "8443"
+    destination = f"http://127.0.0.1:{PORT + 2}"
+    host = dns + ":" + port
+    if current.get("AllowFunnel", {}).get(host):
+        raise ValueError("Public listener refused")
+    if port in current.get("TCP", {}):
+        if (
+            current.get("Web", {})
+            .get(host, {})
+            .get("Handlers", {})
+            .get("/", {})
+            .get("Proxy")
+            != destination
+        ):
+            raise ValueError("Port already in use " + port)
+    else:
+        routes[port] = destination
     for port, dest in routes.items():
         ts("serve", "--bg", "--https=" + port, dest)
     (HOME / "phone.json").write_text(

@@ -8,17 +8,21 @@ import secrets
 import shutil
 import subprocess
 import threading
+import time
 import webbrowser
 from pathlib import Path
 
 from flask import Flask, abort, jsonify, request, send_file
 from markdown_it import MarkdownIt
 from PIL import Image, ImageOps
-from waitress import create_server, serve
+from waitress import serve
 
+import board
 import companion
+import coordinator
 import delivery
 import desk_tools as desk
+import playtest
 import preproduction
 import github_setup
 import production
@@ -26,7 +30,6 @@ import quality
 import reviews
 import sharing
 import unreal_setup
-from dashboard import dashboard
 
 BASE = Path(__file__).parent.resolve()
 HOME = Path(
@@ -42,7 +45,6 @@ HOST = f"127.0.0.1:{PORT}"
 ORIGIN = "http://" + HOST
 config_path = HOME / "sources.json"
 config = json.loads(config_path.read_text("utf8")) if config_path.is_file() else {}
-DASHBOARD_ORIGIN = f"http://127.0.0.1:{PORT + 1}"
 report_cache = {}
 inflight = set()
 
@@ -136,11 +138,6 @@ phone = json.loads(phone_path.read_text("utf8")) if phone_path.is_file() else {}
 companion.attach(app)
 
 
-def dashboard_url():
-    mobile = request.environ.get("desk.mobile")
-    return "https://" + mobile["dns"] + ":8444" if mobile else DASHBOARD_ORIGIN
-
-
 @app.before_request
 def guard():
     mobile = request.environ.get("desk.mobile")
@@ -157,7 +154,7 @@ def guard():
 @app.after_request
 def headers(r):
     r.headers["Content-Security-Policy"] = (
-        f"default-src 'self'; frame-src {dashboard_url()}; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
     )
     r.headers["X-Content-Type-Options"] = "nosniff"
     r.headers["Cache-Control"] = "no-store"
@@ -188,6 +185,8 @@ def asset(file):
         "launch.js",
         "delivery.js",
         "review.js",
+        "playtest.js",
+        "coordinator.js",
         "sharing.js",
     ]:
         abort(404)
@@ -517,7 +516,6 @@ def project(pid):
             else "",
             previews=list(opts.get("previews", {})),
             profile=opts.get("guides", ""),
-            dashboardSlug=opts.get("dashboardSlug", opts.get("guides", "")),
             repository=opts.get(
                 "repository",
                 "",
@@ -527,9 +525,9 @@ def project(pid):
                 for t in p["tasks"]
                 if reviews.trusted_preview(t, opts)
             },
-            dashboard=dashboard_url()
-            if opts.get("dashboard") and config.get("dashboard")
-            else "",
+            playtest=bool(playtest.backend(opts)),
+            # Old setups used a separate dashboard; its settings now go in "playtest".
+            playtestMoved=bool(opts.get("dashboard")) and not playtest.backend(opts),
         )
 
 
@@ -553,6 +551,16 @@ def edit(pid):
                 not old or not old.get("launch"),
                 "This task has a pending launch. Check T3 first.",
             )
+            seen = d.get("seen")
+            if old and isinstance(seen, dict):
+                check(
+                    all(
+                        old.get(k, "" if k != "attachments" else [])
+                        == seen.get(k, "" if k != "attachments" else [])
+                        for k in ("title", "notes", "ms", "owner", "attachments")
+                    ),
+                    "This task changed in another window. Close it and open it again.",
+                )
             if old and d.get("action") == "delete":
                 if old.get("code"):
                     p.setdefault("dismissed", []).append(old["code"])
@@ -598,7 +606,7 @@ def edit(pid):
                             item.get("link") == link and item is not old
                             for item in p["tasks"]
                         ),
-                        "This thread is already on the board.",
+                        "This conversation is already on the board.",
                     )
                     row["link"] = link
                 ref = old.get("report", "") if old else field(d, "report", 120)
@@ -625,12 +633,42 @@ def agents(pid):
     p = get(pid)
     try:
         rows = desk.threads(p["path"])
-        return jsonify(
-            online=True,
-            models=desk.models(rows),
-            base=desk.base(p["path"]),
-            rows=[
-                {
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return jsonify(online=False, rows=[], models=[], base=None, states={})
+    known = request.args.get("rev", type=int)
+    # What busy agents are doing, their questions and laptop helpers need one thread lookup
+    # each; done outside the lock and cached.
+    board.enrich(p["path"], rows, list(p["tasks"]))
+    # Approved work that never reached the game is found once per task.
+    merges = board.check_merges(p, list(p["tasks"]), rows)
+    with lock:
+        # Linked tasks follow their agents: working means In progress, finished means Review.
+        states, changed = board.reconcile(p, rows, merges)
+        # The coordinator is a project role: found from the board when nobody picked one.
+        if coordinator.ensure(p, rows):
+            save()
+        # Queued tasks whose turn has come start on their own thread.
+        ready = queue_ready(p)
+        for t in ready:
+            t["queued"]["starting"] = time.time()
+        if changed:
+            p["rev"] += 1
+            save()
+        linked = {t.get("link") for t in p["tasks"] if t.get("link")}
+        # Always report the board version, and send the tasks to a page that is behind.
+        extra = dict(rev=p["rev"], coordinator=p.get("coordinator", ""))
+        if changed or known != p["rev"]:
+            extra["tasks"] = p["tasks"]
+    for t in ready:
+        background(start_queued, p, t["id"])
+    return jsonify(
+        online=True,
+        models=desk.models(rows),
+        base=desk.base(p["path"]),
+        states=states,
+        rows=[
+            {
+                **{
                     k: t.get(k)
                     for k in (
                         "title",
@@ -640,14 +678,108 @@ def agents(pid):
                         "updatedAt",
                         "providerInstanceId",
                         "pendingBackgroundTasks",
+                        "settled",
+                        "branch",
                     )
-                }
-                for t in rows
-                if not t.get("settled") and str(t.get("link", "")).startswith(desk.LINK)
-            ],
+                },
+                "state": desk.state(t),
+                "activity": t.get("activity", ""),
+                "helpers": board.helpers(t),
+            }
+            for t in rows
+            if str(t.get("link", "")).startswith(desk.LINK)
+            and (not t.get("settled") or t.get("link") in linked)
+        ],
+        **extra,
+    )
+
+
+def adopt(task, link):
+    """Link a newly started agent to its task. Call with the lock held."""
+    meta = task.pop("launchMeta", {"kind": "implementation"})
+    if task.get("link") and not any(
+        x.get("link") == task["link"] for x in task.get("events", [])
+    ):
+        task.setdefault("events", []).append(
+            {"kind": "previous", "link": task["link"], "date": quality.now()}
         )
+    # run=None: the board waits for this new agent's first run before it reads its status.
+    task.setdefault("events", []).append(
+        dict(**meta, link=link, date=quality.now(), run=None)
+    )
+    # Any running agent, including a reviewing one, means the task is in progress.
+    task.update(link=link, lane="In progress")
+    # A new agent's work gets its own approval; an old merge result doesn't apply.
+    task.pop("merge", None)
+
+
+# A queued task waits while the task it follows is unapproved or its work isn't in the game.
+UNSETTLED = ("integrating", "coordinator", "waiting", "pr")
+
+
+def queue_ready(p):
+    """Queued tasks whose turn has come: the task they wait for is approved and in the game."""
+    ready = []
+    for t in p["tasks"]:
+        q = t.get("queued")
+        # A start that a restart interrupted may go again after two minutes.
+        if not q or time.time() - q.get("starting", 0) < 120 or t.get("launch"):
+            continue
+        before = next((x for x in p["tasks"] if x["id"] == q.get("after")), None)
+        if before is None or (
+            before["lane"] == "Done"
+            and (before.get("merge") or {}).get("state") not in UNSETTLED
+        ):
+            ready.append(t)
+    return ready
+
+
+def background(fn, *args):
+    """Run work that may take a minute, such as starting an agent, without holding a request."""
+    threading.Thread(target=fn, args=args, daemon=True).start()
+
+
+def start_queued(p, tid):
+    """Start a queued task's agent from the current main version. Runs on its own thread."""
+    with lock:
+        task = next((x for x in p["tasks"] if x["id"] == tid), None)
+        if not task or not task.get("queued") or task.get("launch"):
+            return
+        q = task["queued"]
+        path = p["path"]
+        # The project folder's branch now holds the work this task waited for.
+        sha = board.head(p, board.main_branch(p)) or (desk.base(path) or {}).get(
+            "sha", ""
+        )
+        if not re.fullmatch("[a-f0-9]{40,64}", sha):
+            q.update(starting=0, problem="Couldn't find the main version to start from.")
+            save()
+            return
+        task.pop("queued")
+        slug = re.sub("[^A-Za-z0-9]+", "-", task["title"])[:48].strip("-") or "task"
+        label = "Desk-" + slug + "-" + secrets.token_hex(6)
+        task["launchMeta"] = {
+            "kind": q.get("stage", "implementation"),
+            "machine": "PC",
+            "revision": sha,
+            "queued": True,
+        }
+        task["launch"] = label
+        p["rev"] += 1
+        save()
+        inflight.add(label)
+    try:
+        link = desk.start(path, q["prompt"], q.get("model") or [], sha, label)
     except (OSError, ValueError, subprocess.SubprocessError):
-        return jsonify(online=False, rows=[], models=[], base=None)
+        link = None
+    with lock:
+        inflight.discard(label)
+        task = next((x for x in p["tasks"] if x.get("launch") == label), None)
+        if task and link:
+            task.pop("launch")
+            adopt(task, link)
+            p["rev"] += 1
+            save()
 
 
 @app.post("/api/<pid>/launch")
@@ -662,9 +794,12 @@ def launch(pid):
         check(
             task
             and (
-                not task.get("link") or task.get("launch") or d.get("handoff") is True
+                not task.get("link")
+                or task.get("launch")
+                or d.get("handoff") is True
+                or d.get("action") == "unqueue"
             ),
-            "Task missing or already linked.",
+            "This task already has an agent.",
         )
         path = p["path"]
     try:
@@ -676,20 +811,7 @@ def launch(pid):
         task = next(row for row in p["tasks"] if row["id"] == d["id"])
 
         def finish(link):
-            meta = task.pop("launchMeta", {"kind": "implementation"})
-            if task.get("link") and not any(
-                x.get("link") == task["link"] for x in task.get("events", [])
-            ):
-                task.setdefault("events", []).append(
-                    {"kind": "previous", "link": task["link"], "date": quality.now()}
-                )
-            task.setdefault("events", []).append(
-                dict(**meta, link=link, date=quality.now())
-            )
-            task.update(
-                link=link,
-                lane="In progress" if meta["kind"] == "implementation" else "Review",
-            )
+            adopt(task, link)
 
         if task.get("launch"):
             check(
@@ -711,10 +833,16 @@ def launch(pid):
             else:
                 check(
                     d.get("action") == "clear" and d.get("label") == label,
-                    "No matching thread yet. Check T3 before clearing.",
+                    "Not in T3 yet. Look there before you choose Forget this start.",
                 )
             task.pop("launch")
             task.pop("launchMeta", None)
+            p["rev"] += 1
+            save()
+            return jsonify(tasks=p["tasks"], rev=p["rev"])
+        if d.get("action") == "unqueue":
+            check(task.get("queued"), "This task isn't queued.")
+            task.pop("queued")
             p["rev"] += 1
             save()
             return jsonify(tasks=p["tasks"], rev=p["rev"])
@@ -724,7 +852,7 @@ def launch(pid):
             model == [] or model in desk.models(rows), "Choose an available T3 model."
         )
         prompt = field(d, "prompt", 18000)
-        check(prompt, "Enter the task brief.")
+        check(prompt, "Write the agent’s instructions first.")
         sha = d.get("sha")
         base = desk.base(path)
         machine = field(d, "machine")
@@ -765,6 +893,28 @@ def launch(pid):
                 (base and sha == base["sha"]) or (sha == "" and d.get("root") is True),
                 "Choose a checkout or refresh the revision.",
             )
+        after = field(d, "after", 100)
+        if after:
+            # Start later, from the main version that has the other task's work.
+            check(
+                after != task["id"] and any(x["id"] == after for x in p["tasks"]),
+                "Choose the task to wait for.",
+            )
+            check(
+                not machine and not candidate and sha,
+                "Only a new agent on this PC that works in its own copy can wait.",
+            )
+            task["queued"] = {
+                "after": after,
+                "stage": stage,
+                "prompt": prompt,
+                "model": model,
+                "date": quality.now(),
+            }
+            p["rev"] += 1
+            save()
+            return jsonify(tasks=p["tasks"], rev=p["rev"])
+        task.pop("queued", None)
         slug = re.sub("[^A-Za-z0-9]+", "-", task["title"])[:48].strip("-") or "task"
         label = "Desk-" + slug + "-" + secrets.token_hex(6)
         task["launchMeta"] = {
@@ -1074,7 +1224,35 @@ def report_picture(pid, key):
 
 sharing.attach(app, HOME, get, settings, check, field, lock)
 
-reviews.attach(app, HOME, get, settings, check, field, lock, save, local_reports)
+live_report = playtest.attach(app, HOME, get, settings, check, field)
+
+
+def known_report(p, key):
+    """A report from this PC, a preview build, the archive or the live playtest backend."""
+    return key in local_reports(p)[0] or live_report(p, key)
+
+
+reviews.attach(app, HOME, get, settings, check, field, lock, save, known_report)
+
+board.attach(
+    app,
+    HOME,
+    get,
+    settings,
+    reviewed,
+    check,
+    field,
+    lock,
+    save,
+    reviews.guide,
+    lambda p, t: (
+        reviews.packet(p, t, settings(p))
+        if reviews.trusted_preview(t, settings(p))
+        else None
+    ),
+)
+
+coordinator.attach(app, HOME, get, settings, reviewed, check, field, lock, save)
 
 delivery.attach(
     app,
@@ -1096,13 +1274,8 @@ if __name__ == "__main__":
 
     if len(sys.argv) > 1:
         register(Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else "")
-    if config.get("dashboard"):
-        sidecar = create_server(
-            dashboard(config["dashboard"], PORT), host="127.0.0.1", port=PORT + 1
-        )
-        threading.Thread(target=sidecar.run, daemon=True).start()
     if not os.getenv("STUDIO_NO_OPEN"):
         threading.Timer(1, lambda: webbrowser.open(ORIGIN)).start()
     if phone:
-        companion.start(app, phone, config.get("dashboard"), PORT)
+        companion.start(app, phone, PORT)
     serve(app, host="127.0.0.1", port=PORT, threads=6)

@@ -9,12 +9,10 @@ from PIL import Image, ImageDraw
 from waitress import create_server
 from werkzeug.wrappers import Request, Response
 
-from dashboard import dashboard
 
-
-def gateway(application, config, port, channel=False):
-    expected = config["dns"] + (":8444" if channel else ":8443")
-    local = "127.0.0.1:" + str(port + int(channel))
+def gateway(application, config, port):
+    expected = config["dns"] + ":8443"
+    local = "127.0.0.1:" + str(port)
 
     def dispatch(environ, start_response):
         r = Request(environ)
@@ -25,10 +23,7 @@ def gateway(application, config, port, channel=False):
             or r.headers.get("Tailscale-User-Login") != config["owner"]
             or r.method not in ("GET", "HEAD", "POST")
             or r.headers.get("Sec-Fetch-Site") == "cross-site"
-            or (
-                r.method == "POST"
-                and (channel or r.headers.get("Origin") != "https://" + expected)
-            )
+            or (r.method == "POST" and r.headers.get("Origin") != "https://" + expected)
         ):
             return Response(
                 "Private Studio Desk. Use your authorized Tailscale account.",
@@ -68,6 +63,15 @@ def allowed(req, config):
             "capture",
             "team",
             "machines",
+            "agent_report",
+            "report_image",
+            "playtest",
+            "playtest_shot",
+            "playtest_file",
+            "playtest_match",
+            "playtest_state",
+            "coordinator",
+            "coordinator_image",
         }
     if req.method != "POST" or not req.is_json:
         return False
@@ -89,7 +93,10 @@ def allowed(req, config):
         )
     if req.endpoint == "edit":
         return action != "delete"
-    return req.endpoint in ("triage", "brief")
+    if req.endpoint == "decide":
+        # Sending feedback starts agent work, which stays a desktop action.
+        return d.get("send") is not True
+    return req.endpoint in ("triage", "brief", "link_agent")
 
 
 def attach(app):
@@ -110,23 +117,14 @@ def attach(app):
         return send_file(io.BytesIO(buf.getvalue()), mimetype="image/png")
 
 
-def start(app, config, root, port):
+def start(app, config, port):
     if (
         not re.fullmatch(r"[a-z0-9.-]+\.ts\.net", config["dns"])
         or not config["owner"]
         or not config["project"]
     ):
         raise ValueError("Check phone configuration.")
-    services = [gateway(app, config, port)]
-    if root:
-        services.append(
-            gateway(
-                dashboard(root, port, "https://" + config["dns"] + ":8443"),
-                config,
-                port,
-                True,
-            )
-        )
-    for i, service in enumerate(services):
-        server = create_server(service, host="127.0.0.1", port=port + 2 + i, threads=5)
-        threading.Thread(target=server.run, daemon=True).start()
+    server = create_server(
+        gateway(app, config, port), host="127.0.0.1", port=port + 2, threads=5
+    )
+    threading.Thread(target=server.run, daemon=True).start()

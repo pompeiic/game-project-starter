@@ -30,10 +30,10 @@ def run():
         assert (Path(p["path"]) / "FirstGame.uproject").is_file()
         assert client.get(route + "/unreal", base_url=origin).json["config"]["module"] == "FirstGame"
         assert p["milestones"] == ["M0 · Pre-production", "M1 · First encounter"]
-        assert len(p["tasks"]) == 8
+        assert len(p["tasks"]) == 10
         assert "Find the lost sheep" in (Path(p["path"]) / "docs/gdd.md").read_text("utf8")
         assert (Path(p["path"]) / "AGENTS.md").exists()
-        assert p["tasks"] and p["docs"] and not p["dashboard"]
+        assert p["tasks"] and p["docs"] and not p["playtest"]
         assert client.get(route + "/feedback", base_url=origin).json["rows"] == []
         for item in (
             "/",

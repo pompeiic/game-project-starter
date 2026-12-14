@@ -27,9 +27,8 @@ def attach(app, home, get, settings, check, field, lock):
         with lock:
             p = get(pid)
             task = next((x for x in p["tasks"] if x["id"] == tid), None)
-            check(
-                task and p["rev"] == d.get("rev"), "Refresh before sharing this review."
-            )
+            # The review key pins the exact candidate; other cards moving doesn't matter.
+            check(task, "Refresh before sharing this review.")
             try:
                 dest = portal.mapping(p["path"])
             except (ValueError, KeyError, OSError):
@@ -83,7 +82,7 @@ def attach(app, home, get, settings, check, field, lock):
                 if len(pending) >= 8:
                     pending.pop(next(iter(pending)))
                 token = secrets.token_urlsafe(32)
-                pending[token] = (now + 300, pid, tid, p["rev"], dest, files)
+                pending[token] = (now + 300, pid, tid, data["key"], dest, files)
                 return jsonify(
                     token=token, markdown=files["README.md"].decode(), repo=dest["repo"]
                 )
@@ -95,7 +94,8 @@ def attach(app, home, get, settings, check, field, lock):
             check(
                 entry
                 and entry[0] >= time.monotonic()
-                and entry[1:5] == (pid, tid, p["rev"], dest),
+                and entry[1:5]
+                == (pid, tid, reviews.packet(p, task, settings(p))["key"], dest),
                 "Preview expired or changed. Preview again.",
             )
             files = entry[5]

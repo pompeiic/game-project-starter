@@ -33,7 +33,7 @@ For teams with access to compatible source repositories, run the following in th
 
 Omit -DashboardRepo if you only need local reports. The launcher is %LOCALAPPDATA%\ProjectStarter\StudioDesk\Start Studio Desk.cmd unless you specify -ToolsRoot. Review the checkout, launch it and connect your project folder. Use -TeamRepo alone on a PC with an existing Desk. Setup preserves existing checkouts and refuses a different origin. Use git pull --ff-only in each clone to update.
 
-The dashboard option links the existing authenticated playtest web app to Studio Desk on loopback. It requires the compatible project adapter in your Desk installation. The setup preserves existing sources.json values and does not replace a different configured dashboard. Restart Desk after changing connections. Sign in through Live channels. Never expose the local ports to the network.
+The dashboard option links the existing authenticated playtest web app to Studio Desk on loopback. It requires the compatible project adapter in your Desk installation. The setup preserves existing sources.json values and does not replace a different configured dashboard. It also gives the project a playtest block, so Studio Desk shows reports, sessions and performance on its own pages. Restart Desk after changing connections, then sign in once under Playtesting. Never expose the local ports to the network.
 
 ## Share one review
 
