@@ -20,6 +20,7 @@ import companion
 import delivery
 import desk_tools as desk
 import preproduction
+import github_setup
 import production
 import quality
 import reviews
@@ -349,6 +350,8 @@ def register(path, name, plans=None, setup=""):
                 notes += "\n\n" + setup
             row = task(title, "Backlog", preproduction.M0, notes, "Coordinator")
             row["attachments"] = ["docs/preproduction.md", "docs/gdd.md"]
+            if "docs/ui-style-guide.md" in notes and "docs/ui-style-guide.md" in docs:
+                row["attachments"].append("docs/ui-style-guide.md")
             p["tasks"].append(row)
         for i, title in enumerate(plans, 1):
             ms = f"M{i} · {title}"
@@ -387,6 +390,10 @@ def create():
     name = field(d, "name", 75)
     with lock:
         path = field(d, "path", 500)
+        publish = field(d, "privateGithub", 3) == "yes"
+        if publish:
+            check(not path and not request.environ.get("desk.mobile"),
+                  "GitHub setup is only available for new desktop projects.")
         if path:
             check(
                 Path(path).is_absolute() and not path.startswith(("\\\\", "//")),
@@ -418,12 +425,21 @@ def create():
                 "Choose a module name starting with a letter, without spaces.",
             )
         setup = preproduction.initialize(base, answers, plans)
+        ready = setup == "Local Git and LFS initialized."
         if module:
             try:
                 setup += " " + unreal_setup.setup(base, module)
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 setup += " Retry Unreal setup on Overview. " + str(exc)
-        return register(base, name, plans, setup)
+                ready = False
+    # Release the board lock during network calls. The new directory reserves the name.
+    if publish:
+        result = (github_setup.publish(base, module) if ready else
+                  "GitHub skipped. Complete local setup first.")
+        setup += "\n" + result
+    with lock:
+        project = register(base, name, plans, setup)
+        return {**project, "githubResult": result} if publish else project
 
 
 def get(pid):
@@ -1016,7 +1032,11 @@ def changes(pid):
         pending = None
         if re.fullmatch("[a-f0-9]{7,40}", baseline):
             pending = int(git("rev-list", "--count", baseline + "..HEAD"))
-        return jsonify(branch=branch, commits=commits, pending=pending)
+        try:
+            repository = github_setup.repository_name(git("remote", "get-url", "origin"))
+        except (OSError, subprocess.SubprocessError):
+            repository = ""
+        return jsonify(branch=branch, commits=commits, pending=pending, repository=repository)
     except (OSError, ValueError, subprocess.SubprocessError):
         return jsonify(commits=[], branch="", pending=None)
 

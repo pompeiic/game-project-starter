@@ -13,10 +13,14 @@ try {
     }
     $apps=Get-Content (Join-Path $kit 'programs.json') -Raw | ConvertFrom-Json
     if (($apps.id | Sort-Object -Unique).Count -ne $apps.Count -or 'Anthropic.ClaudeCode' -notin $apps.id) { throw 'Check package IDs' }
-    & (Join-Path $kit 'start.ps1') -Destination $project -WhatIf
+    & (Join-Path $kit 'start.ps1') -Destination $project -PrivateGitHub -WhatIf
     if (Test-Path -LiteralPath $project) {throw 'Preview changed files'}
     & (Join-Path $kit 'start.ps1') -Destination $project
-    foreach ($doc in 'gdd','preproduction','references') {
+    $blocked=$false
+    try { & (Join-Path $kit 'start.ps1') -Destination $project -PrivateGitHub -WhatIf }
+    catch { $blocked=$_.Exception.Message -like '*empty project folder*' }
+    if (!$blocked) {throw 'Expected existing folder protection'}
+    foreach ($doc in 'gdd','preproduction','references','ui-style-guide') {
         if (!(Test-Path "$project\docs\$doc.md")) {throw "Missing $doc"}
     }
     if ((Get-Command git.exe -ErrorAction SilentlyContinue) -and !(Test-Path "$project\.git")) {throw 'No local repository'}

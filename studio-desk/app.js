@@ -486,11 +486,12 @@ function milestones() {
 }
 
 function newProject(existing = false) {
-    form(existing ? 'Connect a project' : 'Start a game', input('Project name', 'name') + (existing ? input('Absolute path to local project folder', 'path') + '<p>Reads Markdown and screenshots. Board edits stay local to Studio Desk.</p>' : input('What is the player fantasy?', 'idea', '', 2) + input('What does the player do repeatedly?', 'loop', '', 2) + input('References and what to learn from them', 'refs', '', 2) + input('First playable scope and exclusions', 'scope', '', 2) + input('Milestones · one per line', 'milestones', 'Prove the core loop\nFirst playable\nVertical slice\nExternal playtest', 4) + (p?.mobile ? '' : input('Unreal 5.8 C++ module (optional, e.g. SkyGame)', 'unreal')) + '<p>Adds M0 pre-production before your milestones, a draft GDD and coordinator instructions under %LOCALAPPDATA%\\StudioDesk\\Projects. Initializes local Git and LFS when available. No agent starts automatically.</p>'), existing ? 'Connect folder' : 'Create project', async d => {
+    form(existing ? 'Connect a project' : 'Start a game', input('Project name', 'name') + (existing ? input('Absolute path to local project folder', 'path') + '<p>Reads Markdown and screenshots. Board edits stay local to Studio Desk.</p>' : input('What is the player fantasy?', 'idea', '', 2) + input('What does the player do repeatedly?', 'loop', '', 2) + input('References and what to learn from them', 'refs', '', 2) + input('First playable scope and exclusions', 'scope', '', 2) + input('Milestones · one per line', 'milestones', 'Prove the core loop\nFirst playable\nVertical slice\nExternal playtest', 4) + (p?.mobile ? '' : input('Unreal 5.8 C++ module (optional, e.g. SkyGame)', 'unreal') + '<label><input type="checkbox" name="privateGithub" value="yes" style="width:auto"> Create a private GitHub repository and push main</label><p>Uses your signed-in GitHub CLI account and the module or project name. Includes the brief and references. Keep private notes and credentials out of these fields.</p>') + '<p>Adds M0 pre-production before your milestones, a draft GDD and coordinator instructions under %LOCALAPPDATA%\\StudioDesk\\Projects. Initializes local Git and LFS when available. No agent starts automatically.</p>'), existing ? 'Connect folder' : 'Create project', async d => {
         let v = await api('/api/projects', d);
         modal.close();
         await init(v.id)
         if (d.unreal) await openUnrealSetup()
+        if (v.githubResult) warn(v.githubResult)
     })
     $('form .row:last-child').insertAdjacentHTML('beforeend', '<button type="button" data-a="' + (existing ? 'new' : 'connect') + '">' + (existing ? 'New game' : 'Connect existing folder') + '</button>')
 }
@@ -505,7 +506,8 @@ async function changes() {
     const r = await api(url('/changes'))
     if (token !== run) return
     const text = r.branch ? r.branch + ' · ' + (r.pending === null ? 'Recent commits' : r.pending + ' commits since review at ' + p.baseline) : 'No Git history in this folder.'
-    page.innerHTML = head('Changes', text, btn('go', 'Playtest inbox', '', 7)) + '<div class="list">' + r.commits.map(x => '<div class="item"><span class="badge">' + esc(x.sha) + '</span><div><h3>' + esc(x.title) + '</h3><p>' + esc(x.date) + '</p></div>' + btn('verify', 'Plan check', '', JSON.stringify(x)) + '</div>').join('') + '</div>'
+    const repo = r.repository ? '<a target="_blank" rel="noopener noreferrer" href="https://github.com/' + esc(r.repository) + '">GitHub · ' + esc(r.repository) + '</a>' : ''
+    page.innerHTML = head('Changes', text, repo + btn('go', 'Playtest inbox', '', 7)) + '<div class="list">' + r.commits.map(x => '<div class="item"><span class="badge">' + esc(x.sha) + '</span><div><h3>' + esc(x.title) + '</h3><p>' + esc(x.date) + '</p></div>' + btn('verify', 'Plan check', '', JSON.stringify(x)) + '</div>').join('') + '</div>'
 }
 
 function docs() {

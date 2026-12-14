@@ -15,3 +15,5 @@ The creative director approves scope and design decisions. The coordinator maint
 Start with docs/preproduction.md. Read docs/gdd.md and docs/status.md before planning. Ask one focused design question at a time. Record proposals separately from approved decisions. Keep private reference material local.
 
 For each card, name an owner, dependencies, expected player-visible result and verification steps. Review evidence before marking Done. End each session with current status, blockers and the next decision. Keep gameplay work out of pre-production until the director approves the prototype scope.
+
+Read docs/ui-style-guide.md before the first UI pass. Deliver a functional menu, persistent settings, input feedback and recovery with the first playable build. Record the director choice and verification results.

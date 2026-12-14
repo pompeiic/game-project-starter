@@ -17,6 +17,31 @@ Read the game design, decisions, status and input constraints. Identify the play
 3. Deliver a local interactive comparison with a clear way to switch directions and states. Verify keyboard and pointer access, focus order, controller mapping, reduced motion, narrow layouts, TV readability and non-color cues. Record which devices and sizes were actually tested. Keep test captures private.
 4. Explain the tradeoffs. Ask the director one focused selection question. Record their choice and any requested combination in decisions. Leave the review open until then.
 5. Turn the selected design into docs/ui-style-guide.md with named tokens, type scale, spacing and safe areas, icons, components and states, navigation, input glyphs, localization, motion and accessibility rules. Include engine implementation examples, references to the chosen mockups and pass criteria. Recheck the mockups against the guide and attach evidence to the card.
+6. Start with the functional baseline in docs/ui-style-guide.md. Every direction must show a real menu flow, adjustable settings with defaults and persistence, a busy HUD and recovery. Verify those interactions in the game before recommending first playable sign-off.
+"""
+
+UI_GUIDE = """# First playable interface
+
+This is a starting point for the director review. Replace the sample identity and controls with the approved game direction.
+
+## First session
+
+- Show a clear title, the primary playable action, Settings and a safe exit. Confirm quitting with focus on Stay. Back returns to the previous selection. Hide unavailable actions.
+- Provide a playable input check before the core loop is ready. Replace target practice with the approved loop when available. Show progress, immediate feedback and a way back.
+- Keep audio, input and accessibility settings reachable before play. Change volume, sensitivity, vertical inversion and reduced motion in the running build. Offer defaults, validate saved values and check them after a restart. Explain any session-only setting.
+- Make the busiest HUD state readable. Show the selected action, resource cost or availability, input hint and a recovery action for failure. Pair color with text or shape.
+
+## Visual and interaction baseline
+
+Use a 1280 by 720 reference frame, 6% horizontal margins and consistent 56-unit rows. Start with a dark navy field, warm amber selection, high contrast type and restrained decorative motion. Use one dominant heading, clear groups and aligned values. Keep the viewport usable at 4:3 and widescreen. Check the longest localized title and values.
+
+Show focus throughout. Test mouse, keyboard and controller separately. Arrows or D-pad move and adjust, Enter or A confirms, Esc or B backs out. Give every drag interaction a selectable alternative. Test switching devices mid-flow.
+
+## Evidence before first playable review
+
+Record the build and actual devices in docs/verification.md. Capture the title, changed settings, active HUD and recovery at both sizes. Verify settings after restart and restore defaults. Record reduced motion and keyboard-only completion. Distinguish simulated input from hardware. Keep captures local.
+
+For generated UE 5.8 projects build the Editor target and run UnrealEditor-Cmd.exe with the project path and -game -RenderOffScreen -unattended -StarterUITest. Run again with -VerifyRestart as well. Check the log for Menu checks complete and Restart settings with 75 6 1 1. Captures and the isolated test profile are under Saved. Use the normal game launch to check real audio output and controller hardware.
 """
 
 M0 = "M0 · Pre-production"
@@ -28,7 +53,7 @@ STEPS = [
     ),
     (
         "Verify project folder, Git and LFS",
-        "Confirm the root, Git status and git lfs env. Review ignores and binary tracking before committing assets. Keep credentials and private evidence local.",
+        "Confirm the root, Git status and git lfs env. If private GitHub setup was selected, check origin, visibility and the remote main commit. Review ignores and binary tracking before committing assets. Keep credentials and private evidence local.",
     ),
     (
         "Establish the coordinator workflow",
@@ -47,6 +72,10 @@ STEPS = [
         "Record engine, target, constraints, alternatives and rationale in docs/decisions.md. Define the smallest playable experiment and exclusions.",
     ),
     (
+        "Review the first playable interface",
+        "Coordinator and UI designer, after the GDD and scope review, compare three interactive directions with the director. Use docs/ui-style-guide.md. Players must be able to start, adjust settings and return with keyboard, mouse or controller. Record the choice and schedule the in-engine persistence, HUD and recovery checks for M1.",
+    ),
+    (
         "Break M1 into testable tasks",
         "Write the player actions, expected results and failure criteria in docs/verification.md. Split M1 into ordered cards with owners and evidence. Review scope before implementation.",
     ),
@@ -58,6 +87,8 @@ The creative director approves scope and design decisions. The coordinator maint
 Start with docs/preproduction.md. Read docs/gdd.md and docs/status.md before planning. Ask one focused design question at a time. Record proposals separately from approved decisions. Keep private reference material local.
 
 For each card, name an owner, dependencies, expected player-visible result and verification steps. Review evidence before marking Done. End each session with current status, blockers and the next decision. Keep gameplay work out of pre-production until the director approves the prototype scope.
+
+Read docs/ui-style-guide.md before the first UI pass. Deliver a functional menu, persistent settings, input feedback and recovery with the first playable build. Record the director choice and verification results.
 """
 CHAPTERS = [
     ("Design pillars", "Which three principles settle design trade-offs?"),
@@ -116,6 +147,7 @@ def gdd(name, answers, plans):
 
 def documents(name, answers, plans):
     return {
+        "docs/ui-style-guide.md": UI_GUIDE,
         "docs/gdd.md": gdd(name, answers, plans),
         "docs/preproduction.md": "# "
         + M0

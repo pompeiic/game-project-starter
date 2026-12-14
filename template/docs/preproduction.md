@@ -6,7 +6,7 @@ Record engine, editor and build tools in docs/status.md. Identify reusable proje
 
 ## 2. Verify project folder, Git and LFS
 
-Confirm the root, Git status and git lfs env. Review ignores and binary tracking before committing assets. Keep credentials and private evidence local.
+Confirm the root, Git status and git lfs env. If private GitHub setup was selected, check origin, visibility and the remote main commit. Review ignores and binary tracking before committing assets. Keep credentials and private evidence local.
 
 ## 3. Establish the coordinator workflow
 
@@ -24,6 +24,10 @@ Interview one topic at a time. Capture the fantasy, core loop, pillars, systems,
 
 Record engine, target, constraints, alternatives and rationale in docs/decisions.md. Define the smallest playable experiment and exclusions.
 
-## 7. Break M1 into testable tasks
+## 7. Review the first playable interface
+
+Coordinator and UI designer, after the GDD and scope review, compare three interactive directions with the director. Use docs/ui-style-guide.md. Players must be able to start, adjust settings and return with keyboard, mouse or controller. Record the choice and schedule the in-engine persistence, HUD and recovery checks for M1.
+
+## 8. Break M1 into testable tasks
 
 Write the player actions, expected results and failure criteria in docs/verification.md. Split M1 into ordered cards with owners and evidence. Review scope before implementation.

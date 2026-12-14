@@ -1,10 +1,13 @@
 [CmdletBinding(SupportsShouldProcess)]
-param([Parameter(Mandatory)][string]$Destination,[switch]$SkillsOnly,[ValidatePattern("^[A-Za-z][A-Za-z0-9_]{1,39}$")][string]$UnrealModule)
+param([Parameter(Mandatory)][string]$Destination,[switch]$SkillsOnly,[switch]$PrivateGitHub,[ValidatePattern("^[A-Za-z][A-Za-z0-9_]{1,39}$")][string]$UnrealModule)
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot 'template'
 if ($SkillsOnly) { $root = Join-Path $root '.agents/skills' }
 $target = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
 $fresh = !(Test-Path -LiteralPath $target) -or !(Get-ChildItem -LiteralPath $target -Force | Select-Object -First 1)
+if ($PrivateGitHub -and (!$fresh -or $SkillsOnly)) {
+    throw 'Private GitHub setup requires a new, empty project folder.'
+}
 $files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)
 if (!$files.Count) { throw 'Empty template' }
 foreach ($file in $files) {
@@ -42,4 +45,11 @@ if ($fresh -and !$SkillsOnly -and $PSCmdlet.ShouldProcess($target, 'Initialize l
 if ($UnrealModule -and !$SkillsOnly -and $PSCmdlet.ShouldProcess($target, 'Create UE 5.8 C++ project')) {
     & uv run --no-project --python 3.12 python (Join-Path $PSScriptRoot 'studio-desk/unreal_setup.py') setup --root $target --module $UnrealModule
     if ($LASTEXITCODE -ne 0) { throw 'Unreal setup failed. Existing files were preserved.' }
+}
+
+if ($PrivateGitHub -and $PSCmdlet.ShouldProcess($target, 'Create a private GitHub repository and push main')) {
+    $publishArgs = @('--root', $target)
+    if ($UnrealModule) { $publishArgs += @('--module', $UnrealModule) }
+    & uv run --no-project --python 3.12 python (Join-Path $PSScriptRoot 'studio-desk/github_setup.py') @publishArgs
+    if ($LASTEXITCODE -ne 0) { throw 'GitHub setup incomplete. Local files preserved. See the recovery step above.' }
 }

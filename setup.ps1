@@ -3,6 +3,7 @@
 param(
     [string]$Project,
     [string]$UnrealModule,
+    [switch]$PrivateGitHub,
     [string]$TeamRepo,
     [string]$DeskRepo,
     [string]$DashboardRepo,
@@ -51,6 +52,7 @@ function Sync-ToolPath {
 if ($Project) {
     $Project=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Project)
 }
+if ($PrivateGitHub -and (!$Project -or !$Install)) { throw 'Use -PrivateGitHub with -Install and -Project.' }
 if ($DashboardRepo -and !$Project) { throw 'Use -DashboardRepo with -Project.' }
 foreach ($remote in @($DeskRepo,$DashboardRepo)) {
     if ($remote -and $remote -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]{0,38}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$') { throw 'Use OWNER/REPO for the source repositories.' }
@@ -87,12 +89,17 @@ if ($uv) {
     if ($py) { Write-Host "Found Python 3.12  $py" }
     else { Write-Host 'Missing Python 3.12' }
 }
+$accounts=Join-Path $PSScriptRoot 'accounts.ps1'
+if (($ConfigureKeys -or $SignIn) -and $PSCmdlet.ShouldProcess('Current Windows user','Configure selected accounts')) {
+    & $accounts -Configure:$ConfigureKeys -SignIn:$SignIn -ShowStatus
+} else { & $accounts -ShowStatus }
 if ($Install -and $PSCmdlet.ShouldProcess('Python and Git LFS','Configure')) {
     if ($uv) { Invoke-Checked $uv.Source @('python','install','3.12') } else { $failures.Add('uv unavailable. Restart PowerShell and rerun.') }
     if (Get-Command git.exe -ErrorAction SilentlyContinue) { Invoke-Checked 'git' @('lfs','install','--skip-repo') }
     if ($Project) {
         $starterOptions = @{Destination=$Project}
         if ($UnrealModule) { $starterOptions.UnrealModule=$UnrealModule }
+        if ($PrivateGitHub) { $starterOptions.PrivateGitHub=$true }
         & (Join-Path $PSScriptRoot 'start.ps1') @starterOptions
     }
 }
@@ -118,10 +125,6 @@ if ($BlenderMcp -and $PSCmdlet.ShouldProcess($Project,'Register project-specific
 if ($FabCatalogue -and $PSCmdlet.ShouldProcess($ToolsRoot,'Export a private Fab catalogue')) {
     Invoke-Checked uv @('run','--no-project','--python','3.12','python',(Join-Path $PSScriptRoot 'fab_catalogue.py'),'--output',(Join-Path $ToolsRoot 'library'))
 }
-$accounts=Join-Path $PSScriptRoot 'accounts.ps1'
-if (($ConfigureKeys -or $SignIn) -and $PSCmdlet.ShouldProcess('Current Windows user','Configure selected accounts')) {
-    & $accounts -Configure:$ConfigureKeys -SignIn:$SignIn -ShowStatus
-} else { & $accounts -ShowStatus }
 if ($TeamRepo -and $PSCmdlet.ShouldProcess($TeamRepo,'Verify and connect a private team review repository for this project')) {
     if (!(Test-Path -LiteralPath $Project -PathType Container)) {throw 'Create the project folder first.'}
     Invoke-Checked uv @('run','--no-project','--python','3.12','python',(Join-Path $PSScriptRoot 'team_portal.py'),$Project,'--connect',$TeamRepo)

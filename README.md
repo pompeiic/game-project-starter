@@ -23,7 +23,9 @@ For an app icon choose Install app in Edge or Chrome. This shortcut still uses t
 
 ## Pre-production
 
-Create a game in Studio Desk or run `start.ps1 -Destination <new-folder>` and connect that folder in Desk. The installer uses the same starter when passed `-Install -Project`. Fresh folders get local Git and LFS when available. Existing files are preserved. No game assets, remote or paid agent launch are included.
+Create a game in Studio Desk or run `start.ps1 -Destination <new-folder>` and connect that folder in Desk. The installer uses the same starter when passed `-Install -Project`. Fresh folders get local Git and LFS when available. Existing files are preserved. Select **Create a private GitHub repository and push main** in Studio Desk, or pass -PrivateGitHub to start.ps1 or setup.ps1 -Install -Project for a fresh folder. Sign in with gh auth login first and configure Git commit identity. This commits the generated files (including brief and references), creates a private repository under the active account using the module or sanitized folder name, checks privacy and verifies remote main. Existing repositories are never adopted. Open **Changes** in Studio Desk for the GitHub link. Leave the option off for local work. If publication fails, check the reported step and local Git status before retrying manually.
+
+New UE 5.8 modules include a title screen, target practice, persistent audio, aim and motion settings, and quit confirmation. The new interface review card and docs/ui-style-guide.md cover controller, keyboard, mouse and in-engine checks. No external game assets or paid agent launch are included.
 
 Start with M0 on the board. Audit tools, verify version control, agree on coordinator responsibilities, consolidate references, interview the director using the GDD prompts, choose the prototype foundation and break M1 into testable cards. The coordinator is a role described in AGENTS.md. Board progress stays local. Connecting the same folder again preserves progress.
 

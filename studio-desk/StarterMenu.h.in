@@ -1,0 +1,51 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/HUD.h"
+#include "GameFramework/PlayerController.h"
+#include "@GAME@Menu.generated.h"
+
+UCLASS()
+class A@GAME@MenuMode : public AGameModeBase
+{
+    GENERATED_BODY()
+public:
+    A@GAME@MenuMode();
+};
+
+UCLASS()
+class A@GAME@MenuController : public APlayerController
+{
+    GENERATED_BODY()
+public:
+    virtual void BeginPlay() override;
+    virtual bool InputKey(const FInputKeyEventArgs& Args) override;
+};
+
+UCLASS()
+class A@GAME@MenuHUD : public AHUD
+{
+    GENERATED_BODY()
+public:
+    virtual void BeginPlay() override;
+    virtual void DrawHUD() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    bool Navigate(FKey Key);
+
+private:
+    enum class EPage { Home, Options, Practice, Confirm };
+    EPage Page = EPage::Home;
+    int32 Row = 0, Volume = 80, Speed = 5, Score = 0;
+    bool Invert = false, Still = false, Pad = false, ReadOnly = false;
+    float OldVolume = 1.f, Phase = 0.f;
+    FVector2D Pointer{-1,-1}, Aim{640,360}, Target{890,275};
+    int32 Count() const;
+    void Open(EPage Next, int32 Focus = 0);
+    void Preferences(bool Save);
+    void Background(float Scale, FVector2D Origin);
+#if !UE_BUILD_SHIPPING
+    int32 TestFrame = 0;
+    void CheckMenu();
+#endif
+};

@@ -1,0 +1,366 @@
+#include "@GAME@Menu.h"
+
+#include "CanvasItem.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "InputKeyEventArgs.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "Misc/App.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Styling/CoreStyle.h"
+#include "UnrealClient.h"
+
+A@GAME@MenuMode::A@GAME@MenuMode()
+{
+    PlayerControllerClass = A@GAME@MenuController::StaticClass();
+    HUDClass = A@GAME@MenuHUD::StaticClass();
+    DefaultPawnClass = nullptr;
+}
+
+void A@GAME@MenuController::BeginPlay()
+{
+    Super::BeginPlay();
+    bShowMouseCursor = true;
+    SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+}
+
+bool A@GAME@MenuController::InputKey(const FInputKeyEventArgs& Args)
+{
+    if (Args.Event == IE_Pressed)
+        if (auto* Menu = Cast<A@GAME@MenuHUD>(GetHUD()))
+            if (Menu->Navigate(Args.Key)) return true;
+    return Super::InputKey(Args);
+}
+
+void A@GAME@MenuHUD::BeginPlay()
+{
+    Super::BeginPlay();
+    OldVolume = FApp::GetVolumeMultiplier();
+    Preferences(false);
+}
+
+void A@GAME@MenuHUD::EndPlay(const EEndPlayReason::Type Reason)
+{
+    if (GetWorld()->WorldType == EWorldType::PIE) FApp::SetVolumeMultiplier(OldVolume);
+    Super::EndPlay(Reason);
+}
+
+void A@GAME@MenuHUD::Preferences(bool Save)
+{
+    FString File = FPaths::ProjectSavedDir() / TEXT("MenuPreferences.ini");
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(), TEXT("StarterUITest")))
+        File = FPaths::ProjectSavedDir() / TEXT("MenuTest.ini");
+#endif
+    const TCHAR* Section = TEXT("PlayerPreferences");
+    FConfigFile Profile;
+    if (Save && !ReadOnly)
+    {
+        Profile.SetInt64(Section, TEXT("Version"), 1);
+        Profile.SetInt64(Section, TEXT("Volume"), Volume);
+        Profile.SetInt64(Section, TEXT("Sensitivity"), Speed);
+        Profile.SetBool(Section, TEXT("InvertY"), Invert);
+        Profile.SetBool(Section, TEXT("ReduceMotion"), Still);
+        if (!Profile.Write(File, false)) ReadOnly = true;
+    }
+    else if (!Save)
+    {
+        if (FPaths::FileExists(File)) Profile.Read(File);
+        int32 Version = 0;
+        Profile.GetInt(Section, TEXT("Version"), Version);
+        ReadOnly = Version > 1 || Version < 0;
+        if (ReadOnly) return;
+        // Version zero used the same units without a version field.
+        Profile.GetInt(Section, TEXT("Volume"), Volume);
+        Profile.GetInt(Section, TEXT("Sensitivity"), Speed);
+        Profile.GetBool(Section, TEXT("InvertY"), Invert);
+        Profile.GetBool(Section, TEXT("ReduceMotion"), Still);
+        Speed = FMath::Clamp(Speed, 1, 10);
+        Volume = FMath::Clamp(Volume, 0, 100);
+    }
+    FApp::SetVolumeMultiplier(Volume * .01f);
+}
+
+int32 A@GAME@MenuHUD::Count() const
+{
+    return Page == EPage::Options ? 6 : Page == EPage::Confirm ? 2 : 3;
+}
+
+void A@GAME@MenuHUD::Open(EPage Next, int32 Focus)
+{
+    Page = Next;
+    Row = Focus;
+    PlayerOwner->bShowMouseCursor = Page != EPage::Practice;
+    if (Page == EPage::Practice)
+        PlayerOwner->SetInputMode(FInputModeGameOnly());
+    else
+        PlayerOwner->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+}
+
+bool A@GAME@MenuHUD::Navigate(FKey Key)
+{
+    const bool Click = Key == EKeys::LeftMouseButton;
+    const bool Accept = Click || Key == EKeys::Enter || Key == EKeys::Gamepad_FaceButton_Bottom;
+    const bool Back = Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right || Key == EKeys::Gamepad_Special_Right;
+    Pad = Key.IsGamepadKey();
+    if (Back)
+    {
+        if (Page != EPage::Home)
+            Open(EPage::Home, Page == EPage::Options ? 1 : Page == EPage::Confirm ? 2 : 0);
+        return true;
+    }
+    if (Page == EPage::Practice)
+    {
+        if ((Accept || Key == EKeys::Gamepad_RightTrigger) && (Aim - Target).Size() <= 38)
+        {
+            ++Score;
+            Target = FVector2D(210 + Score*307 % 860, 165 + Score*131 % 380);
+        }
+        return Accept || Key == EKeys::Gamepad_RightTrigger;
+    }
+    int32 Step = (Key == EKeys::Right || Key == EKeys::Gamepad_DPad_Right) ? 1 :
+        (Key == EKeys::Left || Key == EKeys::Gamepad_DPad_Left) ? -1 : 0;
+    if (Click)
+    {
+        if (Pointer.X < 84 || Pointer.X >= 610 || Pointer.Y < 239 || Pointer.Y >= 239+Count()*56)
+            return true;
+        Row = int32((Pointer.Y - 239) / 56);
+        Step = Pointer.X < 487 ? -1 : 1;
+    }
+    if (Key == EKeys::Up || Key == EKeys::Gamepad_DPad_Up) Row = (Row + Count()-1) % Count();
+    else if (Key == EKeys::Down || Key == EKeys::Gamepad_DPad_Down) Row = (Row+1) % Count();
+    else if (Page == EPage::Options && (Step || Accept) && Row < 4)
+    {
+        if (Row == 0) Volume = FMath::Clamp(Volume + 5*(Step ? Step : 1), 0, 100);
+        if (Row == 1) Speed = FMath::Clamp(Speed + (Step ? Step : 1), 1, 10);
+        if (Row == 2) Invert = !Invert;
+        if (Row == 3) Still = !Still;
+        Preferences(true);
+    }
+    else if (!Accept) return false;
+    else if (Page == EPage::Home)
+        Open(Row == 0 ? EPage::Practice : Row == 1 ? EPage::Options : EPage::Confirm);
+    else if (Page == EPage::Options && Row == 4)
+    {
+        Volume = 80;
+        Speed = 5;
+        Still = Invert = false;
+        Preferences(true);
+    }
+    else if (Page == EPage::Confirm && Row == 1)
+        UKismetSystemLibrary::QuitGame(this, PlayerOwner, EQuitPreference::Quit, false);
+    else Open(EPage::Home, Page == EPage::Options ? 1 : 2);
+    return true;
+}
+
+// A small asset-free backdrop in a 1280 x 720 safe frame.
+void A@GAME@MenuHUD::Background(float S, FVector2D O)
+{
+    auto Bar = [&](float X, float Y, float W, float H, FLinearColor C) {
+        DrawRect(C,O.X+X*S,O.Y+Y*S,W*S,H*S);
+    };
+    const float Edge = -O.X/S;
+    const float Sky = -O.Y/S;
+    const FLinearColor Navy(.006f,.013f,.028f), Dusk(.13f,.25f,.32f), Apricot(1,.59f,.29f);
+    for (int I=0; I<128; ++I)
+    {
+        const float T = I/127.f;
+        const float H = (720-2*Sky)/128.f;
+        Bar(Edge,Sky+I*H,1280-2*Edge,H+1/S,FMath::Lerp(Navy,Dusk,T*T));
+    }
+    FRandomStream Stars(814);
+    for (int I=0; I<130; ++I)
+    {
+        const float X = Stars.FRandRange(Edge,1280-Edge);
+        const float Y = Stars.FRandRange(Sky,470);
+        Bar(X,Y,1.5,1.5,FLinearColor(.8f,.9f,1,.28f+.16f*FMath::Sin(I+Phase)));
+    }
+    const float Sun = 310+6*FMath::Sin(Phase*.3f);
+    for (int I=-165; I<=165; ++I)
+    {
+        const float Half = FMath::Sqrt(float(165*165-I*I));
+        Bar(965-Half,Sun+I,2*Half,1+1/S,FMath::Lerp(Apricot,FLinearColor(.83f,.22f,.11f),(I+165)/330.f));
+    }
+    for (int Layer=0; Layer<4; ++Layer)
+    {
+        for (float X=Edge; X<1280-Edge; X+=3)
+        {
+            const float Y = 414+Layer*59+65*FMath::Sin(.007f*X+Layer*2)
+                +14*FMath::Sin(.025f*X+Layer)+4*FMath::Sin(.087f*X);
+            Bar(X,Y,3+1/S,720-Sky-Y,FMath::Lerp(Dusk,Navy,.35f+Layer*.21f));
+        }
+    }
+    if (Page != EPage::Practice)
+    {
+        DrawRect(FLinearColor(.004f,.01f,.022f,.94f),0,0,FMath::RoundToFloat(O.X+610*S),Canvas->SizeY);
+        for (int I=0; I<100; ++I)
+        {
+            // Adjacent translucent bands must share exact pixel boundaries.
+            const float X = FMath::RoundToFloat(O.X+(610+I*3)*S);
+            const float End = FMath::RoundToFloat(O.X+(613+I*3)*S);
+            DrawRect(FLinearColor(.004f,.01f,.022f,.94f-.0094f*I),X,0,End-X,Canvas->SizeY);
+        }
+    }
+}
+
+void A@GAME@MenuHUD::DrawHUD()
+{
+    Super::DrawHUD();
+    if (!Canvas || !PlayerOwner || Canvas->SizeX < 1 || Canvas->SizeY < 1) return;
+    const float S = FMath::Min(Canvas->SizeX/1280.f,Canvas->SizeY/720.f);
+    const FVector2D O((Canvas->SizeX-1280*S)/2,(Canvas->SizeY-720*S)/2);
+    const float DT = FMath::Min(GetWorld()->GetDeltaSeconds(),.05f);
+    if (!Still) Phase += DT;
+    Background(S,O);
+    const FLinearColor Paper(.90f,.93f,.95f), Muted(.43f,.58f,.68f), Ink(.007f,.016f,.03f), Gold(1,.59f,.29f);
+    auto Box = [&](float X,float Y,float W,float H,FLinearColor C) {
+        DrawRect(C,O.X+X*S,O.Y+Y*S,W*S,H*S);
+    };
+    auto Label = [&](float X,float Y,FString T,int Size,FLinearColor C,bool Bold=false) {
+        const auto Font = FCoreStyle::GetDefaultFontStyle(Bold ? "Bold" : "Regular",FMath::Max(8,FMath::RoundToInt(Size*S)));
+        FCanvasTextItem Item(O+FVector2D(X,Y)*S,FText::FromString(T),GEngine->GetLargeFont(),C);
+        Item.SlateFontInfo = Font;
+        Canvas->DrawItem(Item);
+    };
+    if (Page == EPage::Practice)
+    {
+        float X,Y,RX,RY;
+        PlayerOwner->GetInputMouseDelta(X,Y);
+        PlayerOwner->GetInputAnalogStickState(EControllerAnalogStick::CAS_RightStick,RX,RY);
+        FVector2D Axis(RX,-RY);
+        if (Axis.Size()<.18f) Axis = FVector2D::ZeroVector;
+        Axis.X += PlayerOwner->IsInputKeyDown(EKeys::D)-PlayerOwner->IsInputKeyDown(EKeys::A);
+        Axis.Y += PlayerOwner->IsInputKeyDown(EKeys::S)-PlayerOwner->IsInputKeyDown(EKeys::W);
+        Aim += (FVector2D(X,-Y)+Axis*DT*500)*(.2f*Speed)*FVector2D(1,Invert?-1:1);
+        Aim.X = FMath::Clamp(Aim.X,12.,1268.);
+        Aim.Y = FMath::Clamp(Aim.Y,12.,708.);
+        Box(72,52,280,50,Ink);
+        Label(90,64,FString::Printf(TEXT("Targets hit     %02d"),Score),17,Paper,true);
+        Box(72,623,840,50,Ink);
+        Label(90,637,Pad ? TEXT("Right stick   Aim      A   Hit      B   Menu") :
+            TEXT("Mouse / WASD   Aim      Click / Enter   Hit      Esc   Menu"),15,Paper);
+        for (int I=0; I<48; ++I)
+        {
+            const auto Point = [&](int J) {
+                const double T = J*UE_DOUBLE_PI/24.;
+                return O+(Target+FVector2D(FMath::Cos(T),FMath::Sin(T))*38)*S;
+            };
+            const auto A = Point(I), B = Point(I+1);
+            DrawLine(A.X,A.Y,B.X,B.Y,Ink,6*S);
+            DrawLine(A.X,A.Y,B.X,B.Y,Paper,3*S);
+        }
+        Box(Aim.X-11,Aim.Y-2,22,4,Ink);
+        Box(Aim.X-2,Aim.Y-11,4,22,Ink);
+        Box(Aim.X-10,Aim.Y-1,20,2,Gold);
+        Box(Aim.X-1,Aim.Y-10,2,20,Gold);
+    }
+    else
+    {
+        float MX,MY;
+        if (PlayerOwner->GetMousePosition(MX,MY))
+        {
+            const FVector2D New = (FVector2D(MX,MY)-O)/S;
+            if (Pointer.X != -1 && !New.Equals(Pointer,.5f) && New.X>=84 && New.X<610 && New.Y>=239 && New.Y<239+Count()*56)
+            {
+                Pad = false;
+                Row = int32((New.Y-239)/56);
+            }
+            Pointer = New;
+        }
+        const bool Options = Page == EPage::Options;
+        const bool Home = Page == EPage::Home;
+        Box(86,72,36,3,Gold);
+        Label(138,60,Home ? TEXT("01     /     MAIN MENU") : Options ? TEXT("02     /     PREFERENCES") : TEXT("03     /     EXIT"),13,Gold,true);
+        FString Heading = Home ? TEXT("@GAME@") : Options ? TEXT("Settings") : TEXT("Leave game?");
+        if (Heading.Len()>21) Heading = Heading.Left(18)+TEXT("...");
+        Label(83,122,Heading,FMath::Min(46,390/Heading.Len()),Paper,true);
+        const TCHAR* Main[] = { TEXT("Target practice"),TEXT("Settings"),TEXT("Quit game") };
+        const TCHAR* Prefs[] = { TEXT("Master volume"),TEXT("Aim sensitivity"),TEXT("Invert vertical aim"),TEXT("Reduce motion"),TEXT("Restore defaults"),TEXT("Back") };
+        const TCHAR* Exit[] = { TEXT("Stay"), TEXT("Quit to desktop") };
+        const FString Values[] = { FString::Printf(TEXT("%d%%"),Volume), FString::FromInt(Speed), Invert?TEXT("On"):TEXT("Off"), Still?TEXT("On"):TEXT("Off") };
+        for (int I=0; I<Count(); ++I)
+        {
+            const float Y = 239 + 56*I;
+            const auto C = I==Row ? Ink : Paper;
+            Box(84,Y,526,51,I==Row ? Gold : FLinearColor(.045f,.076f,.106f,.54f));
+            Label(104,Y+11,Home ? Main[I] : Options ? Prefs[I] : Exit[I],17,C,I==Row);
+            if (Options && I<4)
+            {
+                Label(405,Y+11,TEXT("<"),17,C);
+                Label(465,Y+11,Values[I],17,C,true);
+            }
+            if (I==Row || (Options && I<4)) Label(568,Y+11,TEXT(">"),17,C);
+        }
+        if (Options) Label(85,586,ReadOnly ? TEXT("Session only    /    Check preferences file") :
+            TEXT("Changes apply immediately"),14,Muted);
+        Box(84,629,526,1,Muted);
+        Label(85,650,Pad ? TEXT("D-pad    Move / adjust       A    Select       B    Back") :
+            TEXT("Arrows    Move / adjust      Enter    Select      Esc    Back"),14,Paper);
+    }
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(),TEXT("StarterUITest"))) CheckMenu();
+#endif
+}
+
+#if !UE_BUILD_SHIPPING
+void A@GAME@MenuHUD::CheckMenu()
+{
+    auto Key = [&](FKey Code) {
+        PlayerOwner->InputKey(FInputKeyEventArgs(GetWorld()->GetGameViewport()->Viewport,
+            FInputDeviceId::CreateFromInternalId(0),Code,IE_Pressed,1.f,false,FPlatformTime::Cycles64()));
+    };
+    auto Shot = [](const TCHAR* Name) {
+        FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/Name,false,false);
+    };
+    switch (++TestFrame)
+    {
+        case 8: Shot(TEXT("Home.png")); break;
+        case 16:
+            if (FParse::Param(FCommandLine::Get(),TEXT("VerifyRestart")))
+            {
+                UE_LOG(LogTemp,Display,TEXT("Restart settings: %d %d %d %d"), Volume,Speed,Invert,Still);
+                if (Volume != 75 || Speed != 6 || !Invert || !Still || ReadOnly)
+                {
+                    UE_LOG(LogTemp,Error,TEXT("Preference restart failed"));
+                }
+            }
+            Key(EKeys::Down);
+            Key(EKeys::Enter);
+            Key(EKeys::Up);
+            Key(EKeys::Up);
+            Key(EKeys::Enter);
+            Key(EKeys::Down);
+            Key(EKeys::Down);
+            Key(EKeys::Left);
+            Key(EKeys::Gamepad_DPad_Down);
+            Key(EKeys::Gamepad_DPad_Right);
+            Key(EKeys::Down);
+            Key(EKeys::Enter);
+            Key(EKeys::Down);
+            Key(EKeys::Gamepad_FaceButton_Bottom);
+            break;
+        case 24: Shot(TEXT("Settings.png")); break;
+        case 32:
+            if (ReadOnly || Page != EPage::Options || Volume != 75 || Speed != 6 || !Invert || !Still)
+                UE_LOG(LogTemp,Error,TEXT("Settings failed"));
+            Key(EKeys::Gamepad_FaceButton_Right);
+            Key(EKeys::Down);
+            Key(EKeys::Enter);
+            if (Page != EPage::Confirm || Row != 0) UE_LOG(LogTemp,Error,TEXT("Exit failed"));
+            Key(EKeys::Escape);
+            Key(EKeys::Down);
+            Key(EKeys::Enter);
+            break;
+        case 40: Shot(TEXT("Practice.png")); break;
+        case 48:
+            Aim = Target;
+            Key(EKeys::Gamepad_FaceButton_Bottom);
+            Key(EKeys::Escape);
+            if (Score == 1 && Page == EPage::Home) { UE_LOG(LogTemp,Display,TEXT("Menu checks complete")); }
+            else { UE_LOG(LogTemp,Error,TEXT("Practice failed")); }
+            UKismetSystemLibrary::QuitGame(this,PlayerOwner,EQuitPreference::Quit,false);
+            break;
+    }
+}
+#endif
