@@ -1,15 +1,35 @@
 ---
 name: game-ui-ux
-description: Explore a game's interface direction through comparable interactive mockups and turn a director-approved concept into a verified style guide. Use for HUD, menu and controller UX concept reviews.
+description: Design, implement and review a game’s first playable UI. Use from the first UI brief or v1 request through menu, settings, HUD, controller navigation, mockup and style guide work.
 ---
 
-# Game UI and UX review
+# Game UI from the first pass
 
-Read the game design, decisions, status and input constraints. Identify the player task, intended display, primary input and a failure state. Record unknowns as assumptions. Use original or licensed visual material.
+Treat the first version shown to the director as a coherent, playable experience. Reserve wireframes, debug controls and layout probes for internal exploration. Keep a focused change within its requested scope. Use the full workflow for a new interface.
 
-1. Prepare a Studio Desk review card with the design owner, dependencies, player outcome and evidence. When a persistent goal is requested, include concept delivery, director selection and the final style guide in its objective.
-2. Mock up three distinct directions for the same task and HUD state. Use the same stats, bindings and content. Vary information hierarchy and interaction as well as color. Mark example values. Include the busiest moment and show what changes when the player acts.
-3. Deliver a local interactive comparison with a clear way to switch directions and states. Verify keyboard and pointer access, focus order, controller mapping, reduced motion, narrow layouts, TV readability and non-color cues. Record which devices and sizes were actually tested. Keep test captures private.
-4. Explain the tradeoffs. Ask the director one focused selection question. Record their choice and any requested combination in decisions. Leave the review open until then.
-5. Turn the selected design into docs/ui-style-guide.md with named tokens, type scale, spacing and safe areas, icons, components and states, navigation, input glyphs, localization, motion and accessibility rules. Include engine implementation examples, references to the chosen mockups and pass criteria. Recheck the mockups against the guide and attach evidence to the card.
-6. Start with the functional baseline in docs/ui-style-guide.md. Every direction must show a real menu flow, adjustable settings with defaults and persistence, a busy HUD and recovery. Verify those interactions in the game before recommending first playable sign-off.
+## Establish the player journey
+
+Read the GDD, scope, platform, input constraints, existing build, approved references and decisions. Identify the first meaningful decision, the information needed under pressure and a common mistake. Write a short path from launch through play, pause, recovery and return. Choose one interaction specific to the game and design it in depth. In a management game this might be resolving a production shortage. In an action game it might be previewing, equipping and using a skill.
+
+Separate approvals from proposals. Preserve an approved direction. When the direction is open, compare three genuinely different interactive concepts using the same game content, settings task and busy gameplay moment. Change composition, information hierarchy and interaction model. Make each a credible first screen with final-scale typography, original or licensed art, meaningful labels, real values or clearly identified example data and working state transitions. Use a local switcher for direct comparison. Recommend a direction with tradeoffs and ask one focused selection question. Record the director choice before treating it as approved. For an explicitly requested immediate build, proceed with a clearly stated provisional direction within the approved scope.
+
+## Set a visual standard before implementation
+
+Derive the visual identity from the world, camera and audience. Choose a focal point and a deliberate reading order. Give the primary action visual priority, use negative space to separate groups and show secondary details on demand. Check the composition against both bright and dark gameplay. Use a consistent icon family, aligned values, legible type, purposeful art and restrained feedback for focus, confirmation and failure. Remove filler panels and decorative text. Capture an actual full-size screen and refine it before presenting v1.
+
+Complete docs/ui-style-guide.md with the selected references, annotated screen composition, semantic colors and contrast, type scale, spacing, safe areas, component states, icon and input glyph rules, transition timings, reduced motion and concrete mappings to engine widgets or styles. Document how dense content and translated labels reflow. Use the same components in menus, overlays and HUD.
+
+## Build the first playable UI
+
+- Design the title, start or continue path, pause, resume, settings, return and safe quit around the actual game. Exit confirmations default to staying. Preserve focus and selection on return. Only offer actions the build supports.
+- Build the signature game screen with real data and its complete interaction. Include preview or context, requirements, consequences, feedback, undo or recovery when appropriate. For an unavailable action show the reason and how to resolve it. Cover empty, populated, selected, focused, disabled and error states that can occur.
+- Connect the HUD to live state. Distinguish permanent information from contextual prompts. Show the cost, availability and result of the primary action. Exercise the busiest approved scene and keep the play area clear.
+- Implement real settings in the first playable pass. Group relevant video, audio, input and accessibility controls. On desktop consider display mode, resolution, quality or frame limit, separate supported volume channels, bindings, sensitivity, inversion, text size, subtitles and reduced motion. Select controls that make sense for this game and hardware. Explain omissions in the review. Every visible control must change the running system.
+- Give settings current values, clear units, useful ranges, defaults and a predictable apply or cancel model. Preview safe changes. Revert unconfirmed display changes automatically. Validate stored values, persist choices, restart and verify the effect. Report storage errors and preserve the last valid configuration.
+- Support each target input from first focus to final confirmation. Use spatial navigation, visible focus, consistent back behavior and device-aware hints. Include a button alternative to dragging. Check switching devices mid-task, modal focus containment, long labels, non-color cues, motion preferences and readable text at viewing distance.
+
+## Review before showing v1
+
+Run the actual build. Walk the journey and an error path with each supported input. Change and reset a real setting, relaunch, and verify both its value and effect. Capture the title, settings, signature interaction, busy HUD and recovery at a wide and a constrained target size. Inspect the captures for clipping, missing text or images, contrast, competing highlights, awkward gaps, default widgets and unclear focus. Fix the weakest screen, rerun affected checks and compare the result before handoff.
+
+Record the revision, commands, devices, sizes, pass counts, remaining gaps and private evidence paths in docs/verification.md and the Studio Desk card. Identify simulated input and untested hardware. Keep concept review separate from playable verification. A dead control, missing settings persistence, inaccessible focus or unreadable essential state keeps the relevant work open. A compile or a concept screenshot alone cannot establish playable readiness.

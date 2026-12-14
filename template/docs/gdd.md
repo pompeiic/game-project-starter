@@ -56,7 +56,7 @@ Open question — What makes the action readable and distinctive?
 
 ## Interface and accessibility
 
-Open question — How does a new player start, learn and retry?
+Open question — How does the player start, make the signature choice, read feedback, adjust settings, pause and recover across supported inputs?
 
 ## Technical design
 

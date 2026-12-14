@@ -1,22 +1,19 @@
-# First playable interface
+# UI direction and first playable review
 
-This is a starting point for the director review. Replace the sample identity and controls with the approved game direction.
+Start with the game-ui-ux skill. The UX owner develops this guide with the director from the GDD and the chosen concept. Capture implementation decisions as the design evolves.
 
-## First session
+## Player journey and scope
 
-- Show a clear title, the primary playable action, Settings and a safe exit. Confirm quitting with focus on Stay. Back returns to the previous selection. Hide unavailable actions.
-- Provide a playable input check before the core loop is ready. Replace target practice with the approved loop when available. Show progress, immediate feedback and a way back.
-- Keep audio, input and accessibility settings reachable before play. Change volume, sensitivity, vertical inversion and reduced motion in the running build. Offer defaults, validate saved values and check them after a restart. Explain any session-only setting.
-- Make the busiest HUD state readable. Show the selected action, resource cost or availability, input hint and a recovery action for failure. Pair color with text or shape.
+Describe the launch, first choice, signature interaction, busiest HUD state, pause and recovery. Identify the target devices, viewing distance and smallest supported layout. Record the approved scope and open assumptions.
 
-## Visual and interaction baseline
+## Art direction and components
 
-Use a 1280 by 720 reference frame, 6% horizontal margins and consistent 56-unit rows. Start with a dark navy field, warm amber selection, high contrast type and restrained decorative motion. Use one dominant heading, clear groups and aligned values. Keep the viewport usable at 4:3 and widescreen. Check the longest localized title and values.
+Compare the directions using the same player task. Record the director choice, reference rights and rationale. Annotate the hierarchy, background treatment, iconography, type, color roles, spacing, safe areas, feedback and motion. Map each reusable component and state to its engine implementation.
 
-Show focus throughout. Test mouse, keyboard and controller separately. Arrows or D-pad move and adjust, Enter or A confirms, Esc or B backs out. Give every drag interaction a selectable alternative. Test switching devices mid-flow.
+## Interaction and settings
 
-## Evidence before first playable review
+Map each action across target devices. Document initial focus, back behavior, input changes and alternatives to dragging. For each supported setting record its default, range, runtime effect, save location, reset behavior and verification after restart. Identify unsupported features explicitly.
 
-Record the build and actual devices in docs/verification.md. Capture the title, changed settings, active HUD and recovery at both sizes. Verify settings after restart and restore defaults. Record reduced motion and keyboard-only completion. Distinguish simulated input from hardware. Keep captures local.
+## Review evidence
 
-For generated UE 5.8 projects build the Editor target and run UnrealEditor-Cmd.exe with the project path and -game -RenderOffScreen -unattended -StarterUITest. Run again with -VerifyRestart as well. Check the log for Menu checks complete and Restart settings with 75 6 1 1. Captures and the isolated test profile are under Saved. Use the normal game launch to check real audio output and controller hardware.
+Record actual results in docs/verification.md. Compare wide and constrained layouts. Include gameplay, settings and recovery, a before and after improvement, tested devices and remaining risks. Keep private captures local. Record approval in docs/decisions.md.

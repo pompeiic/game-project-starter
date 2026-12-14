@@ -359,6 +359,11 @@ def register(path, name, plans=None, setup=""):
             p["tasks"].append(
                 task(title, "Backlog", ms, "Define a playable acceptance check.")
             )
+            if i == 1 and "docs/ui-style-guide.md" in docs:
+                ui_title, ui_notes = preproduction.UI_V1
+                ui = task(ui_title, "Backlog", ms, ui_notes, "UX")
+                ui["attachments"] = ["docs/gdd.md", "docs/ui-style-guide.md", "docs/decisions.md"]
+                p["tasks"].append(ui)
     else:
         source = next((k for k in docs if k.lower() == "docs/design.md"), None)
         if production.BOARD not in docs:

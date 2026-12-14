@@ -59,7 +59,6 @@ def setup(root, name, engine="5.8"):
     root = root.resolve(strict=True)
     marker = local(root, "Data/StudioSetup.json")
     config = {"version": 1, "module": name, "engine": engine}
-    fresh = not marker.is_file()
     if marker.is_file():
         require(
             json.loads(marker.read_text("utf-8-sig")) == config,
@@ -201,7 +200,7 @@ public class {name} : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new[] {{
             "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput",
-            "GameplayAbilities", "GameplayTags", "GameplayTasks", "SlateCore"
+            "GameplayAbilities", "GameplayTags", "GameplayTasks"
         }});
     }}
 }}
@@ -215,14 +214,10 @@ public class {name} : ModuleRules
 IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, {name}, "{name}");
 ''',
     )
-    if fresh:
-        for ext in ("h", "cpp"):
-            template = Path(__file__).with_name(f"StarterMenu.{ext}.in")
-            put(root, f"Source/{name}/{name}Menu.{ext}", template.read_text("utf8").replace("@GAME@", name))
     put(
         root,
         "Config/DefaultEngine.ini",
-        f"[/Script/EngineSettings.GameMapsSettings]\nEditorStartupMap=/Engine/Maps/Entry\nGameDefaultMap=/Engine/Maps/Entry\nGlobalDefaultGameMode=/Script/{name}.{name}MenuMode\n\n[CoreRedirects]\n",
+        "[/Script/EngineSettings.GameMapsSettings]\nEditorStartupMap=/Engine/Maps/Entry\nGameDefaultMap=/Engine/Maps/Entry\n\n[CoreRedirects]\n",
     )
     put(
         root,

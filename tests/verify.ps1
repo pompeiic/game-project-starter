@@ -28,6 +28,11 @@ try {
     foreach ($folder in '.agents','.claude') {
         if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne 6 -or !(Test-Path "$project\$folder\skills\game-ui-ux\SKILL.md")) {throw "Missing skills in $folder"}
     }
+    $sourceSkill=Join-Path $kit 'template\.agents\skills\game-ui-ux\SKILL.md'
+    foreach ($folder in '.agents','.claude') {
+        $copy=Join-Path $project "$folder\skills\game-ui-ux\SKILL.md"
+        if ((Get-FileHash $copy).Hash -ne (Get-FileHash $sourceSkill).Hash) {throw "Skill content mismatch for $folder"}
+    }
     if (!(Test-Path "$project\CLAUDE.md")) {throw 'Missing Claude instructions'}
     [IO.File]::WriteAllText("$project\AGENTS.md",'keep edits')
     & (Join-Path $kit 'start.ps1') -Destination $project

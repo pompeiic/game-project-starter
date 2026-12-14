@@ -41,7 +41,7 @@ def initial_files(module):
                   f"Source/{module}.Target.cs", f"Source/{module}Editor.Target.cs"]
         paths += [f"Config/Default{part}.ini" for part in ("Engine", "Game", "Input")]
         paths += [f"Source/{module}/{module}{suffix}" for suffix in
-                  (".Build.cs", ".cpp", "Menu.h", "Menu.cpp")]
+                  (".Build.cs", ".cpp")]
         paths += [f"{folder}/.gitkeep" for folder in
                   ("ArtSource", "Scripts/editor", "Tools", "Mods", f"Content/{module}")]
     return paths

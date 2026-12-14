@@ -24,9 +24,9 @@ Interview one topic at a time. Capture the fantasy, core loop, pillars, systems,
 
 Record engine, target, constraints, alternatives and rationale in docs/decisions.md. Define the smallest playable experiment and exclusions.
 
-## 7. Review the first playable interface
+## 7. Design the first playable interface
 
-Coordinator and UI designer, after the GDD and scope review, compare three interactive directions with the director. Use docs/ui-style-guide.md. Players must be able to start, adjust settings and return with keyboard, mouse or controller. Record the choice and schedule the in-engine persistence, HUD and recovery checks for M1.
+Use the game-ui-ux skill for concept work after the GDD and scope review. Show three polished interactive directions for the same signature player decision, settings task and busy HUD. Compare them with the director, record the choice and complete docs/ui-style-guide.md. Keep engine implementation on the UI v1 card.
 
 ## 8. Break M1 into testable tasks
 
