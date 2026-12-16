@@ -162,26 +162,51 @@ def worktrees(root):
     return trees
 
 
-def merged(root, tree, branch, base):
+def main_refs(root, config):
+    """The project's main branch, local and remote; never whatever branch is checked out."""
+    names = [config["mainBranch"]] if config.get("mainBranch") else []
+    code, head = git(root, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")
+    if code == 0 and head.startswith("origin/"):
+        names.append(head[7:])
+    names += ["main", "master"]
+    for name in names:
+        refs = [
+            r
+            for r in (name, "origin/" + name)
+            if git(root, "rev-parse", "--verify", "--quiet", r + "^{commit}")[0] == 0
+        ]
+        if refs:
+            return refs
+    return []
+
+
+def merged(root, tree, branch, bases):
     ref = branch or git(tree, "rev-parse", "HEAD")[1]
     if not ref:
         return False
-    code, _ = git(root, "merge-base", "--is-ancestor", ref, base)
-    if code == 0:
-        return True
-    # Squash-merged branches: nothing left that main doesn't already have.
-    code, out = git(root, "cherry", base, ref)
-    return (
-        code == 0
-        and out != ""
-        and all(line.startswith("-") for line in out.splitlines())
-    )
+    for base in bases:
+        code, _ = git(root, "merge-base", "--is-ancestor", ref, base)
+        if code == 0:
+            return True
+        # Squash-merged branches: nothing left that main doesn't already have.
+        code, out = git(root, "cherry", base, ref)
+        if (
+            code == 0
+            and out != ""
+            and all(line.startswith("-") for line in out.splitlines())
+        ):
+            return True
+    return False
 
 
 def clean_worktrees(root, config, apply, report):
     roots = [resolve(root, r) for r in config["worktreeRoots"]]
-    code, base = git(root, "branch", "--show-current")
-    base = base if code == 0 and base else "main"
+    base = main_refs(root, config)
+    if not base:
+        report["needsLook"].append(
+            {"path": str(root), "why": "no main branch found; workspaces were left alone"}
+        )
+        return
     now = time.time()
     known = set()
     for tree, branch in worktrees(root):

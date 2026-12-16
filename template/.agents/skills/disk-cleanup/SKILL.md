@@ -23,7 +23,7 @@ Python 3.9 or newer and git are required. The task runs daily at 04:30, or at th
 
 | What | Rule (default) |
 |---|---|
-| Agent workspaces in `.claude/worktrees`, `.codex/worktrees`, `~/.t3/worktrees/<project>` | Work is in main, no uncommitted or untracked files, untouched for 3 days. The merged branch goes with it. |
+| Agent workspaces in `.claude/worktrees`, `.codex/worktrees`, `~/.t3/worktrees/<project>` | Work is in main (local or origin, whatever branch the project folder has checked out), no uncommitted or untracked files, untouched for 3 days. The merged branch goes with it. |
 | `Saved/Autosaves`, `Saved/StagedBuilds` | Older than 1 day |
 | `Saved/Logs`, `Saved/Crashes` | Older than 14 days |
 | `Saved/Screenshots` | Older than 30 days |
@@ -46,6 +46,7 @@ Put `disk-cleanup.json` in the project root and commit it. All keys are optional
 {
   "worktreeDays": 3,
   "staleDays": 14,
+  "mainBranch": "main",
   "folders": [
     {"path": "Saved/Autosaves", "days": 1, "each": "file"},
     {"path": "Saved/StagedBuilds", "days": 1}
