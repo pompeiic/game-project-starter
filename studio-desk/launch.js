@@ -15,7 +15,10 @@ const WORK_RULES = 'How to work:\n' +
     '- For a fix or a new rule, first add a test or check that fails on the current code, then make it pass.\n' +
     '- Never weaken, skip or rewrite an existing test to make it pass. If a test is wrong, say why in your report.\n' +
     '- If two attempts end with the same failure, stop and report: Expected / Saw / Already tried. Don\'t try the same way a third time.\n' +
-    '- New player-facing behaviour gets an on/off switch (a setting, console variable or data flag, on by default), so it can be turned off to isolate a problem.'
+    '- New player-facing behaviour gets an on/off switch (a setting, console variable or data flag, on by default), so it can be turned off to isolate a problem.\n' +
+    '- For new gameplay, build a rough playable version first (placeholder shapes and colours are fine) and check it works before art and polish. If a choice only the director can make would change the rest of the work, stop there and report. Otherwise finish and list the choices you made under "Decisions for you", each with your pick and the alternative.\n' +
+    '- For look, sound or feel work (art, effects, camera, timing, balance numbers), make 2-4 versions behind one debug switch so the director can flip between them in the running game. Say in your report how to switch, and keep every version until the director picks.\n' +
+    '- When you test or playtest, name the exact build you tested (branch and commit) in your report.'
 
 function launchBrief(t) {
     const paths = [...new Set([t.evidence, ...(t.attachments || [])].filter(Boolean))]

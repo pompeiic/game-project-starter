@@ -26,7 +26,11 @@ WORK_RULES = (
     "Already tried. New player-facing features get an on/off switch. Before heavy work on this "
     "PC (builds, cooks, long tests) check GET http://127.0.0.1:45831/api/load and wait or use "
     "another machine while busy is true. Releases go only through you, with a QA review by an "
-    "agent on a different model first; the director decides when it ships."
+    "agent on a different model first; the director decides when it ships. New gameplay starts "
+    "as a rough playable version (placeholder shapes are fine) and the report brings the "
+    "decisions that need the director, each with the lead's pick. Look, sound and feel work "
+    "comes as 2-4 versions behind one debug switch so the director picks in the running game. "
+    "Every test or playtest report names the exact build it tested (branch and commit)."
 )
 BRIEF = (
     "You are this project's coordinator. The creative director talks to you through Studio "

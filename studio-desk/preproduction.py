@@ -51,13 +51,15 @@ Give every card and brief 2-4 Done when lines: concrete results a check can prov
 
 Tell leads how to work: keep a short progress note on their branch (goal, Done when, decisions, dead ends, next step) and read it first after a chat reset or move; for a fix or a new rule, add a check that fails on the current code before changing it; never weaken, skip or rewrite a test to make it pass; after two attempts with the same failure, stop and report Expected / Saw / Already tried instead of trying again the same way. New player-facing behaviour ships behind an on/off switch (a setting, console variable or data flag, on by default) so it can be turned off to isolate a problem, which matters most for online play. Route failures back as Expected / Saw / Already tried / Look at, not only "failed". Have a separate reviewer check the diff; treat changed or removed test assertions as a finding.
 
+Start new gameplay as a rough playable version: placeholder shapes and colours, enough to check that it works. The brief says: build a simple version, explain how it works and bring me the decisions that need my input. A lead stops after the rough version only when a director's choice would change the rest of the work; otherwise it finishes and lists its choices under "Decisions for you", each with its pick and the alternative. For look, sound and feel work (art, effects, camera, timing, balance numbers), ask for 2-4 versions behind one debug switch, so the director compares them in the running game instead of in screenshots; keep every version until the director picks, then remove the rest. Let agents settle what the design documents already answer, and update the documents when a playtest changes the director's mind. Be the director's single point of contact, so they direct the game instead of every task waiting on them.
+
 Before heavy work on the Studio Desk PC (engine builds, cooks, long test or soak runs, new local leads) check GET http://127.0.0.1:45831/api/load. When busy is true, the PC is over its CPU, memory or GPU limits: wait, or place the work on another machine. Studio Desk itself holds queued starts while the PC is busy.
 
 When the models change, recheck rules that exist only because an older model needed them, and drop the ones that now just cost time.
 
 ## Releases
 
-Every release goes through the coordinator. Leads never build release packages, upload or publish. Before a release, have a QA agent on a different model from the one that wrote the changes review the candidate: the changes since the last release, risky areas, feature switches and a short play pass of the actual build. Report its findings and the switches that can turn new features off. The director still decides when it ships.
+Every release goes through the coordinator. Leads never build release packages, upload or publish. Before a release, have a QA agent on a different model from the one that wrote the changes review the candidate: the changes since the last release, risky areas, feature switches and a short play pass of the actual build. QA names the exact build it tested (branch and commit, or build number), so its findings never get mixed with an older build. Report its findings and the switches that can turn new features off. The director still decides when it ships.
 
 ## Report back through Studio Desk
 

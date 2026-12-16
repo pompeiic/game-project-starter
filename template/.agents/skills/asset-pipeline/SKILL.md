@@ -15,6 +15,10 @@ Write the intended use, source rights, dimensions, orientation, pivot, rig, budg
 
 For modular buildings and characters, prefer the local Blender MCP when configured. Find trusted parts under ArtSource, assemble them in a fresh scene, then inspect the returned preview. Verify bone names, scale, facing, contact and material export. A separate imported animation rig still needs binding and retargeting. Keep personal library catalogues private.
 
+## Code-built models (Three.js)
+
+For buildings, props and other hard-surface models with a consistent style, consider generating them from code: a Three.js script per model (a "recipe") builds the shapes, vertex colours and moving parts, Blender exports FBX in background mode, and the engine importer brings them in. It costs no generation credits, rebuilds the whole set the same way every time, and a style change reaches every model at once. Keep the recipes and build scripts in the repo under Tools, intermediates under Saved, and change a model by editing its recipe and rebuilding, never by editing the imported mesh. Seed any randomness from the model name so a single rebuild matches a full one. Keep objects in metres, the entrance facing the default camera and the pivot at the bottom centre. Review each model in the actual game camera against a written checklist for readability (silhouette, entrance, scale beside units) and realism (construction, materials, ground contact), and keep the old style switchable while you compare.
+
 ## Motion capture from video
 
 Use motion capture as the starting point for character animation. Define the gameplay action, contact poses and timing first. Capture a clear full-body take with permission, or use approved generated reference footage. Keep the original video and raw capture alongside the editable clip.
