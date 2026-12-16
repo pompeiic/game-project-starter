@@ -19,6 +19,7 @@ from waitress import serve
 
 import board
 import cleanup
+import shelf
 import companion
 import coordinator
 import delivery
@@ -148,10 +149,14 @@ def guard():
         abort(403)
     if request.host != HOST or request.headers.get("Sec-Fetch-Site") == "cross-site":
         abort(403)
-    if request.method == "POST" and (
-        request.headers.get("Origin") != ORIGIN or not request.is_json
-    ):
-        abort(403)
+    if request.method == "POST":
+        if request.headers.get("Origin") != ORIGIN:
+            abort(403)
+        if request.endpoint == "coordinator_send" and request.mimetype == "multipart/form-data":
+            request.max_content_length = (50 << 20) + 300_000
+            request.max_form_parts = 24
+        elif not request.is_json:
+            abort(403)
 
 
 @app.after_request
@@ -510,6 +515,9 @@ def project(pid):
             reviewFiles=review_files.get(pid, []),
             reviewPath=str(reviewed(p)),
             images=images,
+            journal=shelf.journal(docs, images),
+            recentDocs=shelf.recent(p["path"], docs),
+            disk=shelf.disk(p["path"]),
             warning=warning,
             baseline=baseline,
             review=reviewed(p) != Path(p["path"]),

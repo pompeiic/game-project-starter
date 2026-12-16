@@ -227,7 +227,7 @@ function enhanceDoc(name) {
     const shots = p.images.filter(x => folderOf(x) === folder)
     const strip = document.createElement('div')
     strip.className = 'tools fileStrip'
-    strip.innerHTML = btn('go', 'All documents', '', 3) + favoriteButton(name) + btn('copyFile', 'Copy path', '', name) + btn('fromFile', '＋ Task', '', name) +
+    strip.innerHTML = btn('go', 'Library', '', 20) + btn('go', 'All documents', '', 3) + favoriteButton(name) + btn('copyFile', 'Copy path', '', name) + btn('fromFile', '＋ Task', '', name) +
         (shots.length ? btn('folderShots', 'View ' + shots.length + ' images', '', folder) : '') + fileTag(name)
     $('.reader').before(strip)
     for (const b of document.querySelectorAll('article .inlineShot')) {
@@ -237,4 +237,87 @@ function enhanceDoc(name) {
             src: pic(b.dataset.id)
         }))
     }
+}
+// Library home: shelves for the key documents, the development story, collections and new files.
+paths.push('M4 4h4v16H4z M10 4h4v16h-4z M15.5 5.2l3.6-1 3.4 15.6-3.6 1z')
+navIcons[20] = paths.length - 1
+const keyDocs = [
+    ['docs/gdd.md', 'Game design', 'The game we are making'],
+    ['docs/design.md', 'How it works now', 'What the game does today'],
+    ['docs/production.md', 'Production plan', 'Milestones and tasks'],
+    ['docs/decisions.md', 'Decisions', 'Choices we settled and why'],
+    ['docs/journal/README.md', 'Development story', 'From first idea to release'],
+    ['docs/devlog.md', 'Devlog', 'Every change, by date']
+]
+
+function shelfHead(title, sub, more = '') {
+    return '<div class="shelfHead"><div><h2>' + esc(title) + '</h2>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') + '</div>' + more + '</div>'
+}
+
+function storyCard(e) {
+    return btn('doc', (e.cover ? '<img loading="lazy" alt="" src="' + pic(e.cover) + '">' : '<span class="storyBlank">' + icon(3) + '</span>') +
+        '<span class="storyMeta">' + esc([e.date, e.kind].filter(Boolean).join(' · ')) + '</span><h3>' + esc(e.title) + '</h3>' +
+        (e.summary ? '<p>' + esc(e.summary) + '</p>' : ''), 'card storyCard', JSON.stringify([e.file]))
+}
+
+function collections() {
+    const all = new Map()
+    const add = (file, kind) => {
+        for (const topic of topicsFor(file)) {
+            if (topic === 'Other') continue
+            const c = all.get(topic) || all.set(topic, { docs: 0, shots: 0, cover: '' }).get(topic)
+            c[kind]++
+            if (kind === 'shots' && !c.cover && !file.startsWith('Content/')) c.cover = file
+        }
+    }
+    p.docs.forEach(f => add(f, 'docs'))
+    p.images.forEach(f => add(f, 'shots'))
+    return [...all].sort((a, b) => (b[1].docs + b[1].shots) - (a[1].docs + a[1].shots))
+}
+
+function libraryHome() {
+    const story = p.journal || []
+    const saved = favorites().filter(x => p.docs.includes(x) || p.images.includes(x))
+    const books = keyDocs.filter(([f]) => p.docs.includes(f))
+    const recentShots = p.images.filter(x => !x.startsWith('Content/')).slice(0, 8)
+    const chapters = [...new Set(story.map(e => e.chapter || 'Entries'))]
+    page.innerHTML = head('Library', p.docs.length.toLocaleString() + ' documents · ' + p.images.length.toLocaleString() + ' images' + (story.length ? ' · ' + story.length + ' story entries' : ''), '<div class="tools">' + btn('go', 'All documents', '', 3) + btn('go', 'All screenshots', '', 4) + '</div>') +
+        '<div class="tools libraryTools"><input id="shelfQuery" type="search" aria-label="Search the library" placeholder="Search titles and folders · Enter searches inside documents"></div><div id="shelfResults"></div><div id="shelves">' +
+        (books.length ? '<section class="shelf">' + shelfHead('Start here', 'The documents everything else builds on') + '<div class="books">' +
+            books.map(([f, t, s], i) => btn('doc', '<i style="--c:' + ['#e9bf78', '#8fbaff', '#8bd7a7', '#d9a6f2', '#f2a38f', '#a3afbf'][i % 6] + '"></i><h3>' + esc(t) + '</h3><p>' + esc(s) + '</p>', 'book', JSON.stringify([f]))).join('') + '</div></section>' : '') +
+        '<section class="shelf">' + shelfHead('Development story', story.length ? 'How the game came to be, newest first' : '', story.length && p.docs.includes('docs/journal/README.md') ? btn('doc', 'Read from the start', '', JSON.stringify(['docs/journal/README.md'])) : '') +
+        (story.length ? chapters.map(ch => '<h3 class="chapter">' + esc(ch) + '</h3><div class="storyRow">' + story.filter(e => (e.chapter || 'Entries') === ch).map(storyCard).join('') + '</div>').join('') :
+            '<div class="box emptyShelf"><p>No story yet. The dev-journal skill writes an illustrated entry for each milestone, playtest, decision and release into docs/journal, and it appears here.</p>' + btn('startJournal', 'Ask for the journal', 'primary') + '</div>') + '</section>' +
+        '<section class="shelf">' + shelfHead('Collections', 'Documents and images grouped by part of the game') + '<div class="collections">' +
+        collections().map(([name, c]) => btn('collection', (c.cover ? '<img loading="lazy" alt="" src="' + pic(c.cover) + '">' : '<span class="storyBlank">' + icon(4) + '</span>') + '<h3>' + esc(name) + '</h3><p>' + c.docs + ' documents · ' + c.shots + ' images</p>', 'card', name)).join('') + '</div></section>' +
+        (recentShots.length || p.recentDocs?.length ? '<section class="shelf">' + shelfHead('Recently added') + (recentShots.length ? '<div class="recentShots">' + recentShots.map(x => btn('image', '<img loading="lazy" alt="' + esc(x.split('/').pop()) + '" src="' + pic(x) + '">', 'thumb', x)).join('') + '</div>' : '') +
+            (p.recentDocs?.length ? '<div class="recentDocs">' + p.recentDocs.slice(0, 6).map(name => btn('doc', icon(3) + '<div><h3>' + esc(name.split('/').pop()) + '</h3><p>' + esc(folderOf(name)) + '</p></div>', 'item', JSON.stringify([name]))).join('') + '</div>' : '') + '</section>' : '') +
+        (saved.length ? '<section class="shelf">' + shelfHead('★ Saved', 'Files you saved') + '<div class="list">' + saved.slice(0, 12).map(name => btn(isImage(name) ? 'image' : 'doc', icon(isImage(name) ? 4 : 3) + '<div><h3>' + esc(name.split('/').pop()) + '</h3><p>' + esc(folderOf(name)) + '</p></div>', 'item', isImage(name) ? name : JSON.stringify([name]))).join('') + '</div></section>' : '') +
+        '</div>'
+    imageSet = recentShots
+    const q = $('#shelfQuery')
+    q.oninput = () => {
+        const terms = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean)
+        $('#shelves').hidden = !!terms.length
+        if (!terms.length) return $('#shelfResults').innerHTML = ''
+        const hit = x => terms.every(t => x.toLowerCase().includes(t))
+        const docs = p.docs.filter(hit),
+            shots = p.images.filter(hit)
+        imageSet = shots
+        $('#shelfResults').innerHTML = '<p class="sub">' + docs.length + ' documents · ' + shots.length + ' images · press Enter to search inside documents</p>' +
+            (docs.length ? '<div class="list">' + docs.slice(0, 12).map(name => btn('doc', icon(3) + '<div><h3>' + esc(name.split('/').pop()) + '</h3><p>' + esc(folderOf(name)) + '</p></div>', 'item', JSON.stringify([name]))).join('') + '</div>' : '') +
+            (shots.length ? '<h2>Images</h2>' + thumbs(shots) : '')
+    }
+    q.onkeydown = e => {
+        if (e.key !== 'Enter' || !q.value.trim()) return
+        search.value = q.value
+        find()
+    }
+}
+
+function openCollection(name) {
+    libraryState.topic = name
+    libraryState.docs = { group: '', q: '' }
+    libraryState.shots = { group: '', q: '' }
+    go(3)
 }

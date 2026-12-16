@@ -35,8 +35,11 @@ def initial_files(module):
     paths += [f".{agent}/skills/{skill}/SKILL.md"
               for agent in ("agents", "claude")
               for skill in ("asset-pipeline", "change-review", "game-ui-ux", "game-coordinator",
-                            "playtest-triage", "release-readiness", "verification-planner")]
+                            "playtest-triage", "release-readiness", "verification-planner",
+                            "dev-journal", "disk-cleanup")]
     paths += [f".{agent}/skills/game-coordinator/scripts/lead_plan.py" for agent in ("agents", "claude")]
+    paths += [f".{agent}/skills/disk-cleanup/scripts/{script}" for agent in ("agents", "claude")
+              for script in ("disk_cleanup.py", "install_task.ps1")]
     if module:
         paths += [f"{module}.uproject", "Data/StudioSetup.json", "Data/FabAssets.json",
                   f"Source/{module}.Target.cs", f"Source/{module}Editor.Target.cs"]

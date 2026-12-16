@@ -2580,3 +2580,462 @@ button.chosen {
         display: none
     }
 }
+
+/* Coordinator requests stay visible independently of the message scroll. */
+.coordBadge {
+    background: #fae3b0;
+    color: #382605;
+    padding: 2px 6px;
+    font-size: 11px;
+    border-radius: 6px
+}
+
+#coordQuestions {
+    overflow: auto;
+    max-height: 43dvh;
+    flex-shrink: 0;
+    padding: 12px 18px;
+    border-top: 1px solid #426955;
+    background: #1a2a27;
+    overflow-wrap: anywhere
+}
+
+#coordQuestions form + form {
+    border-top: 1px solid var(--line);
+    margin-top: 14px;
+    padding-top: 14px
+}
+
+#coordQuestions strong {
+    color: var(--mint);
+    font-size: 12px
+}
+
+#coordQuestions fieldset {
+    padding: 0;
+    margin: 8px 0;
+    border: 0;
+    min-width: 0
+}
+
+#coordQuestions legend {
+    font-size: 14px;
+    padding: 0;
+    white-space: pre-wrap;
+    line-height: 1.4
+}
+
+#coordQuestions label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 6px 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #394d47;
+    background: #192221;
+    cursor: pointer
+}
+
+#coordQuestions label:has(input:checked) {
+    background: #253e34;
+    border-color: var(--mint)
+}
+
+#coordQuestions input {
+    width: auto;
+    margin: 3px 0 0;
+    accent-color: var(--mint)
+}
+
+#coordQuestions label span {
+    margin: 0;
+    min-width: 0
+}
+
+#coordQuestions small,
+.coordFoot small {
+    display: block;
+    margin: 3px 0 0;
+    letter-spacing: normal;
+    font-weight: normal;
+    text-transform: none;
+    font-size: 12px;
+    color: var(--sub)
+}
+
+#coordGoal {
+    overflow: auto;
+    max-height: 18dvh;
+    flex-shrink: 0;
+    padding: 8px 20px;
+    background: #19252b;
+    font-size: 13px;
+    color: var(--mint)
+}
+
+#coordGoal p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 4px
+}
+
+#coord:has(#coordGoal[open]) #coordQuestions {
+    max-height: 31dvh
+}
+
+#coordQuestions textarea {
+    min-height: 44px;
+    max-height: 10dvh;
+    font-size: 13px
+}
+
+.coordError {
+    color: #ffb79d;
+    font-size: 13px;
+    margin: 5px 0 10px
+}
+
+.coordError:empty {
+    display: none
+}
+
+#coord .coordAgent,
+.coordFoot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 2px 0 7px;
+    font-size: 12px;
+    color: var(--sub)
+}
+
+#coord .coordAgent select {
+    margin: 0;
+    min-width: 0;
+    flex: 1;
+    padding: 6px 9px;
+    color: var(--ink);
+    font-size: 13px
+}
+
+.coordFoot {
+    justify-content: space-between;
+    margin: 4px 0 0
+}
+
+.coordFoot .coordSwitch {
+    padding: 5px 0;
+    margin: 0
+}
+
+.coordForm {
+    flex-shrink: 0
+}
+
+.coordForm textarea {
+    max-height: 20dvh
+}
+
+.coordInput {
+    position: relative
+}
+
+#coordCommands {
+    position: absolute;
+    bottom: 100%;
+    width: 100%;
+    padding: 5px;
+    border-radius: 10px;
+    background: #202b34;
+    box-shadow: 0 5px 24px #070d1280;
+    border: 1px solid #44515e;
+    max-height: 34dvh;
+    overflow-y: auto;
+    z-index: 1
+}
+
+#coordCommands button {
+    display: grid;
+    grid-template-columns: minmax(100px, 33%) 1fr;
+    overflow-wrap: anywhere;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    padding: 9px;
+    color: var(--sub);
+    background: transparent;
+    font-size: 12px
+}
+
+#coordCommands b {
+    color: var(--mint);
+    font-weight: 500
+}
+
+#coordCommands button:is(:hover, :focus) {
+    background: #2b3c44
+}
+
+#coordFiles {
+    display: flex;
+    flex-wrap: wrap;
+    max-height: 10dvh;
+    overflow: auto;
+    gap: 4px
+}
+
+#coordFiles button {
+    max-width: 100%;
+    padding: 5px 8px;
+    font-size: 12px
+}
+
+#coordFiles span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis
+}
+
+#coord.coordDrop textarea {
+    border-color: var(--mint);
+    background: #23382e
+}
+
+@media(max-height:700px), (max-width:400px) {
+    .coordFoot small, .coordForm .row .sub {
+        display: none
+    }
+    #coord .coordHead, #coord .coordStatus {
+        padding: 6px 14px
+    }
+    #coord .coordForm {
+        padding: 0 14px 5px
+    }
+    #coord .coordForm textarea {
+        min-height: 44px;
+        height: 55px
+    }
+    #coordQuestions {
+        max-height: 35dvh
+    }
+}
+
+@media(max-height:500px) {
+    #coord {
+        overflow-y: auto
+    }
+    #coord .coordList {
+        min-height: 100px
+    }
+}
+
+/* Library home: shelves */
+.shelf {
+    margin: 26px 0 8px
+}
+
+.shelfHead {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+    margin-bottom: 14px
+}
+
+.shelfHead h2 {
+    margin: 0;
+    font: 600 19px/1.2 Georgia, "Segoe UI", serif
+}
+
+.books {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px
+}
+
+.book {
+    display: block;
+    position: relative;
+    text-align: left;
+    background: linear-gradient(160deg, #222a35, #1a2029);
+    border: 1px solid #303946;
+    border-radius: 4px 9px 9px 4px;
+    padding: 16px 14px 16px 24px;
+    min-height: 118px;
+    box-shadow: 0 3px 8px #0003
+}
+
+.book i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 9px;
+    border-radius: 4px 0 0 4px;
+    background: var(--c)
+}
+
+.book h3 {
+    margin: 0 0 6px;
+    font: 600 16px/1.25 Georgia, "Segoe UI", serif
+}
+
+.book p {
+    margin: 0;
+    color: var(--sub);
+    font-size: 12.5px
+}
+
+.book:hover,
+.storyCard:hover,
+.collections .card:hover {
+    border-color: #4a5869
+}
+
+.chapter {
+    margin: 16px 0 8px;
+    color: var(--sub);
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase
+}
+
+.storyRow {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(230px, 270px);
+    gap: 14px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scroll-snap-type: x proximity
+}
+
+.storyCard {
+    margin: 0;
+    scroll-snap-align: start
+}
+
+.storyCard img,
+.collections .card img {
+    height: 140px
+}
+
+.storyCard h3 {
+    margin: 4px 0 6px
+}
+
+.storyCard p {
+    margin: 0;
+    color: var(--sub);
+    font-size: 12.5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden
+}
+
+.storyMeta {
+    color: var(--sub);
+    font-size: 11.5px
+}
+
+.storyBlank {
+    display: grid;
+    place-items: center;
+    height: 90px;
+    margin: -13px -13px 12px;
+    background: #262e39;
+    color: var(--sub)
+}
+
+.collections {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px
+}
+
+.collections .card {
+    margin: 0
+}
+
+.collections .card h3 {
+    margin: 2px 0 4px
+}
+
+.collections .card p {
+    margin: 0;
+    color: var(--sub);
+    font-size: 12.5px
+}
+
+.recentShots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px
+}
+
+.recentShots .thumb {
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--panel)
+}
+
+.recentShots img {
+    display: block;
+    width: 100%;
+    height: 82px;
+    object-fit: cover
+}
+
+.emptyShelf {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap
+}
+
+.emptyShelf p {
+    margin: 0;
+    max-width: 640px;
+    color: var(--sub)
+}
+
+.recentDocs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px
+}
+
+.recentDocs .item {
+    padding: 10px 12px
+}
+
+#shelfResults h2 {
+    margin: 18px 0 8px
+}
+
+.needsLook {
+    margin: -4px 0 14px;
+    color: var(--sub);
+    font-size: 12.5px
+}
+
+.needsLook ul {
+    margin: 6px 0 0;
+    padding-left: 18px
+}
+
+@media (max-width: 640px) {
+    .storyRow {
+        grid-auto-columns: 78%
+    }
+
+    .books {
+        grid-template-columns: 1fr 1fr
+    }
+}

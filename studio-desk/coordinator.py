@@ -3,17 +3,20 @@
 It is a project setting. Studio Desk finds it from the board (tasks owned by "Coordinator", or a
 conversation named so) or you pick it once. The panel shows its latest messages and sends yours,
 so the old way of working (talk to the coordinator, it runs the leads) keeps working next to the
-board. Approved work goes to the coordinator to merge. Messages travel on stdin only.
+board. Messages and files travel on stdin or over loopback, never as command arguments.
 """
 
+import json
 import re
 import secrets
 import subprocess
+import threading
 
 from flask import abort, jsonify, request, send_file
 
 import board
 import desk_tools as desk
+from coord_t3 import NativeError, catalog, dispatch, file_info, projection, respond
 
 # Messages shown in the panel, newest last.
 SHOWN = 24
@@ -114,8 +117,73 @@ def picture_link(pid, offset):
     return lambda n: "/api/" + pid + "/coordinator/image/" + str(offset + n)
 
 
+def questions(data):
+    """Expose pending user questions only. Approval and secret prompts stay in T3."""
+    cards = {
+        i.get("requestId"): i
+        for i in data.get("turnItems", [])
+        if i.get("type") == "user_input_request"
+    }
+    result = []
+    for r in data.get("runtimeRequests", []):
+        if (
+            r.get("status") != "pending"
+            or r.get("kind") != "user_input"
+            or r.get("responseCapability", {}).get("type") not in ("live", "message")
+        ):
+            continue
+        fields = []
+        for q in cards.get(r["id"], {}).get("questions", []):
+            options = [
+                {
+                    "label": o["label"],
+                    "value": o.get("value", o["label"]),
+                    "description": o.get("description", ""),
+                }
+                for o in q.get("options", [])
+            ]
+            fields.append(
+                {
+                    "id": q["id"],
+                    "header": q.get("header", ""),
+                    "question": q["question"],
+                    "options": options,
+                    "multi": bool(q.get("multiSelect")),
+                    "minimum": q.get("minSelections", 1),
+                    "custom": not options or q.get("allowCustomAnswer", True),
+                    "required": q.get("required", True),
+                    "initial": q.get("initialAnswer", ""),
+                }
+            )
+        if fields:
+            result.append({"id": r["id"], "questions": fields})
+    return result
+
+
+def valid_answers(fields, answers):
+    if not isinstance(answers, dict) or set(answers) - {q["id"] for q in fields}:
+        return False
+    for q in fields:
+        value = answers.get(q["id"])
+        if value is None and not q["required"]:
+            continue
+        values = value if q["multi"] else [value]
+        if not isinstance(values, list) or len(values) < q["minimum"]:
+            return False
+        choices = {o["value"] for o in q["options"]}
+        for v in values:
+            if not isinstance(v, str) or not v.strip() or len(v) > 20000:
+                return False
+            if not q["custom"] and v not in choices:
+                return False
+        if len(set(values)) != len(values):
+            return False
+    return True
+
+
 def attach(app, home, get, settings, reviewed, check, field, lock, save):
     images = {}
+    answering = threading.Lock()
 
     def thread_rows(p):
         try:
@@ -126,6 +194,24 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
     def chosen(p):
         link = p.get("coordinator", "")
         return link, desk.thread_id(link)
+
+    def available_agents():
+        if request.environ.get("desk.mobile"):
+            return []
+        try:
+            return catalog()
+        except NativeError:
+            return []
+
+    def selection(p, data):
+        model = data.get("model")
+        if model is not None:
+            known = [[a["id"], m[0]] for a in available_agents() for m in a["models"]]
+            check(
+                model in (known or desk.models(thread_rows(p) or [])),
+                "Choose a current agent for this project.",
+            )
+        return model
 
     @app.get("/api/<pid>/coordinator")
     def coordinator(pid):
@@ -152,7 +238,13 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
                 if candidate(r)
             ]
             choices.sort(key=lambda x: str(x["updatedAt"]), reverse=True)
-            return jsonify(link="", online=True, choices=choices[:12])
+            return jsonify(
+                link="",
+                online=True,
+                choices=choices[:12],
+                models=desk.models(rows),
+                agents=available_agents(),
+            )
         try:
             data = desk.show(p["path"], tid, SHOWN)
         except (OSError, ValueError, subprocess.SubprocessError):
@@ -162,6 +254,43 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
                 problem="Couldn't read the coordinator’s conversation. Check that T3 is running.",
             )
         info = data["thread"]
+        agents = available_agents()
+        models = [] if agents else desk.models(thread_rows(p) or [])
+        current = desk.models([info])
+        pending, available, other = [], False, False
+        goal = None
+        attachments = {}
+        try:
+            detail = projection(tid)
+            pending = questions(detail)
+            other = sum(
+                r.get("status") == "pending" for r in detail.get("runtimeRequests", [])
+            ) > len(pending)
+            model = detail["thread"].get("modelSelection") or {}
+            current = (
+                desk.models(
+                    [
+                        {
+                            "providerInstanceId": model.get("instanceId"),
+                            "model": model.get("model"),
+                        }
+                    ]
+                )
+                or current
+            )
+            active = detail["thread"].get("activeProviderThreadId")
+            for provider in detail.get("providerThreads", []):
+                if provider["id"] == active and provider.get("goal"):
+                    g = provider["goal"]
+                    goal = {"status": g["status"], "objective": g["objective"][:20000]}
+            for m in detail.get("messages", []):
+                if m.get("role") == "user" and m.get("attachments"):
+                    attachments[m["runId"], m.get("text", "")] = [
+                        f["name"] for f in m["attachments"]
+                    ]
+            available = True
+        except (NativeError, KeyError, TypeError, AttributeError):
+            pass  # Older T3 versions still provide a text chat.
         roots = board.report_roots(p, reviewed, home, "")
         found, messages = [], []
         for m in data.get("messages") or []:
@@ -174,15 +303,26 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
                 )
                 found.extend(pictures)
                 messages.append({"role": "assistant", "html": html})
-            elif m.get("role") == "user" and text.strip():
-                messages.append({"role": "user", "text": text})
+            elif m.get("role") == "user":
+                names = attachments.get((m.get("runId"), m["text"]))
+                if names:
+                    text = "\n".join(filter(None, [text, *names]))
+                if text.strip():
+                    messages.append({"role": "user", "text": text})
         images[pid] = found
         return jsonify(
             link=link,
             online=True,
             found=p.get("coordinatorFound", ""),
             title=str(info.get("title") or "Coordinator")[:160],
-            state=desk.state(info),
+            state="waiting" if pending or other else desk.state(info),
+            questions=pending,
+            needsT3=other,
+            native=available,
+            models=models,
+            agents=agents,
+            goal=goal,
+            model=current[0] if current else None,
             activity=board.plain(
                 next(
                     (
@@ -198,6 +338,18 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
             updatedAt=info.get("updatedAt", ""),
             messages=messages,
         )
+
+    @app.get("/api/<pid>/coordinator/pending")
+    def coordinator_pending(pid):
+        # Async questions can remain pending even when the thread list says finished.
+        link, tid = chosen(get(pid))
+        try:
+            requests = projection(tid, cards=False)["runtimeRequests"] if tid else []
+            return jsonify(
+                link=link, pending=sum(r.get("status") == "pending" for r in requests)
+            )
+        except (NativeError, KeyError, TypeError, AttributeError):
+            return jsonify(link=link, pending=None)
 
     @app.get("/api/<pid>/coordinator/image/<int:n>")
     def coordinator_image(pid, n):
@@ -236,13 +388,56 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
             not request.environ.get("desk.mobile"),
             "Send it from your PC.",
         )
-        message = field(request.get_json(), "message", 20000)
-        check(message, "Write a message first.")
+        files = []
+        if request.is_json:
+            data = request.get_json()
+        else:
+            data = request.form.to_dict()
+            if "model" in data:
+                try:
+                    data["model"] = json.loads(data["model"])
+                except ValueError:
+                    abort(400, description="Choose an agent again.")
+            size = 0
+            for f in request.files.getlist("files"):
+                name = (f.filename or "").strip()
+                check(
+                    name not in ("", ".", "..")
+                    and len(name) <= 255
+                    and not re.search(r"[/\\:\x00-\x1f]", name),
+                    "Check the attachment name.",
+                )
+                body = f.read()
+                size += len(body)
+                check(
+                    body and len(files) < 16 and size <= 50 << 20,
+                    "Attach up to 16 non-empty files totalling 50 MB.",
+                )
+                check(
+                    file_info(name, len(body))["type"] != "image"
+                    or len(body) <= 10 << 20,
+                    "Each image must be 10 MB or smaller.",
+                )
+                files.append((name, body))
+        check(isinstance(data, dict), "Check your message.")
+        message = field(data, "message", 20000)
+        check(message or files, "Write a message or attach a file first.")
+        check(
+            not files or not re.match(r"^/(goal|compact)(\s|$)", message),
+            "Send this command separately from your files.",
+        )
         link, tid = chosen(p)
         check(tid, "Choose your coordinator first.")
+        check(
+            data.get("link", link) == link, "The coordinator changed. Reopen the chat."
+        )
+        model = selection(p, data)
         try:
-            desk.send(p["path"], tid, message)
-        except subprocess.TimeoutExpired:
+            if files or model or message.startswith("/"):
+                dispatch(tid, message, model, files)
+            else:
+                desk.send(p["path"], tid, message)
+        except (subprocess.TimeoutExpired, NativeError):
             abort(
                 400,
                 description="Couldn't confirm that the coordinator got it. "
@@ -255,16 +450,55 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
             )
         return jsonify(sent=True)
 
+    @app.post("/api/<pid>/coordinator/answer")
+    def coordinator_answer(pid):
+        check(not request.environ.get("desk.mobile"), "Answer from your PC.")
+        p = get(pid)
+        data = request.get_json()
+        check(isinstance(data, dict), "Check your answer.")
+        with answering:
+            link, tid = chosen(p)
+            check(
+                tid and data.get("link") == link,
+                "The coordinator changed. Reopen the chat.",
+            )
+            rid = field(data, "requestId", 2000)
+            try:
+                pending = questions(projection(tid))
+                item = next((r for r in pending if r["id"] == rid), None)
+                check(
+                    item and chosen(p)[0] == link,
+                    "This question is no longer pending. Refresh the chat.",
+                )
+                check(
+                    valid_answers(item["questions"], data.get("answers")),
+                    "Check each required answer.",
+                )
+                respond(tid, rid, data["answers"])
+            except NativeError:
+                abort(
+                    400,
+                    description="Could not confirm your answer. Check T3 before retrying.",
+                )
+        return jsonify(sent=True)
+
     @app.post("/api/<pid>/coordinator/start")
     def coordinator_start(pid):
         p = get(pid)
         check(not request.environ.get("desk.mobile"), "Start it from your PC.")
-        message = field(request.get_json(), "message", 20000)
+        data = request.get_json()
+        check(isinstance(data, dict), "Check the first message.")
+        message = field(data, "message", 20000)
         check(message, "Write what the coordinator should do first.")
+        check(
+            not re.match(r"^/(goal|compact)(\s|$)", message),
+            "Start with a short introduction, then send the command in the chat.",
+        )
+        model = selection(p, data)
         label = "Desk-Coordinator-" + secrets.token_hex(6)
         try:
             # The coordinator works in the project folder, like before Studio Desk.
-            link = desk.start(p["path"], BRIEF + message, None, "", label)
+            link = desk.start(p["path"], BRIEF + message, model, "", label)
         except (OSError, ValueError, subprocess.SubprocessError):
             abort(
                 400,

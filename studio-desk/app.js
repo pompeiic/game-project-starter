@@ -16,7 +16,7 @@ const icon = i => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" s
 paths.push('M5 4h14v17H5z M9 3h6v4H9z M8 13l3 3 5-6')
 // 14: bars for the playtest summary, 15: a gauge for performance.
 paths.push('M5 20V11 M12 20V4 M19 20v-6', 'M4 17a8 8 0 0116 0 M12 17l4-5')
-const tabs = ['Task board', 'Milestones', 'Game design', 'Documents', 'Screenshots', 'Agents', 'Specialists', 'Reports', 'Changes', 'Verification', 'Visual history', 'Releases', 'Reviews', 'Overview', 'Playtest summary', 'Reports', 'Sessions', 'Replays', 'Performance', 'Crashes'],
+const tabs = ['Task board', 'Milestones', 'Game design', 'Documents', 'Screenshots', 'Agents', 'Specialists', 'Reports', 'Changes', 'Verification', 'Visual history', 'Releases', 'Reviews', 'Overview', 'Playtest summary', 'Reports', 'Sessions', 'Replays', 'Performance', 'Crashes', 'Shelves'],
     colors = ['#a3afbf', '#8fbaff', '#e9bf78', '#8bd7a7']
 // Stored lanes stay Backlog / In progress / Review / Done (docs/production.md uses them). People see these names.
 const laneNames = {
@@ -45,7 +45,10 @@ let cfg, p, tab = 0,
 const opts = (a, v) => a.map(x => '<option ' + (x === v ? 'selected' : '') + '>' + esc(x) + '</option>').join('')
 const btn = (a, t, c = '', id = '') => '<button class="' + c + '" data-a="' + a + '" data-id="' + esc(id) + '">' + t + '</button>'
 const head = (t, s = '', b = '') => '<div class="heading"><div><h1>' + esc(t) + '</h1><p>' + esc(s) + '</p></div>' + b + '</div>'
-const api = (route, data) => fetch(route, data ? {
+const api = (route, data) => fetch(route, data instanceof FormData ? {
+    method: 'POST',
+    body: data
+} : data ? {
     method: 'POST',
     headers: {
         'Content-Type': 'application/json'
@@ -353,7 +356,7 @@ function nav() {
     const sections = {
         'Studio': [13],
         'Production': [0, 1, 12],
-        'Library': [2, 3, 4],
+        'Library': [20, 2, 3, 4],
         'Playtesting': p.playtest ? [7, 14, 16, 18] : [7],
         'Team': p.mobile ? [5] : [5, 6],
         'Delivery': [8, 9, 10, 11]
@@ -372,7 +375,7 @@ function go(i) {
         i = 16
     }
     if (i === 19) i = 14
-    if ((i >= 14 && !p.playtest) || (p.mobile && i === 6)) i = 13
+    if ((i >= 14 && i <= 19 && !p.playtest) || (p.mobile && i === 6)) i = 13
     if ($('#guide').children.length && i !== tourTab) stopTour()
     clearTimeout(timer);
     ++run;
@@ -384,7 +387,7 @@ function go(i) {
     nav();
     window.scrollTo(0, 0)
     const gdd = p.docs.find(x => /(^|\/)gdd\.md$/i.test(x)) || p.docs.find(x => /game.design/i.test(x));
-    [board, milestones, () => gdd ? read(gdd) : page.innerHTML = head('Game design', 'Add docs/gdd.md in your project and refresh.'), docs, gallery, agentView, specialists, inbox, changes, verification, visualHistory, releases, reviews, home, ptSummary, inbox, ptSessions, ptSessions, ptPerformance, ptSummary][i]()
+    [board, milestones, () => gdd ? read(gdd) : page.innerHTML = head('Game design', 'Add docs/gdd.md in your project and refresh.'), docs, gallery, agentView, specialists, inbox, changes, verification, visualHistory, releases, reviews, home, ptSummary, inbox, ptSessions, ptSessions, ptPerformance, ptSummary, libraryHome][i]()
 }
 const pic = (name, full = false) => url('/image?file=' + encodeURIComponent(name) + (full ? '&full=1' : ''))
 const covers = {
@@ -856,7 +859,9 @@ function agentView() {
     const rows = agents.filter(x => !x.settled).sort((a, b) => order(a) - order(b))
     const busy = x => ['working', 'waiting'].includes(x.state)
     const tidy = p.lastCleanup ? 'Last cleanup ' + ago(p.lastCleanup.date) + ': ' + p.lastCleanup.removed + (p.lastCleanup.removed === 1 ? ' workspace' : ' workspaces') + ' removed, ' + (p.lastCleanup.freed / 1e9).toFixed(1) + ' GB freed.' : 'Workspaces of finished agents are removed a few days after their work is in the game.'
-    page.innerHTML = head('Agents', online ? 'Agent conversations in T3 for this project. Busy agents show their latest message and update every few seconds.' : 'T3 isn’t reachable for this folder. The board still works.', p.mobile ? '' : '<button data-a="cleanUp" data-tip="Removes agent workspaces whose work is merged into the main version, have no uncommitted files and weren’t used for a few days. Linked art folders are left alone.">Clean up workspaces</button>') + '<p class="sub agentsTidy">' + esc(tidy) + '</p>' + '<div class="list">' + rows.map(x => '<div class="row"><a class="item" target="_blank" rel="noopener" href="' + esc(x.link) + '"><i class="dot' + (x.state === 'working' ? ' live' : '') + '" style="--c:' + (busy(x) ? colors[3] : colors[0]) + '"></i><div><h3>' + esc(x.title) + (x.link === p.coordinator ? ' <span class="tag" style="--c:#ade3bd" data-tip="Plans the work, starts the agents and merges approved work.">Coordinator</span>' : '') + '</h3>' + (busy(x) ? '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p><p class="liveMeta">' + esc(liveMeta(x)) + '</p>' : '<p>' + esc([x.remoteMachine ? 'On ' + x.remoteMachine : x.model, x.updatedAt && 'Last active ' + ago(x.updatedAt)].filter(Boolean).join(' · ')) + '</p>') + '</div>' + badge(agentBadges[x.state] || agentBadges.unknown) + ' ↗</a>' + (p.tasks.some(t => t.link === x.link) ? '<button data-a="linked" data-id="' + agents.indexOf(x) + '" data-tip="Open the task this agent works on.">View task</button>' : '<button data-a="track" data-id="' + agents.indexOf(x) + '" data-tip="Makes a new task linked to this conversation.">＋ Add to board</button>') + '</div>').join('') + '</div>'
+    const d = p.disk
+    const disk = d ? '<p class="sub agentsTidy">Disk cleanup on this PC ' + esc(ago(d.date)) + ': ' + (d.freed / 1e9).toFixed(1) + ' GB freed.' + (d.needsLook.length ? '</p><details class="needsLook"><summary>' + d.needsLook.length + ' left for a decision</summary><ul>' + d.needsLook.map(x => '<li><b>' + esc(x.path) + '</b> · ' + esc(x.why) + '</li>').join('') + '</ul></details>' : '</p>') : ''
+    page.innerHTML = head('Agents', online ? 'Agent conversations in T3 for this project. Busy agents show their latest message and update every few seconds.' : 'T3 isn’t reachable for this folder. The board still works.', p.mobile ? '' : '<button data-a="cleanUp" data-tip="Removes agent workspaces whose work is merged into the main version, have no uncommitted files and weren’t used for a few days. Linked art folders are left alone.">Clean up workspaces</button>') + '<p class="sub agentsTidy">' + esc(tidy) + '</p>' + disk + '<div class="list">' + rows.map(x => '<div class="row"><a class="item" target="_blank" rel="noopener" href="' + esc(x.link) + '"><i class="dot' + (x.state === 'working' ? ' live' : '') + '" style="--c:' + (busy(x) ? colors[3] : colors[0]) + '"></i><div><h3>' + esc(x.title) + (x.link === p.coordinator ? ' <span class="tag" style="--c:#ade3bd" data-tip="Plans the work, starts the agents and merges approved work.">Coordinator</span>' : '') + '</h3>' + (busy(x) ? '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p><p class="liveMeta">' + esc(liveMeta(x)) + '</p>' : '<p>' + esc([x.remoteMachine ? 'On ' + x.remoteMachine : x.model, x.updatedAt && 'Last active ' + ago(x.updatedAt)].filter(Boolean).join(' · ')) + '</p>') + '</div>' + badge(agentBadges[x.state] || agentBadges.unknown) + ' ↗</a>' + (p.tasks.some(t => t.link === x.link) ? '<button data-a="linked" data-id="' + agents.indexOf(x) + '" data-tip="Open the task this agent works on.">View task</button>' : '<button data-a="track" data-id="' + agents.indexOf(x) + '" data-tip="Makes a new task linked to this conversation.">＋ Add to board</button>') + '</div>').join('') + '</div>'
 }
 
 function specialists(question = '', doc = '') {
@@ -1071,6 +1076,15 @@ document.addEventListener('click', async e => {
             break
         case 'fromFile':
             fromFile(id);
+            break
+        case 'collection':
+            openCollection(id);
+            break
+        case 'startJournal':
+            edit('', 0, {
+                title: 'Start the development journal',
+                notes: 'Use the dev-journal skill: backfill docs/journal from the devlog, decisions, merged PRs and the best screenshots (chapter 0 and one entry per milestone and turning point), then keep it current after merges, playtests and releases.\n\nHow to verify it\nThe Library shows the story with cover images.'
+            });
             break
         case 'folderShots':
             libraryState.shots = {

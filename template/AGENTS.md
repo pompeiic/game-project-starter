@@ -26,6 +26,8 @@ Every card and brief has 2-4 Done when lines: concrete results a check can prove
 
 Build new gameplay as a rough playable version first (placeholder shapes and colours are fine) and check it works before art and polish. Stop and report only when a director's choice would change the rest of the work; otherwise finish and list your choices under "Decisions for you", each with your pick and the alternative. For look, sound or feel work, make 2-4 versions behind one debug switch so the director can flip between them in the running game, and keep every version until they pick. Every test or playtest report names the exact build it tested (branch and commit).
 
+Write a short Journal paragraph with before and after screenshot paths in your final report when your work changes what players see; the coordinator turns it into a docs/journal entry (dev-journal skill).
+
 Releases go through the coordinator only. Leads never build release packages, upload or publish. Before a release a QA agent on a different model names the exact build it tested and reviews the candidate and the switches that can turn new features off; the director decides when it ships.
 
 The important rules are also hard checks: scripts/hooks/guard.ps1, a Claude Code hook in .claude/settings.json, blocks removing a worktree or recursive deletes with a linked folder inside, merges and pushes to main from a lead worktree, and lead edits in the main checkout. When a rule matters, add its check there too.
