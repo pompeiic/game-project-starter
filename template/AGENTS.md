@@ -20,6 +20,14 @@ For each card, name an owner, dependencies, expected player-visible result and v
 
 Use the game-ui-ux skill from the first UI brief through implementation and review. Read the local .agents/skills/game-ui-ux/SKILL.md or .claude/skills/game-ui-ux/SKILL.md. Apply it to UI v1 even when the request only says to build the menu or HUD. Follow docs/ui-style-guide.md and check the running build before presenting the first playable UI.
 
+## Work that finishes
+
+Every card and brief has 2-4 Done when lines: concrete results a check can prove. Your final report proves each line with a test name, command result or screenshot path, or says "not proven" and why. Keep a short progress note on your branch (goal, Done when, decisions, dead ends, next step) and read it first after a chat reset or a move to another machine. For a fix or a new rule, add a check that fails on the current code before changing it. Never weaken, skip or rewrite a test to make it pass. After two attempts that end with the same failure, stop and report Expected / Saw / Already tried. Put new player-facing behaviour behind an on/off switch (a setting, console variable or data flag, on by default) so it can be turned off to isolate a problem.
+
+Releases go through the coordinator only. Leads never build release packages, upload or publish. Before a release a QA agent on a different model reviews the candidate and the switches that can turn new features off; the director decides when it ships.
+
+The important rules are also hard checks: scripts/hooks/guard.ps1, a Claude Code hook in .claude/settings.json, blocks removing a worktree or recursive deletes with a linked folder inside, merges and pushes to main from a lead worktree, and lead edits in the main checkout. When a rule matters, add its check there too.
+
 ## Background game tools
 
 For a project with the starter's game tools installed, use the game-tools-v1 Python environment for Playwright checks of local HTML concepts. Verify native gameplay and UI in the target engine too. For trusted source parts in ArtSource, prefer the Blender assembly bridge in background mode. Keep previews under Saved. When configuring tools for a T3 project, use its project MCP API with the local command and arguments from setup. Check for an existing connection first. Keep machine settings out of version control.

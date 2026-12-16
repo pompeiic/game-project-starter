@@ -211,8 +211,23 @@ async function load(id, refresh = false) {
 // Only changes that move cards or badges redraw a page. New agent messages update in place.
 const shape = () => JSON.stringify([online, p.coordinator, agents.find(x => x.link === p.coordinator)?.state, Object.entries(agentStates).map(([id, x]) => [id, x.state, x.machine, x.status, x.title])])
 
+// How busy this PC is, in the top bar. Over the limits, queued agents wait.
+const pcLoad = document.createElement('span')
+pcLoad.id = 'pcLoad'
+pcLoad.hidden = true
+document.querySelector('header #refresh')?.before(pcLoad)
+
+function showLoad(l) {
+    const parts = [['CPU', l.cpu, '%'], ['RAM', l.ram, '%'], ['GPU', l.gpu, '%'], ['', l.gpuTemp, '°C']].filter(x => typeof x[1] === 'number')
+    pcLoad.hidden = !parts.length
+    pcLoad.classList.toggle('busy', !!l.busy)
+    pcLoad.textContent = (l.busy ? 'PC busy · ' : 'PC · ') + parts.map(([n, v, u]) => (n ? n + ' ' : '') + v + u).join(' · ')
+    pcLoad.dataset.tip = l.busy ? 'Over its limits: ' + (l.reasons || []).join(', ') + '. Queued agents wait until it calms down, and coordinators hold builds and long test runs.' : 'How busy this PC is. Over the limits, queued agents wait and coordinators hold heavy work. Limits: loadLimits in sources.json.'
+}
+
 function applyAgents(r) {
     const before = shape()
+    if (r.load) showLoad(r.load)
     agents = r.rows || []
     online = r.online
     agentStates = r.states || {}
@@ -563,7 +578,7 @@ function edit(id, lane, seed = {}) {
     const draftKey = 'draft-' + p.id + '-' + (id || t.report || seed.title || 'new')
     const draft = JSON.parse(sessionStorage.getItem(draftKey) || 'null')
     // A draft survives other tasks moving. It is dropped only when this task itself changed.
-    const base = JSON.stringify([t.title, t.notes, t.ms, t.owner, t.attachments])
+    const base = JSON.stringify([t.title, t.notes, t.ms, t.owner, t.attachments, t.done])
     const v = draft && draft.base === base ? {
         ...t,
         ...draft.fields
@@ -591,6 +606,7 @@ function edit(id, lane, seed = {}) {
         '<datalist id="owners">' + opts([...Object.keys(cfg.roles), ...agents.map(x => x.title)]) + '</datalist>' +
         '<label>Milestone<select name="ms"><option value="">None</option>' + opts(p.milestones, v.ms) + '</select></label>' +
         input('Goal and how to check it ' + infoTip('The agent gets this as its instructions.'), 'notes', v.notes, 5) +
+        input('Done when · one check per line ' + infoTip('Concrete results the agent must prove, for example “a squad ordered across the river takes the bridge”. Its report ticks off each line, and the review page lists them.'), 'done', v.done, 3) +
         '<div class="context">' + (stored ? agentPanel(stored) : '') + source + info +
         (t.report ? '<button type="button" data-a="origin" data-id="' + esc(t.report) + '">View report</button>' : '') +
         '<p id="draft"></p></div>',
@@ -610,7 +626,8 @@ function edit(id, lane, seed = {}) {
                         notes: t.notes || '',
                         ms: t.ms || '',
                         owner: t.owner || '',
-                        attachments: t.attachments || []
+                        attachments: t.attachments || [],
+                        done: t.done || ''
                     }
                 } : {})
             }, b.id === "prepare");
@@ -668,6 +685,8 @@ function edit(id, lane, seed = {}) {
     f.elements.title.maxLength = 200
     f.elements.owner.maxLength = 200
     f.elements.notes.maxLength = 80000
+    f.elements.done.maxLength = 4000
+    f.elements.done.placeholder = 'A squad ordered across the river takes the bridge\nThe AI never builds on ice'
     const footer = $('form > .row:last-child')
     footer.classList.add('footer')
     footer.insertAdjacentHTML('afterbegin', (id ? '<button type="button" class="danger plain" data-a="delete" data-id="' + id + '">Delete</button>' : '') + '<div class="spacer"></div><button type="button" id="discard">Cancel</button>')

@@ -24,6 +24,7 @@ import coordinator
 import delivery
 import desk_tools as desk
 import leads
+import load
 import playtest
 import preproduction
 import github_setup
@@ -559,7 +560,7 @@ def edit(pid):
                     all(
                         old.get(k, "" if k != "attachments" else [])
                         == seen.get(k, "" if k != "attachments" else [])
-                        for k in ("title", "notes", "ms", "owner", "attachments")
+                        for k in ("title", "notes", "ms", "owner", "attachments", "done")
                     ),
                     "This task changed in another window. Close it and open it again.",
                 )
@@ -575,6 +576,9 @@ def edit(pid):
                     "Check the title, column and milestone.",
                 )
                 row = task(title, lane, ms, field(d, "notes", 80000), field(d, "owner"))
+                # Done when: one checkable result per line. The agent proves each one.
+                if "done" in d:
+                    row["done"] = field(d, "done", 4000)
                 attachments = d.get(
                     "attachments", old.get("attachments", []) if old else []
                 )
@@ -654,8 +658,9 @@ def agents(pid):
         # The coordinator is a project role: found from the board when nobody picked one.
         if coordinator.ensure(p, rows):
             save()
-        # Queued tasks whose turn has come start on their own thread.
-        ready = queue_ready(p)
+        # Queued tasks whose turn has come start on their own thread, unless this PC is busy
+        # (CPU, memory or GPU over its limits); they start once it calms down.
+        ready = [] if load.busy(config) else queue_ready(p)
         for t in ready:
             t["queued"]["starting"] = time.time()
         if changed:
@@ -663,7 +668,9 @@ def agents(pid):
             save()
         linked = {t.get("link") for t in p["tasks"] if t.get("link")}
         # Always report the board version, and send the tasks to a page that is behind.
-        extra = dict(rev=p["rev"], coordinator=p.get("coordinator", ""))
+        extra = dict(
+            rev=p["rev"], coordinator=p.get("coordinator", ""), load=load.status(config)
+        )
         if changed or known != p["rev"]:
             extra["tasks"] = p["tasks"]
     for t in ready:
@@ -787,6 +794,12 @@ def housekeeper():
             except Exception:  # noqa: BLE001 - housekeeping must never stop the server
                 pass
         time.sleep(6 * 3600)
+
+
+@app.get("/api/load")
+def pc_load():
+    """How busy this PC is. Coordinators check it before builds, cooks and long test runs."""
+    return jsonify(load.status(config))
 
 
 @app.post("/api/<pid>/cleanup")
@@ -1337,6 +1350,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         register(Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else "")
     threading.Thread(target=housekeeper, daemon=True).start()
+    load.start(lambda: config)
     if not os.getenv("STUDIO_NO_OPEN"):
         threading.Timer(1, lambda: webbrowser.open(ORIGIN)).start()
     if phone:

@@ -19,6 +19,15 @@ import desk_tools as desk
 SHOWN = 24
 LEAD_REPORTS = "Studio Desk only sees conversations on its own PC. For every lead on another machine, report it when it starts, asks the director something, finishes or stops: POST http://127.0.0.1:45831/api/agents/report with header Origin: http://127.0.0.1:45831 and JSON with project (the project folder), link (the lead's T3 link), title, machine, state (working, waiting, finished or stopped), message (its latest message in Markdown, its final report when it finishes) and, on the first report, task (the card's id or code, or \"new\"). In PowerShell use Invoke-RestMethod -Method Post -ContentType application/json."
 ARCHIVE_RULE = "Archive rule: when a lead or helper chat you started is finished (its work is merged, or the task was dropped), archive its T3 conversation with your T3 tools (organize it with action archive; for another machine pass its environmentId). Keep only your own chat and the project's standing leads (keepChats in Studio Desk's sources.json)."
+WORK_RULES = (
+    "Briefs that finish: give every card 2-4 Done when lines (the card's Done when field) and "
+    "require each lead's report to prove each line. Leads add a failing check before a fix, "
+    "never weaken a test to pass, and stop after two identical failures with Expected / Saw / "
+    "Already tried. New player-facing features get an on/off switch. Before heavy work on this "
+    "PC (builds, cooks, long tests) check GET http://127.0.0.1:45831/api/load and wait or use "
+    "another machine while busy is true. Releases go only through you, with a QA review by an "
+    "agent on a different model first; the director decides when it ships."
+)
 BRIEF = (
     "You are this project's coordinator. The creative director talks to you through Studio "
     "Desk and has no programming background. Read CLAUDE.md or AGENTS.md first and follow "
@@ -27,6 +36,8 @@ BRIEF = (
     + LEAD_REPORTS
     + "\n\n"
     + ARCHIVE_RULE
+    + "\n\n"
+    + WORK_RULES
     + "\n\n"
     "First message from the creative director:\n"
 )
