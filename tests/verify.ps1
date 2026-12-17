@@ -33,13 +33,19 @@ try {
     if ((Get-Command git.exe -ErrorAction SilentlyContinue) -and !(Test-Path "$project\.git")) {throw 'No local repository'}
     [IO.File]::WriteAllText("$project\docs\gdd.md",'keep design')
     foreach ($folder in '.agents','.claude') {
-        if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne 9 -or !(Test-Path "$project\$folder\skills\game-ui-ux\SKILL.md")) {throw "Missing skills in $folder"}
+        if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne 10 -or !(Test-Path "$project\$folder\skills\game-ui-ux\SKILL.md")) {throw "Missing skills in $folder"}
     }
     foreach ($folder in '.agents','.claude') {
         foreach ($part in 'SKILL.md','scripts\lead_plan.py') {
             $expected=Join-Path $kit "template\.agents\skills\game-coordinator\$part"
             $actual=Join-Path $project "$folder\skills\game-coordinator\$part"
             if ((Get-FileHash $actual).Hash -ne (Get-FileHash $expected).Hash) {throw "Coordinator mismatch for $folder"}
+        }
+    }
+    $research='skills\research-before-implementation\SKILL.md'
+    foreach ($folder in '.agents','.claude') {
+        if ((Get-FileHash "$project\$folder\$research").Hash -ne (Get-FileHash "$kit\template\.agents\$research").Hash) {
+            throw "Research skill mismatch for $folder"
         }
     }
     $sourceSkill=Join-Path $kit 'template\.agents\skills\game-ui-ux\SKILL.md'

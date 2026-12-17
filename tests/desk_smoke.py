@@ -32,7 +32,14 @@ def run():
         assert p["milestones"] == ["M0 · Pre-production", "M1 · First encounter"]
         assert len(p["tasks"]) == 10
         assert "Find the lost sheep" in (Path(p["path"]) / "docs/gdd.md").read_text("utf8")
-        assert (Path(p["path"]) / "AGENTS.md").exists()
+        from github_setup import initial_files
+        skill = "skills/research-before-implementation/SKILL.md"
+        template = Path(__file__).resolve().parents[1] / "template/.agents" / skill
+        project = Path(p["path"])
+        assert f".agents/{skill}" in (project / "AGENTS.md").read_text("utf8")
+        for host in (".agents", ".claude"):
+            assert (project / host / skill).read_text("utf8") == template.read_text("utf8")
+            assert f"{host}/{skill}" in initial_files("")
         assert p["tasks"] and p["docs"] and not p["playtest"]
         assert client.get(route + "/feedback", base_url=origin).json["rows"] == []
         for item in (

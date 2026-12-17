@@ -77,6 +77,9 @@ Inspect each diff and its evidence. Verify new dependencies and the combined bui
 
 def coordinator_files():
     return {
+        "research-before-implementation/SKILL.md": (
+            Path(__file__).resolve().parents[1] / "template/.agents/skills/research-before-implementation/SKILL.md"
+        ).read_text("utf8"),
         "game-coordinator/SKILL.md": COORDINATOR_SKILL,
         "game-coordinator/scripts/lead_plan.py": Path(__file__).with_name("lead_plan.py").read_text("utf8"),
     }
@@ -183,7 +186,11 @@ STEPS = [
         "Write the player actions, expected results and failure criteria in docs/verification.md. Split M1 into ordered cards with owners and evidence. Review scope before implementation.",
     ),
 ]
-GUIDE = """## Project coordination
+GUIDE = """## Research before implementation
+
+Before choosing an approach or editing files for any implementation, use [research-before-implementation](.agents/skills/research-before-implementation/SKILL.md) (Claude copy in .claude/skills). This applies to coordinators and leads, including fixes and follow-ups. Check local evidence even for small edits. For substantial, unfamiliar or recurring problems, research current primary sources and compare viable approaches before writing code. Share the recommendation and how you will verify it, then proceed within the approved scope.
+
+## Project coordination
 
 The creative director approves scope and design decisions. The coordinator maintains the GDD, decisions, status and Studio Desk board. This role is a working agreement, not a running agent.
 

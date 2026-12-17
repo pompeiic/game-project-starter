@@ -1,5 +1,9 @@
 # Project working agreement
 
+## Research before implementation
+
+Before choosing an approach or editing files for any implementation, use [research-before-implementation](.agents/skills/research-before-implementation/SKILL.md) (Claude copy in .claude/skills). This applies to coordinators and leads, including fixes and follow-ups. Check local evidence even for small edits. For substantial, unfamiliar or recurring problems, research current primary sources and compare viable approaches before writing code. Share the recommendation and how you will verify it, then proceed within the approved scope.
+
 Record the build, focused test, full test and local run commands here on first use. Verify them in a clean checkout before calling them supported.
 
 Read docs/intent.md for the target and docs/status.md for current behaviour. Check docs/decisions.md before revisiting a constraint. Identify the owner of shared files and coordinate parallel writers. Preserve local changes.
