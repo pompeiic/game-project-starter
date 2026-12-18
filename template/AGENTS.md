@@ -39,3 +39,7 @@ The important rules are also hard checks: scripts/hooks/guard.ps1, a Claude Code
 ## Background game tools
 
 For a project with the starter's game tools installed, use the game-tools-v1 Python environment for Playwright checks of local HTML concepts. Verify native gameplay and UI in the target engine too. For trusted source parts in ArtSource, prefer the Blender assembly bridge in background mode. Keep previews under Saved. When configuring tools for a T3 project, use its project MCP API with the local command and arguments from setup. Check for an existing connection first. Keep machine settings out of version control.
+
+## Playtest feedback
+
+For an Unreal project, enable the PlaytestFeedback plugin in Plugins/PlaytestFeedback (add it to the .uproject Plugins list) and read its README. Bind a context provider in game code (OnCollectContext) for the state that explains a report, and a pause handler that never takes over a pause someone else owns. Put a "Send feedback" entry on a controller button in the pause menu, because a hotkey alone is not reachable from a pad. Reports are local zips in Saved/Playtest/Feedback that Studio Desk lists. Read them with the playtest-triage skill before changing code.

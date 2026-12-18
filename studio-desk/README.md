@@ -6,7 +6,7 @@ Run **Start Studio Desk.cmd** from the starter folder. The workspace runs on loo
 
 1. Choose Add project. Connect a folder or outline a new game. For an existing folder put the design in docs/gdd.md and restart the file scan with Refresh.
 2. Select Start walkthrough. Create a milestone with an observable win condition, then add a task with the initial state, steps and expected outcome.
-3. Attach a screenshot or open Local reports. Desk reads report.json and an optional screenshot.png or screenshot.jpg in Saved/Playtest/Feedback/*.zip. A report needs a UUID id, created_utc, category and message. Only selected fields appear in the board.
+3. Attach a screenshot or open Local reports. Desk reads report.json and an optional screenshot.png or screenshot.jpg in Saved/Playtest/Feedback/*.zip. A report needs a UUID id, created_utc, category and message. Only selected fields appear in the board. In new Unreal projects these zips come from the PlaytestFeedback plugin in the template.
 4. Open Reviews. Record the version and your verdict. Keep engineering checks and human acceptance separate. Review local evidence before explicitly sharing anything via the [private team portal](../TEAM.md).
 
 ## Optional adapters
