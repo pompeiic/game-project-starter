@@ -1,0 +1,25 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0.0",
+	"FriendlyName": "Playtest Feedback",
+	"Description": "In-game feedback reports with two screenshots, log tail, recent inputs, performance and game context, written as local zips. Controller-first dialog, quick note and console commands.",
+	"Category": "Testing",
+	"CreatedBy": "",
+	"CreatedByURL": "",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"EnabledByDefault": false,
+	"CanContainContent": false,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlaytestFeedback",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
