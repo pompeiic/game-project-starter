@@ -33,7 +33,7 @@ try {
     if ((Get-Command git.exe -ErrorAction SilentlyContinue) -and !(Test-Path "$project\.git")) {throw 'No local repository'}
     [IO.File]::WriteAllText("$project\docs\gdd.md",'keep design')
     foreach ($folder in '.agents','.claude') {
-        if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne 10 -or !(Test-Path "$project\$folder\skills\game-ui-ux\SKILL.md")) {throw "Missing skills in $folder"}
+        if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne 11 -or !(Test-Path "$project\$folder\skills\game-ui-ux\SKILL.md")) {throw "Missing skills in $folder"}
     }
     foreach ($folder in '.agents','.claude') {
         foreach ($part in 'SKILL.md','scripts\lead_plan.py') {
@@ -42,8 +42,12 @@ try {
             if ((Get-FileHash $actual).Hash -ne (Get-FileHash $expected).Hash) {throw "Coordinator mismatch for $folder"}
         }
     }
+    $regression='skills\unreal-regression\SKILL.md'
     $research='skills\research-before-implementation\SKILL.md'
     foreach ($folder in '.agents','.claude') {
+        if ((Get-FileHash "$project\$folder\$regression").Hash -ne (Get-FileHash "$kit\template\.agents\$regression").Hash) {
+            throw "Unreal regression skill mismatch for $folder"
+        }
         if ((Get-FileHash "$project\$folder\$research").Hash -ne (Get-FileHash "$kit\template\.agents\$research").Hash) {
             throw "Research skill mismatch for $folder"
         }
@@ -74,7 +78,7 @@ try {
         $patterns+=@(Get-Content -LiteralPath $env:STARTER_PRIVATE_DENY | Where-Object { $_.Trim() -and !$_.StartsWith('#') })
     }
     $scanned=@($pluginFiles)+@(Get-ChildItem -LiteralPath (Join-Path $kit 'template\.agents\skills\playtest-triage') -Recurse -File -Force)+
-        @(Get-Item (Join-Path $kit 'template\AGENTS.md'),(Join-Path $kit 'README.md'),(Join-Path $kit 'studio-desk\README.md'))
+        @(Get-Item (Join-Path $kit "template\.agents\$regression"),(Join-Path $kit 'template\AGENTS.md'),(Join-Path $kit 'README.md'),(Join-Path $kit 'studio-desk\README.md'))
     foreach ($file in $scanned) {
         $text=[IO.File]::ReadAllText($file.FullName)
         foreach ($pattern in $patterns) { if ($text -cmatch $pattern) {throw "Private or personal data pattern in $($file.FullName)"} }   # case-sensitive, like git grep

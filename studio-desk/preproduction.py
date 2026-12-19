@@ -77,6 +77,9 @@ Inspect each diff and its evidence. Verify new dependencies and the combined bui
 
 def coordinator_files():
     return {
+        "unreal-regression/SKILL.md": (
+            Path(__file__).resolve().parents[1] / "template/.agents/skills/unreal-regression/SKILL.md"
+        ).read_text("utf8"),
         "research-before-implementation/SKILL.md": (
             Path(__file__).resolve().parents[1] / "template/.agents/skills/research-before-implementation/SKILL.md"
         ).read_text("utf8"),
@@ -189,6 +192,8 @@ STEPS = [
 GUIDE = """## Research before implementation
 
 Before choosing an approach or editing files for any implementation, use [research-before-implementation](.agents/skills/research-before-implementation/SKILL.md) (Claude copy in .claude/skills). This applies to coordinators and leads, including fixes and follow-ups. Check local evidence even for small edits. For substantial, unfamiliar or recurring problems, research current primary sources and compare viable approaches before writing code. Share the recommendation and how you will verify it, then proceed within the approved scope.
+
+For Unreal Engine checks, coordinators, leads and specialists use [unreal-regression](.agents/skills/unreal-regression/SKILL.md) with the project's own runner. Start with affected checks and verify a positive match count.
 
 ## Project coordination
 
