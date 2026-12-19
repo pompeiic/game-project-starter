@@ -33,3 +33,11 @@ Complete docs/ui-style-guide.md with the selected references, annotated screen c
 Run the actual build. Walk the journey and an error path with each supported input. Change and reset a real setting, relaunch, and verify both its value and effect. Capture the title, settings, signature interaction, busy HUD and recovery at a wide and a constrained target size. Inspect the captures for clipping, missing text or images, contrast, competing highlights, awkward gaps, default widgets and unclear focus. Fix the weakest screen, rerun affected checks and compare the result before handoff.
 
 Record the revision, commands, devices, sizes, pass counts, remaining gaps and private evidence paths in docs/verification.md and the Studio Desk card. Identify simulated input and untested hardware. Keep concept review separate from playable verification. A dead control, missing settings persistence, inaccessible focus or unreadable essential state keeps the relevant work open. A compile or a concept screenshot alone cannot establish playable readiness.
+
+## Field exercise for interrupted input
+
+Example request: Check why closing the inventory on a controller sometimes fires the equipped action.
+
+Field check: Hold confirm as a modal closes, then release and press again. Which action receives each edge?
+
+For a focus bug, follow the binding, active input context, focus owner and visible response across the transition. Compare the same action after a device switch or reconnect. Check that the closing press is consumed once and leaves no stale repeat or queued gameplay action. In a crowded scene, replay the transition over the brightest background and verify the restored focus remains distinct from selection and damage cues.

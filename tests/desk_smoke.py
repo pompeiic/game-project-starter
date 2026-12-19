@@ -34,6 +34,13 @@ def run():
         assert "Find the lost sheep" in (Path(p["path"]) / "docs/gdd.md").read_text("utf8")
         from github_setup import initial_files
         project = Path(p["path"])
+        from preproduction import skill_files
+        parts = skill_files()
+        assert sum(part.endswith("/SKILL.md") for part in parts) == 25
+        for part, body in parts.items():
+            for host in (".agents", ".claude"):
+                path = f"{host}/skills/{part}"
+                assert (project / path).read_text("utf8") == body and path in initial_files("")
         for name in ("research-before-implementation", "unreal-regression"):
             skill = f"skills/{name}/SKILL.md"
             template = Path(__file__).resolve().parents[1] / "template/.agents" / skill

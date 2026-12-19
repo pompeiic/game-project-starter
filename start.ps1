@@ -1,14 +1,22 @@
 [CmdletBinding(SupportsShouldProcess)]
-param([Parameter(Mandatory)][string]$Destination,[switch]$SkillsOnly,[switch]$PrivateGitHub,[ValidatePattern("^[A-Za-z][A-Za-z0-9_]{1,39}$")][string]$UnrealModule)
+param([Parameter(Mandatory)][string]$Destination,[switch]$SkillsOnly,[ValidatePattern('^[a-z0-9][a-z0-9-]+$')][string]$Skill,[switch]$PrivateGitHub,[ValidatePattern("^[A-Za-z][A-Za-z0-9_]{1,39}$")][string]$UnrealModule)
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot 'template'
 if ($SkillsOnly) { $root = Join-Path $root '.agents/skills' }
+$scope = $root
+if ($PSBoundParameters.ContainsKey('Skill')) {
+    if (!$SkillsOnly -or !$Skill) { throw 'Select a skill with -SkillsOnly -Skill NAME' }
+    $scope = Join-Path $root $Skill
+    if (!(Test-Path -LiteralPath (Join-Path $scope 'SKILL.md') -PathType Leaf)) { throw "Unknown skill $Skill" }
+}
 $target = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
 $fresh = !(Test-Path -LiteralPath $target) -or !(Get-ChildItem -LiteralPath $target -Force | Select-Object -First 1)
 if ($PrivateGitHub -and (!$fresh -or $SkillsOnly)) {
     throw 'Private GitHub setup requires a new, empty project folder.'
 }
-$files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)
+$files = @(Get-ChildItem -LiteralPath $scope -Recurse -File -Force | Where-Object {
+    $_.FullName -notmatch '[\\/](?:\.ruff_cache|__pycache__|\.pytest_cache)[\\/]'
+})
 if (!$files.Count) { throw 'Empty template' }
 foreach ($file in $files) {
     $relative = $file.FullName.Substring($root.Length + 1)

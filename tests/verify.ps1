@@ -16,6 +16,19 @@ try {
     & (Join-Path $kit 'start.ps1') -Destination $project -PrivateGitHub -WhatIf
     if (Test-Path -LiteralPath $project) {throw 'Preview changed files'}
     & (Join-Path $kit 'start.ps1') -Destination $project
+    $single = Join-Path $testRoot 'One skill'
+    $starter = Join-Path $kit 'start.ps1'
+    foreach ($bad in 'unknown-skill','..\other','*') {
+        $blocked=$false
+        try { & $starter -Destination $single -SkillsOnly -Skill $bad } catch { $blocked=$true }
+        if (!$blocked -or (Test-Path $single)) { throw 'Invalid skill selection was accepted' }
+    }
+    & $starter -Destination $single -SkillsOnly -Skill playtest-triage
+    if (@(Get-ChildItem $single -Directory).Count -ne 1 -or !(Test-Path "$single\playtest-triage\scripts\feedback_digest.py")) { throw 'Skill scope or companion missing' }
+    $only = "$single\playtest-triage\SKILL.md"
+    [IO.File]::WriteAllText($only,'local edits')
+    & $starter -Destination $single -SkillsOnly -Skill playtest-triage
+    if ((Get-Content $only -Raw) -ne 'local edits') { throw 'Skill overwrite' }
     $tools = Join-Path $testRoot 'Tool preview'
     & (Join-Path $kit 'setup.ps1') -Project $project -GameTools -ToolsRoot $tools -WhatIf
     if (Test-Path -LiteralPath $tools) { throw 'Tools preview wrote files' }
@@ -33,7 +46,7 @@ try {
     if ((Get-Command git.exe -ErrorAction SilentlyContinue) -and !(Test-Path "$project\.git")) {throw 'No local repository'}
     [IO.File]::WriteAllText("$project\docs\gdd.md",'keep design')
     foreach ($folder in '.agents','.claude') {
-        if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne 11 -or !(Test-Path "$project\$folder\skills\game-ui-ux\SKILL.md")) {throw "Missing skills in $folder"}
+        if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne 25 -or !(Test-Path "$project\$folder\skills\game-ui-ux\SKILL.md")) {throw "Missing skills in $folder"}
     }
     foreach ($folder in '.agents','.claude') {
         foreach ($part in 'SKILL.md','scripts\lead_plan.py') {

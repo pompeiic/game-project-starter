@@ -22,3 +22,11 @@ Preserve original evidence privately. Make one entry per symptom with build ID, 
 - Align `recent.log` offsets (seconds relative to the report) with `created_utc` and `state.match_time_s` before matching lines to what the screenshot shows.
 - Group reports by `category` and `tags`, then by cause. Open one task per cause, not one per report, and list the report ids it covers.
 - Never paste `log.txt` lines into public places such as issues, pull requests or chat without redacting them first.
+
+## Field exercise for a suspected drop-off
+
+Example request: Players seem to leave after the tutorial bridge. Check whether they actually failed the jump.
+
+Field check: Of the players observed reaching the bridge on this build, how many completed it, took another route, retried or have an unknown outcome?
+
+For a pattern across reports, compare sessions with similar opportunities and observation time. Separate repeat attempts from individual players. Mark truncated recordings and interrupted sessions as uncertain. Without comparable data, describe the observed cases and avoid estimating prevalence. Reproduce the earliest shared symptom in a disposable local state, then verify the ordinary entry path without shortcuts. Keep private data and test progress out of live services.

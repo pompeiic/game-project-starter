@@ -58,3 +58,7 @@ Backfill from history before writing new entries:
 4. Mark backfilled entries with `Backfilled from history.` under the date line.
 
 Aim for depth over coverage: ten good entries beat a hundred thin ones.
+
+Example request: Summarize this week's playtest changes using one before and after comparison.
+
+Field check: Can a reader see the effect of the change and identify the tested build?

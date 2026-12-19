@@ -1,0 +1,33 @@
+# Using and evaluating the skill library
+
+Browse the [catalogue](https://pompeiic.github.io/game-project-starter/#skills) or open index.html offline. Each skill offers a copyable prompt, source and an installation command. Run that command from a downloaded starter with the destination set to your project's skill folder. Install only the specialist you need or use the normal project setup for both clients. Restart the client to discover new skills. Existing files are preserved. Compare your local edits before updating a skill.
+
+## Pick the question
+
+Start with the observed problem. For an independent demo review, ask game-quality-audit to watch an ordinary journey and one failure. For a known defect, choose the discipline that can isolate it. Timing a cold start and judging an attack silhouette need different evidence. Use the field guide as a menu of checks. It is not a mandatory suite.
+
+## Check the advice
+
+In a disposable project try the example from one card, then start a fresh session and describe the symptom without its skill name. Record the client, the selected skill if visible, and the answer against these expectations. Include a counterexample. A successful install alone says nothing about the advice.
+
+| Trial | What a useful answer establishes | Counterexample |
+|---|---|---|
+| A boss warning looks late | First readable frame, final legal input, hit event and available response time | Correct events but a hidden icon |
+| A hit seems weak | Which sound, pose or light carries contact, plus a matched on/off check | A blocked attack must read differently |
+| A room feels empty | Route, cover, sightline and decision on the real camera | Opening the view removes the only safe approach |
+| A menu feels slow at 90 fps | Input, update, present and stall distribution | A cold shader or first asset load |
+| A spell passed the effect test | Same timing and target across a hit, miss and interruption | A leftover flash suggests a second hit |
+| A milestone audit has footage only | Timecodes, uncertainty, one ranked next action | No invented controller or GPU timings |
+
+## Maintain the catalogue
+
+Each template SKILL.md provides a single-line name and description in its header, a title, an Example request and a Field check. Register a new skill in build_catalogue.py, refresh both files with `python build_catalogue.py` and check with `python build_catalogue.py --check`. Include companion files in Studio Desk's skill_files list. Run tests/verify.ps1 and tests/desk_smoke.py as in CI. With Playwright and Edge installed, run `python tests/catalogue_smoke.py` for offline interactions and layout.
+
+## Sources and optional tools
+
+- [GameDev Craft](https://github.com/ndragun92/gamedev-craft) by Nemanja Dragun inspired the disciplines, field questions and [manual evaluation approach](https://github.com/ndragun92/gamedev-craft/blob/main/docs/evaluations.md). Its browser games provide design examples. Tune from the target project's measurements.
+- [Meng To's Alderford skills](https://github.com/MengTo/Skills#alderford-game-skills) informed reference translation, multipart rig inspection and retesting in motion.
+- [TsubuNova](https://github.com/HarukiExplorer/tsubunova) is an optional external tool for local previews and engine export. Read its [Unreal requirements](https://github.com/HarukiExplorer/tsubunova/blob/main/unreal/INSTALL.txt) before adopting a runtime.
+- [VoiceStudio](https://github.com/debpalash/VoiceStudio) is optional. Verify the app, model and voice rights separately. Use licensed recordings and [MetaSounds](https://dev.epicgames.com/documentation/unreal-engine/metasounds-the-next-generation-sound-sources-in-unreal-engine) for procedural variations.
+
+The starter includes original guidance. These external projects, model weights and services are not bundled or enabled by installing the skills.

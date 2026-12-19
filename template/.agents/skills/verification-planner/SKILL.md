@@ -19,3 +19,7 @@ Identify the changed contract and its highest-cost observable failure. Select th
 | Release | Launch the packaged artifact in a clean environment |
 
 Fail on zero matched tests, stale logs, unexpected skips or mismatched revisions. Distinguish an unavailable check from a pass. Report contamination by background work. Keep an explicit list of untested interactions.
+
+Example request: Choose the cheapest check that would catch a duplicate reward on retry.
+
+Field check: Would the same check fail if the reward were granted twice?

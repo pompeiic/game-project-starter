@@ -12,3 +12,11 @@ Identify the requested stage and destination. Treat packaging, smoke testing, up
 - Launch the packaged executable. Exercise startup, a representative session and persistence. Check logs and one visual sentinel that previously failed in packaging. Require fresh evidence from this build.
 - For offline verification, disable all external hooks and test with stub uploaders that fail on invocation.
 - Only perform authorized distribution steps. Verify destination, uploaded ID and branch visibility. Record rollback artifact and smoke results before promotion. Report the last completed stage and any pending action.
+
+## Field exercise for an update
+
+Example request: Verify that players returning from the last public build can load progress and recover if the upgrade fails.
+
+Field check: Can the candidate load a disposable copy of a supported old save twice and can the documented restore path recover the original state?
+
+For persistence changes, preserve an untouched backup. Exercise migration, a safe simulated interruption and recovery on disposable copies. Verify the actual packaged build ignores development-only shortcuts or test grants. Check one unaffected route and record save compatibility separately from binary rollback. In the handoff, describe the player-visible change, known limits and any recovery steps in plain language. Keep publication a separate authorized action.

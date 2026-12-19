@@ -1,0 +1,100 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#143e35;--pine:#135644;--muted:#43655d;--paper:#f6f5ee;--white:#fffef9;--line:#c9d4c8;--lime:#d9f19e;--accent:#a64124}
+body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.53 system-ui,sans-serif}
+.wrap{width:min(92%,1130px);margin:auto}
+a{color:var(--pine);text-underline-offset:.2em}
+a:hover{color:var(--accent)}
+a,button,input,select{touch-action:manipulation}
+button,input,select{font:inherit;color:inherit;background:var(--white);border:1px solid #76968a;border-radius:6px;min-height:44px}
+button,select{cursor:pointer}
+button{font-size:.92rem;font-weight:600;padding:7px 14px}
+button:disabled{opacity:.55;cursor:default}
+button:not(:disabled):hover{background:#e8f2de;border-color:var(--pine)}
+button:active{box-shadow:inset 0 2px 6px #143e3530}
+:focus-visible{outline:3px solid #b43e1d;outline-offset:3px}
+input[type=checkbox]{min-height:0;accent-color:var(--pine);width:22px;height:22px;margin:2px 0 0;cursor:pointer}
+.primary,.repo{background:var(--pine);border-color:var(--pine);color:white}
+.primary:not(:disabled):hover,.repo:hover{background:#0d4035;color:white}
+.repo{display:inline-block;padding:.65rem 1rem;border-radius:6px;text-decoration:none}
+.skip{position:absolute;background:var(--white);padding:10px;top:-120px}
+.skip:focus{top:0}
+header,footer,.row,.toolbar,.brand,nav,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+nav{gap:clamp(12px,2.4vw,36px);font-size:.95rem}
+nav a,.brand,.views a{padding:.32rem 0;text-decoration:none;font-weight:600}
+.brand{font-size:1.13rem;letter-spacing:-.03em;gap:.5rem}
+.hero{display:flex;align-items:center;justify-content:space-between;padding:32px 0 34px}
+.hero svg{width:26%;height:auto;flex-shrink:0;margin-right:2%}
+.hero p{margin:0;max-width:52ch;color:var(--muted);font-size:1.09rem}
+.label,.hero .label{font:600 .79rem/1.4 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.11em;color:var(--pine);margin:0}
+h1,h2,#setup h3{margin:.22em 0;font:normal clamp(2.5rem,5.25vw,4.2rem)/1.07 Georgia,serif;letter-spacing:-.047em}
+h2{font-size:clamp(2rem,4vw,2.55rem);letter-spacing:-.03em}
+h3{font-size:1.08rem;margin:0}
+#skills,#setup{scroll-margin:10px}
+.views{display:flex;gap:26px;border-bottom:1px solid var(--line)}
+.views a{padding:8px 0 10px;color:var(--muted);border-bottom:3px solid transparent}
+.views a[aria-current]{color:var(--ink);border-color:var(--pine)}
+.views a:hover{color:var(--accent)}
+.toolbar{padding:18px 0}
+.search{position:relative;width:min(460px,50%)}
+.search svg{position:absolute;left:13px;top:13px;color:var(--muted)}
+.search input{padding:10px 12px 10px 43px;width:100%}
+select{max-width:100%;padding:8px}
+output,.hint{color:var(--muted);font-size:.92rem}
+output{margin-left:auto;font-variant-numeric:tabular-nums}
+#library{display:grid;grid-template-columns:minmax(245px,31%) minmax(0,1fr);gap:clamp(16px,2.25vw,32px);align-items:start}
+#choices{max-height:clamp(440px,73vh,700px);overflow:auto;padding:6px 6px 6px 5px;margin:-6px 0 0 -5px;scroll-padding:6px}
+#choices button{text-align:left;display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:1rem;padding:13px 15px;background:transparent;overflow-wrap:anywhere}
+#choices button:hover{background:#e4eedf}
+#choices button span{display:block;color:var(--muted);font-size:.84rem;font-weight:400}
+#choices button[aria-pressed=true]{background:var(--ink);color:white;border-radius:7px;border-color:transparent}
+#choices button[aria-pressed=true] span{color:var(--lime)}
+#choices button[aria-pressed=true]{padding-right:34px;position:relative}
+#choices button[aria-pressed=true]:after{content:"→";color:var(--lime);position:absolute;right:13px;top:calc(50% - .8em)}
+#details,#checks,#empty{padding:clamp(18px,3vw,34px);border:1px solid var(--line);border-radius:12px;background:var(--white);overflow-wrap:anywhere}
+#details{scroll-margin-block:14px}
+#details .row{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+#description{margin:10px 0}
+#source,.actions a{font-size:.93rem;font-weight:600}
+#prompt{border-left:3px solid #6e9745;padding-left:15px;margin-bottom:0}
+#host{display:flex;gap:0;flex-wrap:wrap}
+#host button{padding-inline:10px;border-radius:6px 0 0 6px}
+#host button+button{border-radius:0 6px 6px 0}
+#host button[aria-pressed=true]{background:var(--lime);border-color:var(--pine);box-shadow:inset 0 -3px var(--pine)}
+pre{padding:15px;background:var(--ink);color:white;border-radius:7px;font: .94rem/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.actions{gap:20px}
+button[data-copy="prompt"]{min-width:8rem}
+button[data-copy="install"]{min-width:9.5rem}
+#feedback:not(:empty){margin-top:12px}
+#back{display:none}
+#checks progress{width:min(380px,55%);accent-color:var(--pine)}
+#tasks>div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:15px 0;gap:20px}
+#tasks label{display:grid;grid-template-columns:22px 1fr;gap:15px;cursor:pointer;flex:1}
+#tasks b{display:block;margin-bottom:3px}
+#tasks a{padding:6px 0}
+#setup{max-width:820px;margin:55px auto;padding-top:35px;border-top:2px solid var(--pine);overflow-wrap:anywhere}
+#setup h3{font-size:1.85rem;margin-top:1.65em;letter-spacing:-.025em}
+footer{padding:25px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){
+  header{gap:6px;padding:14px 0}
+  nav{font-size:.88rem;gap:4px 16px}
+  .hero{padding:24px 0}
+  .hero svg{display:none}
+  .hero p{font-size:1rem}
+  .search{width:100%}
+  #library{display:block}
+  #choices{max-height:288px;margin-bottom:16px}
+  #back{display:inline-block;margin-bottom:15px}
+  #tasks>div{align-items:flex-start;flex-direction:column;gap:2px}
+  #tasks a{margin-left:37px}
+  #category{max-width:68%}
+}
+@media(max-width:380px){
+  nav{font-size:.825rem;gap:4px 11px}
+  h1{font-size:2.2rem}
+  #host button{padding-inline:7px;font-size:.86rem}
+  #skills .toolbar{gap:8px}
+  #results{font-size:.8rem}
+}

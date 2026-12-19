@@ -29,3 +29,7 @@ Use motion capture as the starting point for character animation. Define the gam
 4. Review the clip at gameplay speed from the player camera. Check that layered movement preserves foot planting and prop alignment. Save a short in-engine clip for review.
 
 Source: [Ben Werner's motion capture workflow](https://x.com/benwerner/status/2133045441348440513).
+
+Example request: Audit this character import for scale, pivots, grip and licensing before it replaces an approved version.
+
+Field check: Does the imported model match its reference next to a player at gameplay distance?

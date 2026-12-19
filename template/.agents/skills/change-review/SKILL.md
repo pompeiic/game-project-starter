@@ -12,3 +12,7 @@ Start from the merge base. Read the intended outcome, current contract, relevant
 3. For presentation, test selection, empty state, overlap, focus loss and resizing on a real surface. Verify that hidden content cannot consume input.
 4. Rank reproducible findings by consequence. Give file and line, precondition, observed outcome, expected outcome and smallest regression test. Mark hypotheses as such. Avoid restating the diff.
 5. Recheck fixes at the final revision. Report what passed, what remains untested and any merge conflicts. Never infer approval from a clean build.
+
+Example request: Review the latest patch for one normal path and one failure path. Keep the tree unchanged.
+
+Field check: If the action fails halfway through, what did the player lose or keep?

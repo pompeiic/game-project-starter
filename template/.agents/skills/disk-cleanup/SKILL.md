@@ -63,3 +63,7 @@ With `"each": "file"`, a rule deletes single old files below the folder. Without
 - After a merge, a lead's workspace goes by itself within a few days.
 - When a machine reports a full disk or "worktree add failed", run the dry run there first and report what it would free. Then run it with `--apply`.
 - Bring "Needs a look" items to the director only when their work might matter.
+
+Example request: List the largest rebuildable outputs. Give me a dry run and protect the only copy of each recording.
+
+Field check: Could this folder contain an original, a linked asset or the last evidence of a reported issue?

@@ -1,5 +1,16 @@
 # Project working agreement
 
+## Choose a specialist when needed
+
+Start with the player's symptom and choose the narrowest applicable skill. If the task spans a whole milestone or asks for an independent quality review, use [game-quality-audit](.agents/skills/game-quality-audit/SKILL.md) with the normal camera and HUD. Report findings before changes. A routine patch does not require a separate audit.
+
+- Missed input, delayed response or an unreadable hit call for game-controls, frame-pacing or game-feel respectively. Use game-audio for mix or sound sources.
+- Use encounter-design for attack pressure, level-design for routes and cover, and visual-readability for overlapping silhouettes and warnings.
+- Use onboarding for teaching, loading-recovery for startup and retry, and vertical-slice for scoping a prototype.
+- Use game-animation for pose and movement, game-vfx for production and game-vfx-reviewer for independent effect review.
+
+Read only the relevant guidance. Reuse matching evidence. Keep implementation, approval and publication separate.
+
 ## Research before implementation
 
 Before choosing an approach or editing files for any implementation, use [research-before-implementation](.agents/skills/research-before-implementation/SKILL.md) (Claude copy in .claude/skills). This applies to coordinators and leads, including fixes and follow-ups. Check local evidence even for small edits. For substantial, unfamiliar or recurring problems, research current primary sources and compare viable approaches before writing code. Share the recommendation and how you will verify it, then proceed within the approved scope.

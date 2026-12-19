@@ -40,3 +40,7 @@ For deeper work, give a short update before implementation. Link the primary evi
 Share findings with leads so they can verify assumptions specific to their area. Reuse earlier research while the versions, constraints and evidence still apply. Reopen the decision when those change or a test contradicts it.
 
 After implementation, compare against the baseline under matching conditions and exercise the real user path. Report the result, residual risks and rollback. Record consequential decisions in the project's existing decision log. A successful build alone cannot establish responsiveness or animation quality.
+
+Example request: Compare native root motion with motion warping for a dodge with fixed reach. Check what the build uses first.
+
+Field check: Which measured result would change the recommendation?

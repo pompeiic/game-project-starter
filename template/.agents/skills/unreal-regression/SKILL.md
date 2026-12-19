@@ -25,3 +25,7 @@ Use headless execution for simulation when the project supports it. Keep require
 Record revision, dirty inputs, build identity, test names, mode, evidence paths and counts. Check exit status, engine errors, a final completion marker, duplicates, missing tests and unchanged player files. A timeout, stale report or zero matches cannot pass. Preserve the first failure. Fix a stale fixture by exercising the current production contract, keeping the original assertion.
 
 Separate queue, build, setup and execution time. Compare identical workloads on the same machine and disclose the number of samples. Reserve the full matrix for agreed integration or overnight runs with disk and time limits. Continue independent checks after a study fails, retain a failing overall result and stop on unsafe setup. Report untested modes explicitly.
+
+Example request: Plan the smallest regression check for this animation change. Show the selected jobs before building.
+
+Field check: Did the intended path actually run and return a positive count on this revision?
