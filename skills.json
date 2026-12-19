@@ -163,7 +163,7 @@
     "name": "unreal-regression",
     "title": "Fast Unreal regression checks",
     "category": "Testing",
-    "description": "Select, run and verify fast Unreal Engine regression checks after changes to code, gameplay, tools or content. Use for local iteration, shared build queues and overnight coverage. Keep release qualification separate.",
+    "description": "Select, run and verify fast Unreal Engine regression checks after changes to code, gameplay, tools or content. Use for local iteration and overnight coverage. Keep release qualification separate.",
     "prompt": "Plan the smallest regression check for this animation change. Show the selected jobs before building.",
     "check": "Did the intended path actually run and return a positive count on this revision?"
   },
