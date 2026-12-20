@@ -5,9 +5,9 @@ description: Independently review an effect against the chosen reference, prior 
 
 # Independent VFX review
 
-Example request: Review the wind attack at normal speed and identify the first frame where its apparent reach disagrees with the live hit area.
+Example request: Compare the approved ice volley with a real cast at a moving target. Find the first frame where the visible contact or threat area disagrees with gameplay.
 
-Field check: Watch one clean release and one interrupted cast with the HUD on. Can you identify the first safe frame in each?
+Field check: Watch a hit, an empty patch and a cancellation with the HUD on. Which enemy was affected, where did the burst start and when was it safe to move?
 
 ## Establish the evidence
 
@@ -26,6 +26,18 @@ Check that each recorded case actually ran, that frame numbers progress through 
 | Exit | Is the gameplay cue gone while any cosmetic tail continues naturally? | Compare expiry with cancel, then inspect a clean interval and a retry. |
 
 Only use the rows relevant to the request. For a lingering beam, compare the last submission, active components and image history before assigning a cause. An actor can remain alive after it goes dark. A temporal artifact can outlive the actor. For high overlap, inspect the ordinary camera with the HUD visible before using an isolated view. Verify reduced-motion readability where affected. Cost claims need a separate timing sample without capture writes.
+
+## Compare the reference with the game
+
+Use the approved still for silhouette and the motion take for rhythm. Identify whether the take was filmed, generated or drawn locally. Match anticipation, release, first contact and exit to game events. Record the feature worth keeping at each phase. Treat an extra strike or longer hang time invented by a reference as an art choice requiring a decision. A short gameplay clip can settle an impact question even when the full effect has yet to be approved.
+
+For weather and projectile effects, check three things at ordinary scale before zooming in.
+
+- Can you track individual shards and the enemy's next tell through the volley? Look for repeated square chips, flat white wedges and uniform walls of mist.
+- Does the first burst meet the moving body, floor or wall? Check a side view for a gap between capsule and mesh. Compare an enemy beside a wall with a direct wall hit. Verify that only confirmed targets show a status.
+- Does a mark stay on the receiver as the camera moves? Check a slope or ledge for spill. Find the first harmless frame during decay, including an interruption followed by immediate recast.
+
+For a defensive or movement cue, verify its relationship to the visible pose. A block flash can remain readable during a hit reaction while the guard shell recedes. Check takeoff, hover, recoil and landing against bright and dark ground.
 
 ## Retest a disputed result
 

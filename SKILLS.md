@@ -6,6 +6,8 @@ Browse the [catalogue](https://pompeiic.github.io/game-project-starter/#skills) 
 
 Start with the observed problem. For an independent demo review, ask game-quality-audit to watch an ordinary journey and one failure. For a known defect, choose the discipline that can isolate it. Timing a cold start and judging an attack silhouette need different evidence. Use the field guide as a menu of checks. It is not a mandatory suite.
 
+For combat effects, use [game-vfx](template/.agents/skills/game-vfx/SKILL.md) to choose a reference and test a cast in UE5. Give [game-vfx-reviewer](template/.agents/skills/game-vfx-reviewer/SKILL.md) the reference, previous version, new gameplay capture and event trace for a separate judgment. The [VFX setup](README.md#gameplay-vfx-workflow) installs both skills.
+
 ## Check the advice
 
 In a disposable project try the example from one card, then start a fresh session and describe the symptom without its skill name. Record the client, the selected skill if visible, and the answer against these expectations. Include a counterexample. A successful install alone says nothing about the advice.

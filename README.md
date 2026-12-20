@@ -1,6 +1,6 @@
 # Project starter for Windows
 
-[Explore all 25 skills](https://pompeiic.github.io/game-project-starter/#skills) | [Playtest field guide](https://pompeiic.github.io/game-project-starter/#field-guide) | [Review examples and sources](SKILLS.md)
+[Explore all 25 skills](https://pompeiic.github.io/game-project-starter/#skills) | [Playtest field guide](https://pompeiic.github.io/game-project-starter/#field-guide) | [VFX workflow](#gameplay-vfx-workflow) | [Review examples and sources](SKILLS.md)
 
 Select one skill in a downloaded copy of the starter. For Claude Code, change `.agents` to `.claude`. Existing files are preserved. Add `-WhatIf` to preview.
 
@@ -16,6 +16,22 @@ cd game-project-starter
 ```
 
 [Setup guide](https://pompeiic.github.io/game-project-starter/) · [Fab catalogue](https://pompeiic.github.io/game-project-starter/library.html)
+
+## Gameplay VFX workflow
+
+Start with the [production skill](template/.agents/skills/game-vfx/SKILL.md) and finish with an [independent gameplay review](template/.agents/skills/game-vfx-reviewer/SKILL.md). For a new effect, choose a still and a short motion reference, then compare the playable version from the real camera with the HUD on. The guide includes an optional Nano Banana 3 and Muse Video 2 example. The offline route needs no service account.
+
+For an existing effect, reuse the approved reference. Start with one change and one matched cast. Check where the effect hits, what the enemy does and when the player can safely act again.
+
+Install both skills from the cloned starter. Existing files are preserved. Compare local edits before updating a previous installation.
+
+```powershell
+foreach ($skill in 'game-vfx','game-vfx-reviewer') {
+    .\start.ps1 -SkillsOnly -Skill $skill -Destination 'D:\Projects\Example\.agents\skills'
+}
+```
+
+[Browse VFX production](https://pompeiic.github.io/game-project-starter/#game-vfx) · [Try the review field check](https://pompeiic.github.io/game-project-starter/#field-guide/game-vfx-reviewer)
 
 ## Download and start Studio Desk
 

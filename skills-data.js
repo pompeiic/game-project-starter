@@ -107,17 +107,17 @@ window.starterSkills = [
     "name": "game-vfx",
     "title": "Game VFX",
     "category": "Presentation",
-    "description": "Design, prototype, implement and profile gameplay effects, trails, particles, surfaces and impact cues. Includes optional TsubuNova previews, Unreal Engine integration and Niagara checks.",
-    "prompt": "Give the storm a clearer touchdown and a softer exit while preserving the original hit count and timing.",
-    "check": "Cast at an enemy, empty ground and a wall from the same camera. Can you tell where the effect stopped and whether it hit?"
+    "description": "Design, prototype, implement and profile gameplay effects, trails, particles, surfaces and impact cues. Covers original stills and motion studies, optional Nano Banana and Muse references, surface impacts, UE5 playback and Niagara checks.",
+    "prompt": "Use the approved ice volley as a reference. Make each shard readable from the gameplay camera and give armour, stone and water distinct impacts without changing the hit count.",
+    "check": "Cast at a moving enemy, a wall and bare ground. Does the burst touch the visible surface on the right frame? Can you see the next attack through the debris?"
   },
   {
     "name": "game-vfx-reviewer",
     "title": "Independent VFX review",
     "category": "Presentation",
     "description": "Independently review an effect against the chosen reference, prior treatment and rendered gameplay. Use for visual sign-off requests, disputed timing, readability and follow-up comparison. Review only.",
-    "prompt": "Review the wind attack at normal speed and identify the first frame where its apparent reach disagrees with the live hit area.",
-    "check": "Watch one clean release and one interrupted cast with the HUD on. Can you identify the first safe frame in each?"
+    "prompt": "Compare the approved ice volley with a real cast at a moving target. Find the first frame where the visible contact or threat area disagrees with gameplay.",
+    "check": "Watch a hit, an empty patch and a cancellation with the HUD on. Which enemy was affected, where did the burst start and when was it safe to move?"
   },
   {
     "name": "game-audio",

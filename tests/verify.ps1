@@ -49,6 +49,14 @@ try {
         if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne 25 -or !(Test-Path "$project\$folder\skills\game-ui-ux\SKILL.md")) {throw "Missing skills in $folder"}
     }
     foreach ($folder in '.agents','.claude') {
+        foreach ($effectSkill in 'game-vfx','game-vfx-reviewer') {
+            $part="skills\$effectSkill\SKILL.md"
+            $installed=Join-Path $project "$folder\$part"
+            $source=Join-Path $kit "template\.agents\$part"
+            if ((Get-FileHash -LiteralPath $installed).Hash -ne (Get-FileHash -LiteralPath $source).Hash) {
+                throw "$effectSkill mismatch for $folder"
+            }
+        }
         foreach ($part in 'SKILL.md','scripts\lead_plan.py') {
             $expected=Join-Path $kit "template\.agents\skills\game-coordinator\$part"
             $actual=Join-Path $project "$folder\skills\game-coordinator\$part"

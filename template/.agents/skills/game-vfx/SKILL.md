@@ -1,19 +1,26 @@
 ---
 name: game-vfx
-description: Design, prototype, implement and profile gameplay effects, trails, particles, surfaces and impact cues. Includes optional TsubuNova previews, Unreal Engine integration and Niagara checks.
+description: Design, prototype, implement and profile gameplay effects, trails, particles, surfaces and impact cues. Covers original stills and motion studies, optional Nano Banana and Muse references, surface impacts, UE5 playback and Niagara checks.
 ---
 
 # Game VFX
 
-Example request: Give the storm a clearer touchdown and a softer exit while preserving the original hit count and timing.
+Example request: Use the approved ice volley as a reference. Make each shard readable from the gameplay camera and give armour, stone and water distinct impacts without changing the hit count.
 
-Field check: Cast at an enemy, empty ground and a wall from the same camera. Can you tell where the effect stopped and whether it hit?
+Field check: Cast at a moving enemy, a wall and bare ground. Does the burst touch the visible surface on the right frame? Can you see the next attack through the debris?
 
 ## Define the effect
 
 Write the player's decision first. Identify who caused the effect, its direction, the exact area at risk, the moment to respond and the sign that danger has ended. Record the current camera, exposure, distance, visible landmarks, performance target and approved visual reference. Preserve the previous treatment for comparison.
 
 Trace one real action from input to recovery. For each visible phase, record the controlling event, time units, source socket or world transform, destination, radius and cancellation path. Gameplay owns commitment, targeting, collision, damage and cost. A visual replay must never spend resources or create a second hit.
+
+## Choose the reference route
+
+- **Polish an existing effect.** Reuse the approved take, camera and event timing. Change one weak phase and compare it with the strongest previous version. Go straight to a short engine replay when the question concerns sockets, collision, depth or a material.
+- **Explore a new look.** Make an original still for shape, scale and colour. Animate that same composition for motion, then build a controllable local study. A sketch and an animatic work offline. For a family of powers, track the chosen reference, distinguishing motion and exclusions per power.
+- **Optional paid example.** With permission for the specific services and budget, make one [Nano Banana 3 keyframe](https://fal.ai/models/google/nano-banana-3/api) and one five-second [Muse Video 2 image-to-video shot](https://fal.ai/models/meta/muse-video-2/image-to-video/api) from it. Send only an original prompt and its generated image. Keep the camera fixed, preserve scale and ask for a clean opening and ending. Keep credentials, request IDs, receipts and media private. Check for an existing result before submitting. Resume downloads after a timeout. Record failures and label a local replacement accurately. A failed request grants no new spend.
+- **Choose what to carry forward.** Show the still and motion together. Record the selected take, two features to preserve and any invented hits, camera moves or timing to discard. Confirm the choice with the art owner before importing new art. A study can stay a reference.
 
 ## Build the smallest useful study
 
@@ -24,6 +31,19 @@ For new art direction, compare distinct silhouettes at the same scale and timing
 3. Attach surface response to the actual hit point, normal and receiver. A glancing impact should spread along the surface. Clip or suppress a decal where it projects onto unintended geometry. Distinguish an empty-floor effect from a confirmed body hit.
 4. Stop the gameplay cue at the true end. Let cosmetic motion dissipate through smaller fragments, broken edges or fading reflections. Inspect cancellation separately. A released barrier must cease to read as protection immediately.
 5. Keep shared materials and modules reusable. Give each event its own age, seed and attachment. Reset timers, parameters and pooled instances on reuse, including abrupt retry and teardown.
+
+## Give contacts a surface
+
+Start weather effects with the moving material, the ground and the affected character. Use an overhead cloud only when it adds information, such as a moving source. For hail, vary shard lengths, facets, spacing and roll. Tie the strongest bursts to confirmed pulses. Keep gaps around the enemy's face, weapon and warning. Check that the windup fills the same width as the first volley.
+
+| What happened | What to show | What to check |
+| --- | --- | --- |
+| A projectile struck armour | Locate the burst on the exposed side of the posed rig at contact. Let chips fly independently. | A collision capsule can stop short of the mesh. Adjust only the visual point. Keep the sweep, event time, damage and sound intact. |
+| A shot struck stone or a wall | Orient chips and a short, broken mark to the actual hit point and normal. | Orbit the corner. A decal should stay on its receiver and avoid nearby characters. |
+| A field landed on water or an edge | Make a shallow outward splash, short wet reflection or melting frost patch, bounded by supported surface. | Test an empty patch, one target inside, one outside and a ledge. Leave unsupported air clear. |
+| An enemy acquired a status | Show the confirmed state on the affected body for its actual duration. | Distinguish a chill from a freeze. A missed shot must never imply either one. |
+
+For a guard, tie the shell to the visible brace. A confirmed block can still flash when a flinch takes over. On release or interruption, break the silhouette immediately and let the fragments dissipate. Check re-entry before the old tail ends.
 
 ## Translate a visual reference
 
@@ -40,9 +60,16 @@ Use this route only when a local preview can answer a specific question faster t
 - The [UE 5.8 export](https://github.com/HarukiExplorer/tsubunova/blob/main/unreal/INSTALL.txt) provides a C++ plugin using Procedural Mesh Component and its own material. It does not generate Niagara systems. Review generated code in a disposable project before building. Follow the export's material installer and check its actual assigned material, staged volume files and cook paths. Validate uniform scale and the player-zero camera assumption against the target game. Disable editor Live Link for the final playback check.
 - Drive compatible Cast clips from confirmed game events. Check `ChargeComplete()`, `Hit()` and `Cancel()` against a real early cancel and a miss. Verify the event mapping for ordinary clips separately. Compare iteration time, visible differences, runtime cost and maintenance against the current approach. A useful preview can remain a reference even when its runtime is unsuitable.
 
-## Check the live effect
+## Prove the change in UE5
 
-Choose the smallest matched comparison that can disprove the improvement. Use the same input, target, seed, camera and quality settings. Compare gameplay events with the effect enabled and disabled. Inspect release, contact and cleanup in the normal view. Capture consecutive frames only for motion defects. For holds, run beyond the source loop and test release. For overlapping effects, verify that the player, enemy and incoming warning remain distinguishable.
+1. Trace one real ability activation through its [animation notify or window](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-notifies-in-unreal-engine), release, hit result and end. In a gameplay ability system, let the ability own cost, targeting and interruption. Consume each confirmed contact once, even if a visual strike has several branches.
+2. Run the smallest relevant drill on a prepared build. Record the selected effect, loaded materials, real socket, event identity, normal gameplay camera and HUD. Compare against the previous version with matched input. A preview or compile alone leaves appearance unverified.
+3. For a contact change, inspect release, first visible impact and the harmless tail. Check [decal reception](https://dev.epicgames.com/documentation/en-us/unreal-engine/decal-materials-in-unreal-engine) on the visible surface. For timing, use consecutive frames around the transition and replay at normal speed. Check that canceled or retried actions leave no live cue.
+4. Give the [independent reviewer](https://pompeiic.github.io/game-project-starter/#game-vfx-reviewer) the candidate, control, reference, event trace and known camera differences. Reuse matching evidence. Expand to neighboring powers only for shared changes or a suspected regression.
+
+## Choose additional checks
+
+For a change to gameplay integration, compare event counts and timing with the effect enabled and disabled. Match the input, target, seed, camera and quality settings. For holds, run beyond the source loop and test release. For overlapping effects, verify that the player, enemy and incoming warning remain distinguishable.
 
 Preserve a stable cue at reduced motion and lower quality. Measure warmed CPU and GPU frame times under representative overlap without screenshot writes. Check translucency, emitter and instance counts, dynamic lights and culling. In Unreal, consult [Niagara scalability](https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-and-best-practices-for-niagara) when choosing effect types, budgets and quality overrides.
 
