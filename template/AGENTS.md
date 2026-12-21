@@ -9,6 +9,8 @@ Start with the player's symptom and choose the narrowest applicable skill. If th
 - Use onboarding for teaching, loading-recovery for startup and retry, and vertical-slice for scoping a prototype.
 - Use game-animation for pose and movement, game-vfx for production and game-vfx-reviewer for independent effect review.
 
+For reusable assets or examples, use game-resource-index. For capture, compare the raw performance with character-motion-capture and animation-reference-matching. Use animation-prop-interaction for grips, animation-biomechanics for joints, animation-curve-polish for timing and animation-secondary-motion for cloth and equipment.
+
 Read only the relevant guidance. Reuse matching evidence. Keep implementation, approval and publication separate.
 
 ## Research before implementation

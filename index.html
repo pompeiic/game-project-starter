@@ -21,7 +21,7 @@
   </a>
   <nav aria-label="Main">
     <a href="#skills">Skills</a><a href="#field-guide">Field guide</a>
-    <a href="#setup">Setup</a><a href="./library.html">Fab library</a>
+    <a href="#resources">Resources</a><a href="#setup">Setup</a><a href="./library.html">Fab library</a>
     <a href="https://github.com/pompeiic/game-project-starter">GitHub ↗</a>
   </nav>
 </header>
@@ -99,6 +99,50 @@
         <div id="tasks"></div>
       </section>
     </div>
+  </section>
+  <section id="resources" aria-labelledby="resource-heading">
+    <p class="label">Tools and reference libraries</p>
+    <h2 id="resource-heading">Production resources</h2>
+    <p>Choose a task, open the source and try one check on your own build. Use the <a href="#game-resource-index">resource index skill</a> to keep a local record of what worked.</p>
+    <div id="resource-search" class="toolbar" hidden>
+      <input id="resource-query" type="search" aria-label="Search resources" placeholder="Search resources or tasks">
+      <span id="resource-count" role="status"></span>
+    </div>
+    <!-- resources:begin -->
+    <div class="resource-group"><h3>Character and hands</h3>
+      <ul>
+        <li><a href="https://github.com/kevintngo/handcraft">Handcraft</a><p>Use a finger track or its contact timing. Check thumb opposition and keep wrist IK under one owner.</p><a href="#animation-prop-interaction">Hands and prop contact</a></li>
+        <li><a href="https://github.com/azakhary/humanoit">Humanoit</a><p>Fit body, clothing and hair. Check terms for each downloaded body or rig separately from the editor code.</p><a href="#character-motion-capture">Character motion capture</a></li>
+        <li><a href="https://mesh2motion.org/">Mesh2Motion</a><p>Test a quick rig on a proxy and check joint axes, twist and root scale before weighting final art.</p><a href="#animation-biomechanics">Joint stability and load</a></li>
+        <li><a href="https://github.com/VAST-AI-Research/SkinTokens">SkinTokens</a><p>Compare a predicted rig against a known deformation test. Record model and input terms before running.</p><a href="#animation-biomechanics">Joint stability and load</a></li>
+      </ul>
+    </div>
+    <div class="resource-group"><h3>Art and materials</h3>
+      <ul>
+        <li><a href="https://polyhaven.com/">Poly Haven</a><p>Use one neutral HDRI to compare roughness across variants. Keep exposure and camera fixed.</p><a href="#asset-pipeline">Asset Pipeline</a></li>
+        <li><a href="https://ambientcg.com/">ambientCG</a><p>Compare measured surface scale and normal orientation under grazing light. Pack masks for the target shader.</p><a href="#asset-pipeline">Asset Pipeline</a></li>
+        <li><a href="https://www.materialmaker.org/">Material Maker</a><p>Keep the graph and seed with exported maps. Check tiling at camera distance.</p><a href="#asset-pipeline">Asset Pipeline</a></li>
+        <li><a href="https://kenney.nl/assets">Kenney</a><p>Block out a readable prototype with a single pack. Track placeholder replacements.</p><a href="#vertical-slice">Concept and vertical slice</a></li>
+        <li><a href="https://github.com/ToxSam/open-source-3D-assets">Open Source 3D Assets</a><p>Search the registry for proxy props. Confirm the original collection and terms for each chosen model.</p><a href="#asset-pipeline">Asset Pipeline</a></li>
+      </ul>
+    </div>
+    <div class="resource-group"><h3>Runtime and tools</h3>
+      <ul>
+        <li><a href="https://gltf-transform.dev/cli">glTF Transform</a><p>Inspect a GLB before conversion. Compare skin weights, material slots, clip count and bounds after optimization.</p><a href="#asset-pipeline">Asset Pipeline</a></li>
+        <li><a href="https://github.com/baldurk/renderdoc">RenderDoc</a><p>Capture a frame in a supported debug build. Locate expensive passes and verify the cost with the engine profiler.</p><a href="#frame-pacing">Frame pacing</a></li>
+        <li><a href="https://www.redblobgames.com/pathfinding/tower-defense/">Red Blob Games</a><p>Compare a shared flow field with per-agent paths for many units moving to one goal. Test congestion separately.</p><a href="#level-design">Level design</a></li>
+      </ul>
+    </div>
+    <div class="resource-group"><h3>Player experience</h3>
+      <ul>
+        <li><a href="https://book.leveldesignbook.com/">The Level Design Book</a><p>Check cover and sightlines in a blockout before dressing the scene.</p><a href="#level-design">Level design</a></li>
+        <li><a href="https://gameaccessibilityguidelines.com/">Game Accessibility Guidelines</a><p>Test text size and redundant cues at the smallest supported resolution.</p><a href="#game-ui-ux">Game UI from the first pass</a></li>
+        <li><a href="https://jangafx.com/software/embergen/download/free-vdb-animations">JangaFX VDB samples</a><p>Prototype a smoke volume. Compare memory and readability with a flipbook at gameplay distance.</p><a href="#game-vfx">Game VFX</a></li>
+        <li><a href="https://sonniss.com/gameaudiogdc/">Sonniss GameAudioGDC</a><p>Audition short effects in a busy mix. Save the selected archive terms and check permitted uses before processing.</p><a href="#game-audio">Game audio</a></li>
+      </ul>
+    </div>
+    <!-- resources:end -->
+    <p class="resource-note">Check the terms for each asset, model and tool before use. <a href="https://github.com/pompeiic/game-project-starter/blob/main/template/.agents/skills/game-resource-index/references/resources.md">Sources and credits</a></p>
   </section>
   <section id="setup">
   <small class="label">Windows 11</small><h2>Set up a game project</h2>

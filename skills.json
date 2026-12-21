@@ -32,6 +32,54 @@
     "check": "Which measured result would change the recommendation?"
   },
   {
+    "name": "character-motion-capture",
+    "title": "Character motion capture",
+    "category": "Motion",
+    "description": "Plan or process original character motion from videos, compare pose estimates, retarget performances to project skeletons, and diagnose elbow, prop or foot contact problems before Unreal integration. Use for motion capture and clip authoring. Use game-animation for runtime movement and graph debugging.",
+    "prompt": "Plan a two-view capture of a heavy lift. Check that the clips agree before fitting the rig.",
+    "check": "Do the two views agree on which foot plants first, the instant of contact and the length of the prop?"
+  },
+  {
+    "name": "animation-reference-matching",
+    "title": "Match animation to reference",
+    "category": "Motion",
+    "description": "Align a performance with video and measure or correct pose, silhouette, phase and trajectory differences. Use for closer reference matching after capture or manual animation.",
+    "prompt": "The new aim looks right in profile but wrong from behind. Trace which source was baked and compare it with the original.",
+    "check": "At identical event times, which joint improved in one view and got worse in another?"
+  },
+  {
+    "name": "animation-biomechanics",
+    "title": "Joint stability and load",
+    "category": "Motion",
+    "description": "Diagnose implausible limb bends, axial twists, stance, weight transfer and load-bearing poses in character animation. Use when joint paths or balance look wrong even if the endpoints are correct.",
+    "prompt": "A two-handed carry hits the sockets but the elbow snaps outward. Isolate pole, reach and skinning errors.",
+    "check": "Does the bend stay on the same side of the limb axis through extension, including between keys?"
+  },
+  {
+    "name": "animation-prop-interaction",
+    "title": "Hands and prop contact",
+    "category": "Motion",
+    "description": "Fit a rigid prop to one or two hands, refine finger and shoulder contact, and diagnose grip drift, sliding, mesh intersections or misplaced release timing.",
+    "prompt": "Compare the old two-handed grip with the new one. Test whether the handle or the wrist is causing the gap.",
+    "check": "When the tool is scaled to its equipped size, can thumb and fingers oppose each other without collapsing the wrist?"
+  },
+  {
+    "name": "animation-curve-polish",
+    "title": "Animation curve polish",
+    "category": "Motion",
+    "description": "Remove jitter, abrupt changes and loop seams while retaining intentional impact, weight, cadence and motion range in animation curves.",
+    "prompt": "Smooth a stuttering run while preserving its push-off, speed and time in the air.",
+    "check": "Does the filtered correction keep the original planted interval and peak lift on both sides of the seam?"
+  },
+  {
+    "name": "animation-secondary-motion",
+    "title": "Cloth and equipment motion",
+    "category": "Motion",
+    "description": "Author and check follow-through for cloth panels, straps, pouches and carried equipment after the primary body motion is established. Use when attachments look rigid, float, clip or jitter.",
+    "prompt": "The pouch swings through the belt when the character stops. Check the attachment before adding damping.",
+    "check": "When the body stops, does the mount stay fixed while only the loose end settles?"
+  },
+  {
     "name": "game-controls",
     "title": "Game controls",
     "category": "Play",
@@ -166,6 +214,14 @@
     "description": "Select, run and verify fast Unreal Engine regression checks after changes to code, gameplay, tools or content. Use for local iteration and overnight coverage. Keep release qualification separate.",
     "prompt": "Plan the smallest regression check for this animation change. Show the selected jobs before building.",
     "check": "Did the intended path actually run and return a positive count on this revision?"
+  },
+  {
+    "name": "game-resource-index",
+    "title": "Game resource index",
+    "category": "Production",
+    "description": "Find game assets, reusable motions, tools and references by production task. Create or refresh a small project resource index with provenance, compatibility and a working example.",
+    "prompt": "Find a working two-handed interaction, check the project rig and index the best local and external examples.",
+    "check": "Can a teammate reproduce the selected result from the indexed revision and tell a reference from an approved runtime asset?"
   },
   {
     "name": "asset-pipeline",

@@ -196,7 +196,7 @@ async function startCatalogue() {
   // Reopen the current section after scrolling away from the controls.
   for (const link of document.querySelectorAll('a[href^="#"]')) {
     link.addEventListener('click', event => {
-      if (link.hash === location.hash && link.hash !== '#setup') {
+      if (link.hash === location.hash && !['#setup', '#resources'].includes(link.hash)) {
         event.preventDefault();
         navigate();
       }
@@ -235,9 +235,35 @@ async function startCatalogue() {
   el('catalogue').hidden = false;
   el('fallback').hidden = true;
   navigate();
-  if (location.hash === '#setup') el('setup').scrollIntoView();
+  if (['#setup', '#resources'].includes(location.hash)) el(location.hash.slice(1)).scrollIntoView();
 }
 
 startCatalogue().catch(() => {
   document.getElementById('fallback').hidden = false;
 });
+
+
+function startResources() {
+  const box = document.getElementById('resource-query');
+  const groups = document.querySelectorAll('.resource-group');
+  const count = document.getElementById('resource-count');
+  function filterResources() {
+    const words = box.value.toLowerCase().trim().split(/\s+/);
+    let matches = 0;
+    for (const group of groups) {
+      const title = group.querySelector('h3').textContent;
+      const before = matches;
+      for (const item of group.querySelectorAll('li')) {
+        const text = (title + ' ' + item.textContent).toLowerCase();
+        item.hidden = !words.every(word => text.includes(word));
+        if (!item.hidden) matches++;
+      }
+      group.hidden = matches === before;
+    }
+    count.textContent = matches === 1 ? '1 resource' : matches + ' resources';
+  }
+  box.addEventListener('input', filterResources);
+  filterResources();
+  document.getElementById('resource-search').hidden = false;
+}
+startResources();

@@ -1,4 +1,5 @@
 """Build the online and offline skill library from the installable source."""
+from html import escape
 import json
 import re
 import sys
@@ -8,11 +9,49 @@ ROOT = Path(__file__).resolve().parent
 BASE = ROOT / "template/.agents/skills"
 GROUPS = {
     "Direction": "game-quality-audit vertical-slice game-coordinator research-before-implementation",
+    "Motion": "character-motion-capture animation-reference-matching animation-biomechanics animation-prop-interaction animation-curve-polish animation-secondary-motion",
     "Play": "game-controls game-feel encounter-design level-design onboarding loading-recovery",
     "Presentation": "visual-readability game-ui-ux game-animation game-vfx game-vfx-reviewer game-audio",
     "Testing": "frame-pacing playtest-triage change-review verification-planner unreal-regression",
-    "Production": "asset-pipeline dev-journal disk-cleanup release-readiness",
+    "Production": "game-resource-index asset-pipeline dev-journal disk-cleanup release-readiness",
 }
+
+def resource_section(rows):
+    titles = {r["name"]: r["title"] for r in rows}
+    guide = (BASE / "game-resource-index/references/resources.md").read_text("utf8")
+    groups = {}
+    seen = set()
+    for line in guide.splitlines():
+        if not line.startswith("| ") or line.startswith(("| Task |", "| ---")):
+            continue
+        group, skill, link, check = [cell.strip() for cell in line.strip("|").split("|")]
+        match = re.fullmatch(r"\[([^\]]+)\]\((https://[^\s)]+)\)", link)
+        if not match or skill not in titles or link in seen or not group or not check:
+            raise ValueError(f"Invalid resource row {line}")
+        name, url = match.groups()
+        seen.add(link)
+        groups.setdefault(group, []).append(
+            f'        <li><a href="{escape(url)}">{escape(name)}</a>'
+            f'<p>{escape(check)}</p><a href="#{escape(skill)}">{escape(titles[skill])}</a></li>'
+        )
+    if not groups:
+        raise ValueError("Missing resource table")
+    output = []
+    for group, items in groups.items():
+        output.extend([f'    <div class="resource-group"><h3>{escape(group)}</h3>',
+                       '      <ul>', *items, '      </ul>', '    </div>'])
+    page = ROOT / "index.html"
+    start, end = "    <!-- resources:begin -->", "    <!-- resources:end -->"
+    before, rest = page.read_text("utf8").split(start)
+    _, after = rest.split(end)
+    content = before + start + "\n" + "\n".join(output) + "\n" + end + after
+    if "--check" in sys.argv:
+        if page.read_text("utf8") != content:
+            raise SystemExit("Run python build_catalogue.py to refresh the resource directory")
+    else:
+        page.write_bytes(content.encode())
+    print(f"{len(seen)} resource links in {len(groups)} groups")
+
 
 def build():
     rows = []
@@ -32,6 +71,7 @@ def build():
     names = {path.parent.name for path in BASE.glob("*/SKILL.md")}
     if names != {row["name"] for row in rows} or len(names) != len(rows):
         raise ValueError("Check missing or repeated skills in GROUPS")
+    resource_section(rows)
     data = json.dumps(rows, ensure_ascii=False, indent=2)
     for file, value in [("skills.json", data), ("skills-data.js", "window.starterSkills = " + data + ";")]:
         target = ROOT / file

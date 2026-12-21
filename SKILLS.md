@@ -2,6 +2,12 @@
 
 Browse the [catalogue](https://pompeiic.github.io/game-project-starter/#skills) or open index.html offline. Each skill offers a copyable prompt, source and an installation command. Run that command from a downloaded starter with the destination set to your project's skill folder. Install only the specialist you need or use the normal project setup for both clients. Restart the client to discover new skills. Existing files are preserved. Compare your local edits before updating a skill.
 
+## Start with a working example
+
+Search the [production resources](https://pompeiic.github.io/game-project-starter/#resources) by task, tool or skill. The [resource index](template/.agents/skills/game-resource-index/SKILL.md) explains how to preserve source revisions and known limitations in a project. A reference link is a starting point for review. Downloads and permissions remain separate.
+
+For a pose that got worse after a bake, identify the source clip and release frame first. Compare the bare rig with [reference matching](template/.agents/skills/animation-reference-matching/SKILL.md), then isolate the fitted object with [prop contact](template/.agents/skills/animation-prop-interaction/SKILL.md). An elbow that lines up at release can still take a long detour while lifting.
+
 ## Pick the question
 
 Start with the observed problem. For an independent demo review, ask game-quality-audit to watch an ordinary journey and one failure. For a known defect, choose the discipline that can isolate it. Timing a cold start and judging an attack silhouette need different evidence. Use the field guide as a menu of checks. It is not a mandatory suite.
@@ -23,7 +29,7 @@ In a disposable project try the example from one card, then start a fresh sessio
 
 ## Maintain the catalogue
 
-Each template SKILL.md provides a single-line name and description in its header, a title, an Example request and a Field check. Register a new skill in build_catalogue.py, refresh both files with `python build_catalogue.py` and check with `python build_catalogue.py --check`. Include companion files in Studio Desk's skill_files list. Run tests/verify.ps1 and tests/desk_smoke.py as in CI. With Playwright and Edge installed, run `python tests/catalogue_smoke.py` for offline interactions and layout.
+Each template SKILL.md provides a single-line name and description in its header, a title, an Example request and a Field check. Register a new skill in build_catalogue.py, refresh the data files and resource section with `python build_catalogue.py` and check with `python build_catalogue.py --check`. Include companion files in Studio Desk's skill_files list. Run tests/verify.ps1 and tests/desk_smoke.py as in CI. With Playwright and Edge installed, run `python tests/catalogue_smoke.py` for offline interactions and layout.
 
 ## Sources and optional tools
 

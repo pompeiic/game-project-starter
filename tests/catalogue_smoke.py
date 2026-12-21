@@ -23,6 +23,17 @@ def check(page):
     assert "Start Studio Desk.cmd" in get("#setup").inner_text()
     assert get('nav a[href="./library.html"]').count() == 1
     assert not get("#fallback").is_visible()
+    entries = get(".resource-group li")
+    assert entries.count() == 16
+    get('nav a[href="#resources"]').click()
+    get("#resource-query").fill("Handcraft wrist")
+    assert get(".resource-group li:visible").count() == 1
+    get(".resource-group li:visible a").last.click()
+    assert page.url.endswith("#animation-prop-interaction")
+    get("#resource-query").fill("nomatch1234")
+    assert get("#resource-count").text_content() == "0 resources"
+    get("#resource-query").fill("")
+    assert entries.count() == get(".resource-group li:visible").count()
     for i, skill in enumerate(SKILLS):
         name = skill["name"]
         assert (ROOT / "template/.agents/skills" / name / "SKILL.md").is_file()
@@ -110,5 +121,6 @@ if __name__ == "__main__":
         static = browser.new_page(java_script_enabled=False)
         static.goto(PAGE)
         assert static.locator("#fallback a").is_visible() and static.locator("#setup").is_visible()
+        assert static.locator("#resources li a").first.is_visible()
         browser.close()
     print(f"PASS {len(SKILLS)} skills, both hosts, 5 widths, search, guide, deep links, clipboard and setup")

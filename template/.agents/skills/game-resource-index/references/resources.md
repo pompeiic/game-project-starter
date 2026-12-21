@@ -1,0 +1,24 @@
+# Production resources
+
+Use these links for discovery. Verify the source, current terms and engine compatibility for the specific asset before use. The starter includes guidance only.
+
+| Task | Skill | Source | First check |
+| --- | --- | --- | --- |
+| Character and hands | animation-prop-interaction | [Handcraft](https://github.com/kevintngo/handcraft) | Use a finger track or its contact timing. Check thumb opposition and keep wrist IK under one owner. |
+| Character and hands | character-motion-capture | [Humanoit](https://github.com/azakhary/humanoit) | Fit body, clothing and hair. Check terms for each downloaded body or rig separately from the editor code. |
+| Character and hands | animation-biomechanics | [Mesh2Motion](https://mesh2motion.org/) | Test a quick rig on a proxy and check joint axes, twist and root scale before weighting final art. |
+| Character and hands | animation-biomechanics | [SkinTokens](https://github.com/VAST-AI-Research/SkinTokens) | Compare a predicted rig against a known deformation test. Record model and input terms before running. |
+| Art and materials | asset-pipeline | [Poly Haven](https://polyhaven.com/) | Use one neutral HDRI to compare roughness across variants. Keep exposure and camera fixed. |
+| Art and materials | asset-pipeline | [ambientCG](https://ambientcg.com/) | Compare measured surface scale and normal orientation under grazing light. Pack masks for the target shader. |
+| Art and materials | asset-pipeline | [Material Maker](https://www.materialmaker.org/) | Keep the graph and seed with exported maps. Check tiling at camera distance. |
+| Art and materials | vertical-slice | [Kenney](https://kenney.nl/assets) | Block out a readable prototype with a single pack. Track placeholder replacements. |
+| Art and materials | asset-pipeline | [Open Source 3D Assets](https://github.com/ToxSam/open-source-3D-assets) | Search the registry for proxy props. Confirm the original collection and terms for each chosen model. |
+| Runtime and tools | asset-pipeline | [glTF Transform](https://gltf-transform.dev/cli) | Inspect a GLB before conversion. Compare skin weights, material slots, clip count and bounds after optimization. |
+| Runtime and tools | frame-pacing | [RenderDoc](https://github.com/baldurk/renderdoc) | Capture a frame in a supported debug build. Locate expensive passes and verify the cost with the engine profiler. |
+| Runtime and tools | level-design | [Red Blob Games](https://www.redblobgames.com/pathfinding/tower-defense/) | Compare a shared flow field with per-agent paths for many units moving to one goal. Test congestion separately. |
+| Player experience | level-design | [The Level Design Book](https://book.leveldesignbook.com/) | Check cover and sightlines in a blockout before dressing the scene. |
+| Player experience | game-ui-ux | [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/) | Test text size and redundant cues at the smallest supported resolution. |
+| Player experience | game-vfx | [JangaFX VDB samples](https://jangafx.com/software/embergen/download/free-vdb-animations) | Prototype a smoke volume. Compare memory and readability with a flipbook at gameplay distance. |
+| Player experience | game-audio | [Sonniss GameAudioGDC](https://sonniss.com/gameaudiogdc/) | Audition short effects in a busy mix. Save the selected archive terms and check permitted uses before processing. |
+
+Discovery credits include [Offsyntax](https://x.com/offsyntax/status/2134386081701228681), [Cory](https://x.com/cory_wasnt_here/status/2134390653530288380) and [Blendi](https://x.com/BlendiByl/status/2134358303241384348).

@@ -36,7 +36,7 @@ def run():
         project = Path(p["path"])
         from preproduction import skill_files
         parts = skill_files()
-        assert sum(part.endswith("/SKILL.md") for part in parts) == 25
+        assert sum(part.endswith("/SKILL.md") for part in parts) == 32
         for part, body in parts.items():
             for host in (".agents", ".claude"):
                 path = f"{host}/skills/{part}"
