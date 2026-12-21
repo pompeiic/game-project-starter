@@ -20,5 +20,6 @@ Use these links for discovery. Verify the source, current terms and engine compa
 | Player experience | game-ui-ux | [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/) | Test text size and redundant cues at the smallest supported resolution. |
 | Player experience | game-vfx | [JangaFX VDB samples](https://jangafx.com/software/embergen/download/free-vdb-animations) | Prototype a smoke volume. Compare memory and readability with a flipbook at gameplay distance. |
 | Player experience | game-audio | [Sonniss GameAudioGDC](https://sonniss.com/gameaudiogdc/) | Audition short effects in a busy mix. Save the selected archive terms and check permitted uses before processing. |
+| Player experience | game-audio | [Mirli](https://github.com/mirli-ai/soundbox) | Generate local takes through MCP or the local API. Each model has its own licence; record model, licence and seed per take and verify output in the game mix. |
 
 Discovery credits include [Offsyntax](https://x.com/offsyntax/status/2134386081701228681), [Cory](https://x.com/cory_wasnt_here/status/2134390653530288380) and [Blendi](https://x.com/BlendiByl/status/2134358303241384348).

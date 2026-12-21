@@ -171,7 +171,7 @@ window.starterSkills = [
     "name": "game-audio",
     "title": "Game audio",
     "category": "Presentation",
-    "description": "Design or diagnose gameplay sound, spatial cues, mix priorities, sample libraries, MetaSounds, scratch dialogue, repeating voices and transitions. Use when a sound is missing, masks a warning, doubles or survives an action.",
+    "description": "Design or diagnose gameplay sound, spatial cues, mix priorities, sample libraries, local generated sound passes, MetaSounds, scratch dialogue, repeating voices and transitions. Use when a sound is missing, masks a warning, doubles or survives an action.",
     "prompt": "The warning is audible in a duel but disappears during a crowd fight. Find out whether it was dropped or masked.",
     "check": "When the loudest ability overlaps a warning, can you hear its onset and identify the correct direction without losing the attack sound?"
   },

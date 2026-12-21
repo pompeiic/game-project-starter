@@ -41,6 +41,18 @@ foreach ($skill in 'game-vfx','game-vfx-reviewer') {
 
 [Browse VFX production](https://pompeiic.github.io/game-project-starter/#game-vfx) · [Try the review field check](https://pompeiic.github.io/game-project-starter/#field-guide/game-vfx-reviewer)
 
+## Local sound pass workflow
+
+Use the [game-audio skill](template/.agents/skills/game-audio/SKILL.md#generate-a-local-sound-pass) to replace or prototype a game's sounds with a local generator such as [Mirli](https://github.com/mirli-ai/soundbox). Its MCP server runs on the local machine and needs no account. Start from the events the game fires, then pick models whose licences fit the project and record each take's model, licence and seed. Keep generated files and receipts out of public repositories.
+
+Install the generated takes as a switchable source with per-cue fallback, an A/B page and a one-step rollback. Each cue keeps its original trigger. Check loudness against what plays today and confirm in an offline engine render that each take is heard on its beat. Then listen on real speakers before approving the set.
+
+```powershell
+.\start.ps1 -SkillsOnly -Skill game-audio -Destination 'D:\Projects\Example\.agents\skills'
+```
+
+[Browse game audio](https://pompeiic.github.io/game-project-starter/#game-audio) · [Try the field check](https://pompeiic.github.io/game-project-starter/#field-guide/game-audio)
+
 ## Download and start Studio Desk
 
 Studio Desk comes with this clone. Double-click **Start Studio Desk.cmd** in the top folder. You can also use PowerShell.
