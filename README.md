@@ -41,6 +41,10 @@ foreach ($skill in 'game-vfx','game-vfx-reviewer') {
 
 [Browse VFX production](https://pompeiic.github.io/game-project-starter/#game-vfx) · [Try the review field check](https://pompeiic.github.io/game-project-starter/#field-guide/game-vfx-reviewer)
 
+## Loading screens and recovery
+
+Use [loading-recovery](template/.agents/skills/loading-recovery/SKILL.md) for startup, map travel and room changes in the same world. The Unreal guide covers Lyra CommonLoadingScreen, MoviePlayer, input handoff and a playable return after defeat. It includes a test for a character who stays down when the menu says the room is ready.
+
 ## Local sound pass workflow
 
 Use the [game-audio skill](template/.agents/skills/game-audio/SKILL.md#generate-a-local-sound-pass) to replace or prototype a game's sounds with a local generator such as [Mirli](https://github.com/mirli-ai/soundbox). Its MCP server runs on the local machine and needs no account. Start from the events the game fires, then pick models whose licences fit the project and record each take's model, licence and seed. Keep generated files and receipts out of public repositories.

@@ -123,9 +123,9 @@ window.starterSkills = [
     "name": "loading-recovery",
     "title": "Loading and recovery",
     "category": "Play",
-    "description": "Diagnose slow startup, stalled transitions, checkpoint errors, retries and stale state after reload. Use for time to control and reliable recovery from failure.",
-    "prompt": "After retry the HUD appears immediately but movement is blocked for several seconds. Find the wait and check for duplicate state.",
-    "check": "From Retry, when does the first legal movement change the player position, and is the restored inventory correct exactly once?"
+    "description": "Design loading screens and verify time to control. Use for Unreal map travel, same-world transitions, slow startup, retry, checkpoint errors and stale state after defeat.",
+    "prompt": "Add a loading screen to map travel and room changes. Verify that returning after defeat restores movement and keeps earned rewards.",
+    "check": "Did the screen appear before work blocked, and when did the first legal movement actually move the player after defeat?"
   },
   {
     "name": "visual-readability",
