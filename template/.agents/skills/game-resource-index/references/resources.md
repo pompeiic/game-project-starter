@@ -33,5 +33,9 @@ Use these links for discovery. Verify the source, current terms and engine compa
 | Demo marketing | game-marketing | [Kirill - indie marketing experiments](https://x.com/KirillOresxma1/status/2135370129277948123) | Test two vertical cuts with the same destination before committing budget. |
 | Demo marketing | game-marketing | [Steamworks UTM Analytics](https://partner.steamgames.com/doc/marketing/utm_analytics) | Compare tracked visits and attributed wishlists by creator and clip. |
 | Demo marketing | game-marketing | [Steam Next Fest](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest) | Check event dates and plan a demo rehearsal with time for fixes. |
+| Demo marketing | game-marketing | [Christian Wagner - Where Kingdoms Grow](https://www.youtube.com/@christianwagner1241) | Plan a YouTube Short, progression teaser and uncut session around one player decision. |
+| Demo marketing | game-marketing | [Fishing hut before dark](https://www.youtube.com/shorts/SPucW0orP4w) | Give a routine task a deadline. Can a muted viewer tell whether the player made it? |
+| Demo marketing | game-marketing | [From Campfire to Castle](https://www.youtube.com/watch?v=LSK0u3yR6Ys) | Compare the time-lapse with the playtest description. Label staged scenes and unavailable features. |
+| Demo marketing | game-marketing | [Where Kingdoms Grow - uncut gameplay](https://www.youtube.com/watch?v=WdYIahjKQmg) | Point out one detail to follow in real time, such as villagers wearing paths through grass. |
 
 Discovery credits include [Rishi](https://x.com/0xRishi/status/2135016470954271008) and [Meng To](https://x.com/MengTo). Other credits include [Offsyntax](https://x.com/offsyntax/status/2134386081701228681), [Cory](https://x.com/cory_wasnt_here/status/2134390653530288380) and [Blendi](https://x.com/BlendiByl/status/2134358303241384348).

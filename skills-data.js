@@ -259,7 +259,7 @@ window.starterSkills = [
     "name": "game-marketing",
     "title": "Indie game marketing",
     "category": "Production",
-    "description": "Plan a Steam demo, Next Fest campaign, vertical gameplay clips or creator outreach. Diagnose whether players lose interest before the store visit, wishlist or first meaningful choice.",
+    "description": "Plan a Steam demo, Next Fest campaign, YouTube Shorts and other vertical clips, gameplay teasers or creator outreach. Diagnose whether players lose interest before the store visit, wishlist or first meaningful choice.",
     "prompt": "Our boss clip got views but few wishlists. Plan two cuts and a demo playtest before Next Fest.",
     "check": "Show the opening muted on a phone. What does the viewer expect to do, and how soon can they do it in the demo?"
   }
