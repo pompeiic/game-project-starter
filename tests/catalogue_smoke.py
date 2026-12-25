@@ -24,7 +24,9 @@ def check(page):
     assert get('nav a[href="./library.html"]').count() == 1
     assert not get("#fallback").is_visible()
     entries = get(".resource-group li")
-    assert entries.count() == 16
+    guide = ROOT / "template/.agents/skills/game-resource-index/references/resources.md"
+    assert entries.count() == sum("](https://" in line and line.startswith("| ") for line in guide.read_text("utf8").splitlines())
+    assert get('.resource-group a[href="#game-marketing"]').count() >= 3
     get('nav a[href="#resources"]').click()
     get("#resource-query").fill("Handcraft wrist")
     assert get(".resource-group li:visible").count() == 1

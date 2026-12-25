@@ -67,6 +67,10 @@ Use this route only when a local preview can answer a specific question faster t
 3. For a contact change, inspect release, first visible impact and the harmless tail. Check [decal reception](https://dev.epicgames.com/documentation/en-us/unreal-engine/decal-materials-in-unreal-engine) on the visible surface. For timing, use consecutive frames around the transition and replay at normal speed. Check that canceled or retried actions leave no live cue.
 4. Give the [independent reviewer](https://pompeiic.github.io/game-project-starter/#game-vfx-reviewer) the candidate, control, reference, event trace and known camera differences. Reuse matching evidence. Expand to neighboring powers only for shared changes or a suspected regression.
 
+## Check fire and smoke against damage timing
+
+Capture ignition, travel, impact, active ground damage and fading smoke against the same background. Overlay the damage footprint and mark its final active frame. Ask a player when it is safe to cross. If lingering smoke still signals danger, remove the hot edge at expiry and replay with smoke alone. Check that the next enemy tell survives the overlap.
+
 ## Choose additional checks
 
 For a change to gameplay integration, compare event counts and timing with the effect enabled and disabled. Match the input, target, seed, camera and quality settings. For holds, run beyond the source loop and test release. For overlapping effects, verify that the player, enemy and incoming warning remain distinguishable.

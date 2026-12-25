@@ -254,5 +254,13 @@ window.starterSkills = [
     "description": "Prepare or audit a package, smoke test, upload or publication and verify exactly which artifact would be delivered.",
     "prompt": "Verify that players returning from the last public build can load progress and recover if the upgrade fails.",
     "check": "Can the candidate load a disposable copy of a supported old save twice and can the documented restore path recover the original state?"
+  },
+  {
+    "name": "game-marketing",
+    "title": "Indie game marketing",
+    "category": "Production",
+    "description": "Plan a Steam demo, Next Fest campaign, vertical gameplay clips or creator outreach. Diagnose whether players lose interest before the store visit, wishlist or first meaningful choice.",
+    "prompt": "Our boss clip got views but few wishlists. Plan two cuts and a demo playtest before Next Fest.",
+    "check": "Show the opening muted on a phone. What does the viewer expect to do, and how soon can they do it in the demo?"
   }
 ];

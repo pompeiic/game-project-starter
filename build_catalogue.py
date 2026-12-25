@@ -13,7 +13,7 @@ GROUPS = {
     "Play": "game-controls game-feel encounter-design level-design onboarding loading-recovery",
     "Presentation": "visual-readability game-ui-ux game-animation game-vfx game-vfx-reviewer game-audio",
     "Testing": "frame-pacing playtest-triage change-review verification-planner unreal-regression",
-    "Production": "game-resource-index asset-pipeline dev-journal disk-cleanup release-readiness",
+    "Production": "game-resource-index asset-pipeline dev-journal disk-cleanup release-readiness game-marketing",
 }
 
 def resource_section(rows):

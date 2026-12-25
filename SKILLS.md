@@ -8,6 +8,8 @@ Search the [production resources](https://pompeiic.github.io/game-project-starte
 
 For a pose that got worse after a bake, identify the source clip and release frame first. Compare the bare rig with [reference matching](template/.agents/skills/animation-reference-matching/SKILL.md), then isolate the fitted object with [prop contact](template/.agents/skills/animation-prop-interaction/SKILL.md). An elbow that lines up at release can still take a long detour while lifting.
 
+For a demo campaign, use [indie game marketing](template/.agents/skills/game-marketing/SKILL.md) to compare the promise in a clip with the first choice players actually reach.
+
 ## Pick the question
 
 Start with the observed problem. For an independent demo review, ask game-quality-audit to watch an ordinary journey and one failure. For a known defect, choose the discipline that can isolate it. Timing a cold start and judging an attack silhouette need different evidence. Use the field guide as a menu of checks. It is not a mandatory suite.

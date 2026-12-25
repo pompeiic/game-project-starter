@@ -20,6 +20,8 @@ Identify the changed contract and its highest-cost observable failure. Select th
 
 Fail on zero matched tests, stale logs, unexpected skips or mismatched revisions. Distinguish an unavailable check from a pass. Report contamination by background work. Keep an explicit list of untested interactions.
 
+Reuse a passing result when revision, inputs, environment and covered risk still match. Repeat for a changed dependency, suspected flake, required gate or a planned sample. State what another run can resolve. For visual disputes, compare matched frames and input traces. Reproduce a conflicting review claim independently before changing the verdict.
+
 Example request: Choose the cheapest check that would catch a duplicate reward on retry.
 
 Field check: Would the same check fail if the reward were granted twice?

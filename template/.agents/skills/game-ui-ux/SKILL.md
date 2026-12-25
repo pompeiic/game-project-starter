@@ -19,6 +19,12 @@ Derive the visual identity from the world, camera and audience. Choose a focal p
 
 Complete docs/ui-style-guide.md with the selected references, annotated screen composition, semantic colors and contrast, type scale, spacing, safe areas, component states, icon and input glyph rules, transition timings, reduced motion and concrete mappings to engine widgets or styles. Document how dense content and translated labels reflow. Use the same components in menus, overlays and HUD.
 
+## Compare a transition in context
+
+Find two [OpenGame UI](https://opengame.io/gui) clips for the same task and input device. Sketch the starting focus, action, feedback and return destination. Borrow a behaviour to test with original assets. Record why the other approach would fail here.
+
+For a 3D roster, rotate the model, switch twice during the swap and immediately confirm or back out. Capture the halfway frame and final state. The visible character, name, focus and committed ID must agree before confirmation. Discard late preview loads from earlier choices. Repeat with reduced motion and a long translated name.
+
 ## Build the first playable UI
 
 - Design the title, start or continue path, pause, resume, settings, return and safe quit around the actual game. Exit confirmations default to staying. Preserve focus and selection on return. Only offer actions the build supports.

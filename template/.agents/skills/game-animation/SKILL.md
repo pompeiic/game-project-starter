@@ -35,6 +35,12 @@ Identify the actual spawned mesh, skeleton and attached gear. In a working copy,
 
 Give rigid gear a stable socket and local offset. Compare the hand-to-grip transform at idle, full extension and impact. Solve the second hand against the held prop when applicable. Check for an extra weapon baked into the mesh and for an attachment transformed twice. Verify armor clearance and shadows from the reverse side during recoil. For multi-legged creatures, inspect which contacts support the body while other feet lift or seek a new surface.
 
+## Test the blend on a marked floor
+
+Use a grid with known spacing and fixed camera, speed and input playback. Cross walk and run thresholds in both directions. Reverse mid-stride, stop on each foot and interrupt recovery with a turn. Save the worst transition with its input time and blend weights.
+
+Compare the planted foot against the same grid intersection and the capsule against the intended path. If both drift, inspect movement and root motion first. If only the foot slides, compare source clips with the blend and foot lock disabled one at a time. For attacks, inspect the skinned wrist, grip and weapon tip at wind-up, contact and recovery from the player camera. Replay the same input after the fix.
+
 ## Unreal application
 
 Trace the active Animation Blueprint, montage slots, sync groups, section transitions, notifies, movement mode and final skeletal mesh. Check any gameplay ability that starts or interrupts the montage. Confirm the event reaches its gameplay owner exactly once, including a blend with another clip. Keep damage and costs with that owner.
