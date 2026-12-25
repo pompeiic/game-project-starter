@@ -23,6 +23,14 @@ def check(page):
     assert "Start Studio Desk.cmd" in get("#setup").inner_text()
     assert get('nav a[href="./library.html"]').count() == 1
     assert not get("#fallback").is_visible()
+    # Beginners: a download, three steps, a picture of the app and a way in by symptom.
+    assert get('.hero a[href$="main.zip"]').is_visible() and get(".steps li").count() == 3
+    assert get("#start img").evaluate("img => img.decode().then(() => img.naturalWidth)") >= 1200
+    names = {s["name"] for s in SKILLS}
+    picks = get(".picks a").evaluate_all("links => links.map(a => a.hash.slice(1))")
+    assert len(picks) >= 10 and set(picks) <= names, set(picks) - names
+    get('.picks a[href="#playtest-handoff"]').click()
+    get("#name:text-is('Playtest handoff')").wait_for()
     entries = get(".resource-group li")
     guide = ROOT / "template/.agents/skills/game-resource-index/references/resources.md"
     assert entries.count() == sum("](https://" in line and line.startswith("| ") for line in guide.read_text("utf8").splitlines())

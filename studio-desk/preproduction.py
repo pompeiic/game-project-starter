@@ -1,26 +1,31 @@
 """Shared pre-production defaults for Studio Desk and the portable starter."""
 
-import json
 from pathlib import Path
 import shutil
 import subprocess
 
 
+def skill_folder():
+    """The starter's skills: inside the starter, or a starter clone next to Studio Desk."""
+    here = Path(__file__).resolve().parent.parent
+    for kit in (here, here / "game-project-starter"):
+        if (kit / "skills.json").is_file():
+            return kit / "template/.agents/skills"
+    return None
+
+
 def skill_files():
-    base = Path(__file__).resolve().parents[1] / "template/.agents/skills"
-    catalog = json.loads((base.parents[2] / "skills.json").read_text("utf8"))
-    parts = [row["name"] + "/SKILL.md" for row in catalog] + [
-        "game-resource-index/references/resources.md",
-        "game-coordinator/scripts/lead_plan.py",
-        "disk-cleanup/scripts/disk_cleanup.py",
-        "disk-cleanup/scripts/install_task.ps1",
-        "playtest-triage/scripts/feedback_digest.py",
-        "playtest-triage/references/report-format.md",
-    ]
-    for part in parts:
-        if not (base / part).resolve().is_relative_to(base.resolve()):
-            raise ValueError(f"Invalid skill path {part}")
-    return {part: (base / part).read_text("utf8") for part in parts}
+    """Every skill with its scripts and references, as {path: text}. Empty without a starter."""
+    base = skill_folder()
+    if not base:
+        return {}
+    return {
+        f.relative_to(base).as_posix(): f.read_text("utf8")
+        for f in sorted(base.rglob("*"))
+        if f.is_file()
+        and f.suffix in (".md", ".py", ".ps1", ".json")
+        and "__pycache__" not in f.parts
+    }
 
 
 UI_GUIDE = """# UI direction and first playable review
@@ -87,7 +92,13 @@ STEPS = [
         "Write the player actions, expected results and failure criteria in docs/verification.md. Split M1 into ordered cards with owners and evidence. Review scope before implementation.",
     ),
 ]
-GUIDE = """## Choose a specialist when needed
+GUIDE = """## Handing over to the director
+
+The director judges the game by playing it and may not program. Use the [playtest-handoff](.agents/skills/playtest-handoff/SKILL.md) skill whenever something is ready: how to start it, at most three things to look at, what isn't in yet. Start it the way they will before you call it ready. Keep `Play.cmd` in this folder starting the newest version. Only results they can see or play go to their review; steps stay with the coordinator.
+
+Keep this file under 20 KB with the [project-rules](.agents/skills/project-rules/SKILL.md) skill. Notes about one feature go into docs and get one link here.
+
+## Choose a specialist when needed
 
 Start with the player's symptom and choose the narrowest applicable skill. If the task spans a whole milestone or asks for an independent quality review, use [game-quality-audit](.agents/skills/game-quality-audit/SKILL.md) with the normal camera and HUD. Report findings before changes. A routine patch does not require a separate audit.
 
@@ -205,7 +216,9 @@ def initialize(root, answers, plans):
         "docs/status.md": "# Status\n\nM0 in progress. Start with the tool and prototype audit.\n\n## Initial tool check\n\n"
         + tools
         + "\n",
-        "docs/decisions.md": "# Decisions\n\nRecord date, decision, alternatives, rationale and approver.\n",
+        "docs/decisions.md": "# Decisions\n\nRecord date, decision, alternatives, rationale and approver.\n\n"
+        "## Standing approvals\n\nThings the director agreed to in advance. Each entry needs a limit and a date. "
+        "Anything outside the limit needs a new yes.\n\n| What | Limit | Agreed on |\n|---|---|---|\n",
         "docs/verification.md": "# Verification\n\nRecord build, actions, expected and actual results, evidence and verdict.\n",
         ".gitignore": ".env*\n*.key\n*.pem\n/private/\n/artifacts/\n/Binaries/\n/Intermediate/\n/Saved/\n/DerivedDataCache/\n.vs/\n",
         ".gitattributes": "* text=auto\n*.uasset filter=lfs diff=lfs merge=lfs -text\n*.umap filter=lfs diff=lfs merge=lfs -text\n",

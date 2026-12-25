@@ -12,8 +12,7 @@ from PIL import Image, ImageOps
 
 import quality
 
-
-def guide(t, opts):
+def guide(t,opts):
     lines = [x.strip(" -*") for x in t.get("notes", "").splitlines() if x.strip()][:8]
     # No written guide: the review page shows the task text itself, without a separate checklist.
     return (t["title"], "", lines, "")
@@ -24,12 +23,10 @@ def trusted_preview(t, opts):
 
 
 def module_name(cfg):
-    name = cfg.get("module", "")
-    if name and re.fullmatch(r"[a-zA-Z0-9_]+", name):
-        return name
-    files = list(Path(cfg["root"]).glob("*.uproject"))
-    return files[0].stem if len(files) == 1 else ""
-
+    name=cfg.get("module","")
+    if name and re.fullmatch(r"[a-zA-Z0-9_]+",name):return name
+    files=list(Path(cfg["root"]).glob("*.uproject"))
+    return files[0].stem if len(files)==1 else ""
 
 def packet(p, t, opts):
     title, setup, steps, limits = guide(t, opts)
@@ -72,19 +69,14 @@ def packet(p, t, opts):
     report = None
     if cfg.get("revision") and rev == cfg["revision"] and cfg.get("root"):
         root = Path(cfg["root"])
-        ready = (
-            bool(module_name(cfg))
-            and not cfg.get("scenario")
-            and all(
-                f.is_file()
-                for f in (
-                    root / (module_name(cfg) + ".uproject"),
-                    root / ("Binaries/Win64/UnrealEditor-" + module_name(cfg) + ".dll"),
-                    Path(cfg["engine"]),
-                )
+        ready = bool(module_name(cfg)) and not cfg.get("scenario") and all(
+            f.is_file()
+            for f in (
+                root / (module_name(cfg)+".uproject"),
+                root / ("Binaries/Win64/UnrealEditor-"+module_name(cfg)+".dll"),
+                Path(cfg["engine"]),
             )
-            and bool(cfg.get("hash"))
-        )
+        ) and bool(cfg.get("hash"))
         f = root / "Saved/TestReport_Review/index.json"
         if f.is_file() and cfg.get("report"):
             try:
@@ -113,12 +105,9 @@ def packet(p, t, opts):
 
 def launch(cfg, check):
     root = Path(cfg["root"])
-    check(
-        module_name(cfg) and not cfg.get("scenario"),
-        "Register a compatible preview first.",
-    )
+    check(module_name(cfg) and not cfg.get("scenario"),"Register a compatible preview first.")
     engine = Path(cfg["engine"])
-    dll = root / ("Binaries/Win64/UnrealEditor-" + module_name(cfg) + ".dll")
+    dll = root / ("Binaries/Win64/UnrealEditor-"+module_name(cfg)+".dll")
     check(
         quality.digest(dll.read_bytes()) == cfg["hash"],
         "Preview changed. Rebuild and register it again.",
@@ -126,7 +115,8 @@ def launch(cfg, check):
     return subprocess.Popen(
         [
             str(engine),
-            str(root / (module_name(cfg) + ".uproject")),
+            str(root / (module_name(cfg)+".uproject")),
+
             "-game",
             "-windowed",
             "-ResX=1440",

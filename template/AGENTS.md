@@ -39,6 +39,12 @@ For each card, name an owner, dependencies, expected player-visible result and v
 
 Use the game-ui-ux skill from the first UI brief through implementation and review. Read the local .agents/skills/game-ui-ux/SKILL.md or .claude/skills/game-ui-ux/SKILL.md. Apply it to UI v1 even when the request only says to build the menu or HUD. Follow docs/ui-style-guide.md and check the running build before presenting the first playable UI.
 
+## Handing over to the director
+
+The director judges the game by playing it and may not program. Use the [playtest-handoff](.agents/skills/playtest-handoff/SKILL.md) skill whenever something is ready: how to start it, at most three things to look at, what isn't in yet. Start it the way they will before you call it ready. Keep `Play.cmd` in this folder starting the newest version. Only results they can see or play go to their review; steps stay with the coordinator.
+
+Keep this file under 20 KB with the [project-rules](.agents/skills/project-rules/SKILL.md) skill. Notes about one feature go into docs and get one link here.
+
 ## Work that finishes
 
 Every card and brief has 2-4 Done when lines: concrete results a check can prove. Your final report proves each line with a test name, command result or screenshot path, or says "not proven" and why. Keep a short progress note on your branch (goal, Done when, decisions, dead ends, next step) and read it first after a chat reset or a move to another machine. For a fix or a new rule, add a check that fails on the current code before changing it. Never weaken, skip or rewrite a test to make it pass. After two attempts that end with the same failure, stop and report Expected / Saw / Already tried. Put new player-facing behaviour behind an on/off switch (a setting, console variable or data flag, on by default) so it can be turned off to isolate a problem.

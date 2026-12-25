@@ -36,7 +36,12 @@ def run():
         project = Path(p["path"])
         from preproduction import skill_files
         parts = skill_files()
-        assert sum(part.endswith("/SKILL.md") for part in parts) == 33
+        import json
+        catalogue = json.loads((Path(__file__).resolve().parents[1] / "skills.json").read_text("utf8"))
+        assert sum(part.endswith("/SKILL.md") for part in parts) == len(catalogue)
+        # The page a new director sees first: nothing to play yet, no warnings.
+        first = client.get(route + "/today", base_url=origin).json
+        assert first["launchers"] == [] and "rules" not in [x["kind"] for x in first["health"]]
         for part, body in parts.items():
             for host in (".agents", ".claude"):
                 path = f"{host}/skills/{part}"

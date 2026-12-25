@@ -31,7 +31,7 @@ In a disposable project try the example from one card, then start a fresh sessio
 
 ## Maintain the catalogue
 
-Each template SKILL.md provides a single-line name and description in its header, a title, an Example request and a Field check. Register a new skill in build_catalogue.py, refresh the data files and resource section with `python build_catalogue.py` and check with `python build_catalogue.py --check`. Include companion files in Studio Desk's skill_files list. Run tests/verify.ps1 and tests/desk_smoke.py as in CI. With Playwright and Edge installed, run `python tests/catalogue_smoke.py` for offline interactions and layout.
+Each template SKILL.md provides a single-line name and description in its header, a title, an Example request and a Field check. Register a new skill in build_catalogue.py, refresh the data files and resource section with `python build_catalogue.py` and check with `python build_catalogue.py --check`. Scripts and references next to a SKILL.md are included automatically. Run tests/verify.ps1 and tests/desk_smoke.py as in CI. With Playwright and Edge installed, run `python tests/catalogue_smoke.py` for offline interactions and layout.
 
 ## Sources and optional tools
 

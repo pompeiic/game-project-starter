@@ -68,7 +68,7 @@ def attach(
         root = Path(p["path"])
         opts = settings(p)
         logs = quality.receipts(root)
-        builds = quality.packages(opts.get("builds"), logs, opts.get("executable"))
+        builds = quality.packages(opts.get("builds"), logs,opts.get("executable"))
         reports = quality.reports(root)
         rev, dirty = quality.head(root)
         with lock:

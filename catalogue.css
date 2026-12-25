@@ -109,3 +109,22 @@ footer{padding:25px 0;border-top:1px solid var(--line)}
 .resource-group li>a:first-child{font-weight:700;font-size:1.08rem}
 .resource-group li>a:last-child{font-size:.9rem;margin-top:auto}
 .resource-group li p{color:var(--muted);font-size:.94rem;margin:.5rem 0 1.2rem}
+
+/* The route for people who don't program */
+.hero .actions{margin-top:22px}
+.hero .actions .repo{font-weight:600}
+#start,#help{scroll-margin:10px;margin:0 auto 52px}
+#start{padding-top:30px;border-top:1px solid var(--line)}
+.steps{list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(18px,3vw,36px);padding:0;margin:24px 0 30px}
+.steps li{counter-increment:step;border-top:3px solid var(--pine);padding-top:12px}
+.steps li:before{content:counter(step);font:normal 2.1rem/1 Georgia,serif;color:var(--pine)}
+.steps h3{margin:8px 0 4px}
+.steps p,.lead,#help p{color:var(--muted);margin:0}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{color:var(--muted);margin:12px 0 18px}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.picks a{background:var(--white);border:1px solid #76968a;border-radius:22px;padding:9px 17px;text-decoration:none;font-weight:600;font-size:.95rem}
+.picks a:hover{background:#e8f2de}
+#skills{border-top:2px solid var(--pine);padding-top:32px}
+.lead{margin-bottom:18px}

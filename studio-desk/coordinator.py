@@ -20,8 +20,19 @@ from coord_t3 import NativeError, catalog, dispatch, file_info, projection, resp
 
 # Messages shown in the panel, newest last.
 SHOWN = 24
-LEAD_REPORTS = "Studio Desk only sees conversations on its own PC. For every lead on another machine, report it when it starts, asks the director something, finishes or stops: POST http://127.0.0.1:45831/api/agents/report with header Origin: http://127.0.0.1:45831 and JSON with project (the project folder), link (the lead's T3 link), title, machine, state (working, waiting, finished or stopped), message (its latest message in Markdown, its final report when it finishes) and, on the first report, task (the card's id or code, or \"new\"). In PowerShell use Invoke-RestMethod -Method Post -ContentType application/json."
+LEAD_REPORTS = "Studio Desk only sees conversations on its own PC. For every lead on another machine, report it when it starts, asks the director something, finishes or stops: POST http://127.0.0.1:45831/api/agents/report with header Origin: http://127.0.0.1:45831 and JSON with project (the project folder), link (the lead's T3 link), title, machine, state (working, waiting, finished or stopped), message (its latest message in Markdown, its final report when it finishes) and, on the first report, task (the card's id or code, or \"new\"). For a lead that does one step of a bigger card also send part (the main card's id). In PowerShell use Invoke-RestMethod -Method Post -ContentType application/json."
 ARCHIVE_RULE = "Archive rule: when a lead or helper chat you started is finished (its work is merged, or the task was dropped), archive its T3 conversation with your T3 tools (organize it with action archive; for another machine pass its environmentId). Keep only your own chat and the project's standing leads (keepChats in Studio Desk's sources.json)."
+DIRECTOR_RULES = (
+    "Work with the director like this: Your review holds only results they can see or play, one "
+    "card per outcome and at most five at a time. Make the leads' work steps of that card (field "
+    "part), check the steps yourself and close them. When they approve, reject or move on in the "
+    "chat, update the card right away. Hand every result over with the playtest-handoff skill: how "
+    "to start it, what to look at, what isn't in yet. Before you say it's ready, start it the way "
+    "they will and check that the new work is switched on. Keep Play.cmd in the project folder "
+    "starting the newest version. If they ask for the same thing twice, stop, say what you "
+    "misunderstood and show proof before you continue. Repeat unanswered questions with your "
+    "recommendation and keep other work moving."
+)
 WORK_RULES = (
     "Briefs that finish: give every card 2-4 Done when lines (the card's Done when field) and "
     "require each lead's report to prove each line. Leads add a failing check before a fix, "
@@ -43,6 +54,8 @@ BRIEF = (
     + LEAD_REPORTS
     + "\n\n"
     + ARCHIVE_RULE
+    + "\n\n"
+    + DIRECTOR_RULES
     + "\n\n"
     + WORK_RULES
     + "\n\n"

@@ -196,7 +196,7 @@ async function startCatalogue() {
   // Reopen the current section after scrolling away from the controls.
   for (const link of document.querySelectorAll('a[href^="#"]')) {
     link.addEventListener('click', event => {
-      if (link.hash === location.hash && !['#setup', '#resources'].includes(link.hash)) {
+      if (link.hash === location.hash && !['#setup', '#resources', '#start', '#help'].includes(link.hash)) {
         event.preventDefault();
         navigate();
       }
@@ -235,7 +235,7 @@ async function startCatalogue() {
   el('catalogue').hidden = false;
   el('fallback').hidden = true;
   navigate();
-  if (['#setup', '#resources'].includes(location.hash)) el(location.hash.slice(1)).scrollIntoView();
+  if (['#setup', '#resources', '#start', '#help'].includes(location.hash)) el(location.hash.slice(1)).scrollIntoView();
 }
 
 startCatalogue().catch(() => {

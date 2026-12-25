@@ -50,6 +50,7 @@ def allowed(req, config):
             "projects",
             "project",
             "agents",
+            "today",
             "picture",
             "document",
             "find",
@@ -96,7 +97,7 @@ def allowed(req, config):
     if req.endpoint == "decide":
         # Sending feedback starts agent work, which stays a desktop action.
         return d.get("send") is not True
-    return req.endpoint in ("triage", "brief", "link_agent")
+    return req.endpoint in ("triage", "brief", "link_agent", "tidy")
 
 
 def attach(app):

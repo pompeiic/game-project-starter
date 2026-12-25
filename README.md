@@ -1,6 +1,24 @@
-# Project starter for Windows
+# Make your game with AI agents
 
-[Explore all 33 skills](https://pompeiic.github.io/game-project-starter/#skills) | [Playtest field guide](https://pompeiic.github.io/game-project-starter/#field-guide) | [VFX workflow](#gameplay-vfx-workflow) | [Review examples and sources](SKILLS.md)
+You describe what you want and play the results. Agents write the code, build the art and test it. This kit sets up a Windows PC, gives the agents 35 game development skills and comes with Studio Desk, a local app where you play, look and decide.
+
+![Studio Desk: play the newest version, see what needs you, write what should happen next](docs/studio-desk-today.png)
+
+## Start here
+
+1. [Download the kit](https://github.com/pompeiic/game-project-starter/archive/refs/heads/main.zip), unzip it and open **Start Studio Desk.cmd**. Windows may ask you to confirm a file from the internet. The first start downloads what it needs. Leave the window open.
+2. Choose **Add project** and answer four questions about your game. Rough answers are fine.
+3. Write what should happen first on **Today**. That starts your coordinator, the one agent you talk to. It leads all the others.
+
+Step 3 needs [T3 Code](https://github.com/pingdotgg/t3code) with your project folder open, and a Claude or ChatGPT subscription. Agents use that account. Planning, documents, notes and reviews work without it. A finished Unreal game also needs Unreal Engine from Epic and the tools under [Full development setup](#full-development-setup).
+
+**A normal day:** press Play. Write notes in the game when something bothers you. Tell the coordinator what comes next. Look at the results and say yes or no.
+
+Agents only know what you agreed on if it is written down and short. Two skills take care of what usually goes wrong: [playtest-handoff](template/.agents/skills/playtest-handoff/SKILL.md) makes agents tell you how to start a version, what to look at and what is missing. [project-rules](template/.agents/skills/project-rules/SKILL.md) keeps the project's instructions short enough to be read.
+
+# For developers
+
+[Explore all 35 skills](https://pompeiic.github.io/game-project-starter/#skills) | [Playtest field guide](https://pompeiic.github.io/game-project-starter/#field-guide) | [VFX workflow](#gameplay-vfx-workflow) | [Review examples and sources](SKILLS.md)
 
 Select one skill in a downloaded copy of the starter. For Claude Code, change `.agents` to `.claude`. Existing files are preserved. Add `-WhatIf` to preview.
 
@@ -65,7 +83,7 @@ Studio Desk comes with this clone. Double-click **Start Studio Desk.cmd** in the
 & '.\Start Studio Desk.cmd'
 ~~~
 
-The launcher offers to install uv if missing. The first run downloads Python and the locked dependencies. Leave the console open and go to [Studio Desk](http://127.0.0.1:45831/). No Unreal Engine, T3 account, private clone or API key is required for the local board. Choose **Add project** and connect a trusted folder or start with an idea. Select **Start walkthrough** on Overview.
+The launcher offers to install uv if missing. The first run downloads Python and the locked dependencies. Leave the console open and go to [Studio Desk](http://127.0.0.1:45831/). No Unreal Engine, T3 account, private clone or API key is required for the local board. Choose **Add project** and connect a trusted folder or start with an idea. Select **Show me around** on Today.
 
 For an app icon choose Install app in Edge or Chrome. This shortcut still uses the local server. Close the server before updating with `git pull --ff-only`. Your private data stays under %LOCALAPPDATA%\\StudioDesk. Keep project files, accounts and feedback out of the starter repository. See the [Desk guide](studio-desk/README.md) for live playtest data, optional integrations and mobile access.
 
@@ -106,7 +124,7 @@ If local scripts are disabled, review them first. For a single invocation use `p
 
 - **Install** uses [WinGet](https://aka.ms/getwinget) to install missing entries from programs.json. Review vendor agreements and elevation prompts. Installs Git, LFS, GitHub CLI, uv, Python 3.12, FFmpeg, Blender 5.1.1, Visual Studio 2026 Community with game development C++ and Windows SDK, Epic Games Launcher, Steam, SteamCMD, Codex CLI, Claude Code and T3 Code. A compatible existing application may be reused. It does not upgrade existing software. Restart the shell after new tools change PATH and rerun the check. For existing Visual Studio installations use Modify for missing workloads. Verify your eligibility for Community or supply a licensed installation.
 - **Unreal Engine** is a separate Epic download. Sign in, open Unreal Engine → Library, install 5.8 and refresh Fab Library. Supply -EnginePath for a custom engine location. Game assets, private repositories, Unreal plugins, local MCP endpoints and distribution credentials belong to the individual project. This starter never copies them.
-- **Project** with -Install adds AGENTS.md, decision and verification templates, PR template, Git defaults and 33 skills including [unreal-regression](template/.agents/skills/unreal-regression/SKILL.md) for focused Unreal tests, game-coordinator for automatic lead assignment, game-ui-ux for concept reviews and style guides, dev-journal for the illustrated development story and disk-cleanup for a daily cleanup of old workspaces and builds on each machine under .agents/skills and .claude/skills. Existing files are preserved. For template-only use .\start.ps1 -Destination 'D:\Projects\Example'. For personal skills use .\start.ps1 -SkillsOnly -Destination "$HOME\.codex\skills". Restart the client to discover new skills. New Unreal projects also get the PlaytestFeedback plugin (in-game report with screenshots, log and performance; local first).
+- **Project** with -Install adds AGENTS.md, decision and verification templates, PR template, Git defaults and 35 skills including [unreal-regression](template/.agents/skills/unreal-regression/SKILL.md) for focused Unreal tests, game-coordinator for automatic lead assignment, game-ui-ux for concept reviews and style guides, dev-journal for the illustrated development story and disk-cleanup for a daily cleanup of old workspaces and builds on each machine under .agents/skills and .claude/skills. Existing files are preserved. For template-only use .\start.ps1 -Destination 'D:\Projects\Example'. For personal skills use .\start.ps1 -SkillsOnly -Destination "$HOME\.codex\skills". Restart the client to discover new skills. New Unreal projects also get the PlaytestFeedback plugin (in-game report with screenshots, log and performance; local first).
 - **FabCatalogue** exports a searchable HTML and CSV under %LOCALAPPDATA%\ProjectStarter\library from the local Epic v2 library snapshot. This is private user data. The index may lag the online account. Missing, paid, free, installed and licensed-for-redistribution are different states.
 - **Backend and releases** remain separate. The game uses Supabase via HTTPS and fetches the signed Sentry CLI through its own symbol upload script. No migration, release, upload, paid generation or public hosting runs during setup.
 
@@ -151,7 +169,7 @@ GitHub Pages serves the root of the main branch. Edit `index.html` alongside set
 
 ## Windows Unreal setup without T3
 
-Start Studio Desk and choose **Add project**. Enter a game name, the design brief and an optional UE 5.8 C++ module name such as `Orchard`. Use a short identifier without spaces. Git and Git LFS must be on PATH. An empty module field keeps the planning-only workflow. For an existing planning folder use **Overview → Unreal setup**. Connect only trusted folders. The setup action preserves existing files and refuses to scaffold over an existing Unreal project.
+Start Studio Desk and choose **Add project**. Enter a game name, the design brief and an optional UE 5.8 C++ module name such as `Orchard`. Use a short identifier without spaces. Git and Git LFS must be on PATH. An empty module field keeps the planning-only workflow. For an existing planning folder use **Today → Unreal setup**. Connect only trusted folders. The setup action preserves existing files and refuses to scaffold over an existing Unreal project.
 
 1. Choose **Build editor target** to run the local UE 5.8 UnrealBuildTool with three parallel actions. Install Unreal 5.8 in the default Epic location and the Visual Studio C++ game workload first. Building executes local project rules. See `Saved/Logs/StudioBuild.log`.
 2. Keep studio content in `Content/<Module>/` and vendor packages in `Content/ThirdParty/<Pack>/`. The latter and `private/` are ignored by Git. Close the target project before importing. Keep source packs outside the game's Content tree.

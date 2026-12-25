@@ -16,7 +16,7 @@ const icon = i => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" s
 paths.push('M5 4h14v17H5z M9 3h6v4H9z M8 13l3 3 5-6')
 // 14: bars for the playtest summary, 15: a gauge for performance.
 paths.push('M5 20V11 M12 20V4 M19 20v-6', 'M4 17a8 8 0 0116 0 M12 17l4-5')
-const tabs = ['Task board', 'Milestones', 'Game design', 'Documents', 'Screenshots', 'Agents', 'Specialists', 'Reports', 'Changes', 'Verification', 'Visual history', 'Releases', 'Reviews', 'Overview', 'Playtest summary', 'Reports', 'Sessions', 'Replays', 'Performance', 'Crashes', 'Shelves'],
+const tabs = ['Task board', 'Milestones', 'Game design', 'Documents', 'Screenshots', 'Agents', 'Specialists', 'Playtest notes', 'Change history', 'Automatic tests', 'Visual history', 'Releases', 'Reviews', 'Today', 'Playtest summary', 'Playtest notes', 'Sessions', 'Replays', 'Performance', 'Crashes', 'Library'],
     colors = ['#a3afbf', '#8fbaff', '#e9bf78', '#8bd7a7']
 // Stored lanes stay Backlog / In progress / Review / Done (docs/production.md uses them). People see these names.
 const laneNames = {
@@ -222,7 +222,8 @@ document.querySelector('header #refresh')?.before(pcLoad)
 
 function showLoad(l) {
     const parts = [['CPU', l.cpu, '%'], ['RAM', l.ram, '%'], ['GPU', l.gpu, '%'], ['', l.gpuTemp, '°C']].filter(x => typeof x[1] === 'number')
-    pcLoad.hidden = !parts.length
+    // Only worth your attention when it slows the work down.
+    pcLoad.hidden = !parts.length || !l.busy
     pcLoad.classList.toggle('busy', !!l.busy)
     pcLoad.textContent = (l.busy ? 'PC busy · ' : 'PC · ') + parts.map(([n, v, u]) => (n ? n + ' ' : '') + v + u).join(' · ')
     pcLoad.dataset.tip = l.busy ? 'Over its limits: ' + (l.reasons || []).join(', ') + '. Queued agents wait until it calms down, and coordinators hold builds and long test runs.' : 'How busy this PC is. Over the limits, queued agents wait and coordinators hold heavy work. Limits: loadLimits in sources.json.'
@@ -244,6 +245,7 @@ function applyAgents(r) {
     }
     const live = agents.filter(x => ['working', 'waiting'].includes(x.state))
     $('#activity').innerHTML = '<small data-tip="Agents working in this project right now, with or without a task.">Agents · ' + (online ? live.length + ' working' : 'T3 offline') + '</small>' + live.slice(0, 4).map(x => '<button data-a="agents" data-tip="' + esc(x.activity || 'Working.') + '"><i class="dot live"></i><span class="truncate">' + esc(x.title) + '</span></button>').join('')
+    markNav()
     if (search.value) return
     if (tab === 5) agentView()
     if (tab === 13) updateCounts()
@@ -289,16 +291,21 @@ async function poll() {
 }
 document.addEventListener('visibilitychange', () => !document.hidden && p && poll())
 
+// An agent on another computer that went silent for a day isn't working on anything.
+const noNews = t => agentStates[t.id]?.state === 'unknown' && Date.now() - (Date.parse(agentStates[t.id].updatedAt) || Date.now()) > 864e5
+
 // Where a task shows on the board. Only a live agent puts a task in Agent working.
 function stage(t) {
     if (t.lane === 'Done') return 'Done'
     const a = agentStates[t.id]?.state
+    if (!t.link && t.lane !== 'Review' && steps_of(t).some(x => stage(x) === 'In progress')) return 'In progress'
     // The coordinator's own task keeps its place: its turns are mostly about other work.
     if (agentStates[t.id]?.coordinator) return t.lane === 'Review' ? 'Review' : t.lane === 'In progress' && ['working', 'waiting'].includes(a) ? 'In progress' : 'Backlog'
     if (['working', 'waiting', 'starting'].includes(a)) return 'In progress'
     if (t.lane === 'Review') return 'Review'
     if (t.lane === 'In progress') {
-        if (['finished', 'stopped'].includes(a)) return 'Review'
+        if (['finished', 'stopped'].includes(a)) return isStep(t) ? 'In progress' : 'Review'
+        if (noNews(t)) return 'Backlog'
         // An agent on another computer, or one we can't check yet, keeps its place.
         if (a === 'remote' || (t.link && (!online || a === undefined || a === 'unknown'))) return 'In progress'
         // No agent linked, but a playable build is ready: that is something to review.
@@ -321,6 +328,7 @@ function status(t) {
         if (t.lane === 'In progress') return ['With the coordinator', '', 'Your coordinator owns this task. It isn’t working right now.']
     }
     if (s === 'In progress') {
+        if (!t.link && steps_of(t).length) return [stepText(t), 'live', 'Agents work on the steps of this task. It comes to your review when you can try it.']
         if (online === null || (online && t.link && a === undefined)) return ['Checking…', '', 'Asking T3 what this agent is doing.']
         if (a === 'remote') return ['On ' + (agentStates[t.id].machine || 'another computer'), '', 'Runs on another computer. When it’s done, drag the card to Your review.']
         if (!online || a === 'unknown') return ['Status unknown', '', online ? 'T3 reported a status Studio Desk doesn’t know.' : 'T3 isn’t reachable, so this agent’s status is unknown.']
@@ -336,11 +344,14 @@ function status(t) {
     if (s === 'Done' && t.merge?.state === 'coordinator') return ['Coordinator merging', coordinatorBusy() ? 'live' : '', 'You approved it. Your coordinator is adding it to the game. The badge goes away once Git finds the work in the main version.']
     if (s === 'Review') return [reviewStatus(t), a === 'stopped' ? 'bad' : 'good', a === 'stopped' ? 'The agent stopped before finishing. Open it to see what it did.' : 'Open it to see what was done, then say yes or no.']
     if (s === 'Backlog') {
+        if (steps_of(t).length) return [stepText(t), '', 'Your coordinator checks each step. The whole task comes to your review when you can try it.']
         if (lastDecision(t)?.kind === 'changes') return ['Changes requested', 'warn', 'You asked for changes. Start an agent to make them.']
+        if (t.lane === 'In progress' && noNews(t)) return ['No news', '', 'Last heard from its agent ' + ago(agentStates[t.id].updatedAt) + '. Ask your coordinator whether it’s done.']
         if (t.lane === 'In progress') return t.link ? ['Agent not found', '', 'Its conversation isn’t in T3 anymore. Link another or start one.'] : ['Marked as started', '', 'No agent is linked. Link the one working on it, or start one.']
     }
     return null
 }
+const stepText = t => steps_of(t).filter(x => x.lane === 'Done').length + ' of ' + steps_of(t).length + ' steps done'
 const coordinatorBusy = () => agents.some(x => x.link === p.coordinator && ['working', 'waiting'].includes(x.state))
 const coordinatorName = () => agents.find(x => x.link === p.coordinator)?.title || 'your coordinator'
 const badge = x => x ? '<span class="badge ' + x[1] + '" data-tip="' + esc(x[2]) + '"' + (x[0] ? '' : ' aria-label="' + esc(x[2]) + '"') + '>' + (x[1] === 'live' ? '<i class="dot live"></i>' : '') + esc(x[0]) + '</span>' : ''
@@ -352,18 +363,33 @@ const navIcons = {
     18: 15
 }
 
+let moreOpen = false
 function nav() {
+    const main = [13, 12, 0, 7, 20]
     const sections = {
-        'Studio': [13],
-        'Production': [0, 1, 12],
-        'Library': [20, 2, 3, 4],
-        'Playtesting': p.playtest ? [7, 14, 16, 18] : [7],
-        'Team': p.mobile ? [5] : [5, 6],
-        'Delivery': [8, 9, 10, 11]
+        'Every day': main,
+        'Design': [2, 1, 3, 4],
+        'Agents': p.mobile ? [5] : [5, 6],
+        ...(p.playtest ? {
+            'Playtest data': [14, 16, 18]
+        } : {}),
+        'For developers': [8, 9, 10, 11]
     }
+    const item = i => btn('go', icon(navIcons[i] ?? i) + tabs[i] + (i === 12 ? '<b class="navCount" hidden></b>' : ''), i === tab ? 'active' : '', i)
     $('#jumpSection').innerHTML = Object.entries(sections).map(([group, ids]) => '<optgroup label="' + group + '">' + ids.map(i => '<option value="' + i + '" ' + (tab === i ? 'selected' : '') + '>' + tabs[i] + '</option>').join('') + '</optgroup>').join('')
     $('#jumpSection').onchange = e => go(+e.target.value)
-    $('#nav').innerHTML = Object.entries(sections).map(([name, ids]) => '<small>' + name + '</small>' + ids.map(i => btn('go', icon(navIcons[i] ?? i) + tabs[i], i === tab ? 'active' : '', i)).join('')).join('')
+    $('#nav').innerHTML = '<div class="navMain">' + main.map(item).join('') + '</div><details id="navMore"' + (moreOpen || !main.includes(tab) ? ' open' : '') + '><summary>More</summary>' + Object.entries(sections).slice(1).map(([name, ids]) => '<small>' + name + '</small>' + ids.map(item).join('')).join('') + '</details>'
+    $('#navMore').ontoggle = e => moreOpen = e.target.open
+    markNav()
+}
+
+// How many results really wait for you, next to Reviews.
+function markNav() {
+    const n = reviewSplit().fresh.length,
+        el = $('#nav .navCount')
+    if (!el) return
+    el.hidden = !n
+    el.textContent = n
 }
 
 function go(i) {
@@ -433,7 +459,8 @@ function coordCard() {
 }
 
 function board() {
-    const tasks = p.tasks.filter(t => (!filter || t.ms === filter) && (!owner || t.owner === owner))
+    const tasks = p.tasks.filter(t => !isStep(t) && (!filter || t.ms === filter) && (!owner || t.owner === owner)),
+        old = new Set(reviewSplit().older)
     const done = tasks.filter(x => x.lane === 'Done').length
     const plan = p.docs.includes('docs/production.md') ? '<button data-a="evidence" data-id="docs/production.md" data-tip="This board comes from docs/production.md. Changes made here stay in Studio Desk.">Plan file</button>' : ''
     page.innerHTML = head('Task board', p.name + ' · ' + tasks.length + ' tasks', '<div class="row">' + plan + btn('add', '＋ New task', 'primary') + '</div>') +
@@ -442,13 +469,15 @@ function board() {
         '<div class="board">' + cfg.lanes.map((lane, i) => {
             // Cards that need attention (a question, a stop, missing agent) go first.
             const flagged = t => ['warn', 'bad', ''].includes(status(t)?.[1]) ? 1 : 0
-            const all = tasks.filter(t => stage(t) === lane).sort((a, b) => flagged(b) - flagged(a)),
+            const inLane = tasks.filter(t => stage(t) === lane),
+                folded = inLane.filter(t => old.has(t)).length,
+                all = inLane.filter(t => !old.has(t)).sort((a, b) => flagged(b) - flagged(a)),
                 hidden = lane === 'Done' && !doneOpen && all.length > 6 ? all.length - 6 : 0,
                 shown = hidden ? all.slice(0, 6) : all
             // Running agents without a task explain why the sidebar shows activity.
             const boss = lane === 'In progress' ? coordCard() : ''
             const loose = lane === 'In progress' && !all.length && !boss ? agents.filter(x => ['working', 'waiting'].includes(x.state) && x.link !== p.coordinator && !p.tasks.some(t => t.link === x.link)).length : 0
-            return '<section class="lane" data-lane="' + i + '"><div class="lanehead"><span class="lanename" data-tip="' + esc(laneTips[lane]) + '"><i class="dot" style="--c:' + colors[i] + '"></i>' + laneNames[lane] + '</span><span class="badge">' + all.length + '</span><div class="spacer"></div>' + (lane === 'Backlog' ? '<button class="plain" data-a="add" data-id="' + i + '" aria-label="New task" data-tip="New task">＋</button>' : '') + '</div>' + boss + shown.map(t => card(t) + cardAction(t, lane)).join('') + (all.length || boss ? '' : '<p class="laneEmpty">' + emptyLane[lane] + (loose ? ' <button class="plain" data-a="agents" data-tip="See every agent conversation in this project.">' + loose + (loose > 1 ? ' agents are' : ' agent is') + ' working without a task</button>' : '') + '</p>') + (hidden ? '<button class="moreDone" data-a="moreDone">Show ' + hidden + ' more</button>' : '') + '</section>'
+            return '<section class="lane" data-lane="' + i + '"><div class="lanehead"><span class="lanename" data-tip="' + esc(laneTips[lane]) + '"><i class="dot" style="--c:' + colors[i] + '"></i>' + laneNames[lane] + '</span><span class="badge">' + all.length + '</span><div class="spacer"></div>' + (lane === 'Backlog' ? '<button class="plain" data-a="add" data-id="' + i + '" aria-label="New task" data-tip="New task">＋</button>' : '') + '</div>' + boss + shown.map(t => card(t) + cardAction(t, lane)).join('') + (folded ? '<button class="moreDone" data-a="go" data-id="12" data-tip="Nobody decided on these for a while. Close them together under Reviews.">' + folded + ' older results</button>' : '') + (all.length || boss || folded ? '' : '<p class="laneEmpty">' + emptyLane[lane] + (loose ? ' <button class="plain" data-a="agents" data-tip="See every agent conversation in this project.">' + loose + (loose > 1 ? ' agents are' : ' agent is') + ' working without a task</button>' : '') + '</p>') + (hidden ? '<button class="moreDone" data-a="moreDone">Show ' + hidden + ' more</button>' : '') + '</section>'
         }).join('') + '</div>'
     $('#ms').onchange = e => {
         filter = e.target.value;
@@ -604,6 +633,8 @@ function edit(id, lane, seed = {}) {
     const laneOptions = cfg.lanes.map(l => '<option value="' + l + '" ' + (l === pick ? 'selected' : '') + (off(l) ? ' disabled' : '') + '>' + (l === 'In progress' && started ? 'Marked as started' : laneNames[l]) + '</option>').join('')
     form(id ? 'Task details' : 'New task',
         '<div class="row"><span class="tag" style="--c:' + colors[cfg.lanes.indexOf(shown)] + '">' + esc(code) + '</span><span class="sub">' + esc(t.area || (t.report ? 'Playtest feedback' : '')) + '</span></div>' +
+        (stored && steps_of(stored).length ? '<div class="stepList"><strong>' + stepText(stored) + '</strong>' + steps_of(stored).map(x => '<button type="button" class="plain" data-a="edit" data-id="' + esc(x.id) + '">' + (x.lane === 'Done' ? '✓ ' : stage(x) === 'In progress' ? '● ' : '○ ') + esc(x.title) + '</button>').join('') + '</div>' : '') +
+        (stored && isStep(stored) ? '<p class="sub">Step of <button type="button" class="plain" data-a="edit" data-id="' + esc(stored.part) + '">' + esc(p.tasks.find(x => x.id === stored.part).title) + '</button></p>' : '') +
         input('Title', 'title', v.title) +
         '<div class="fields"><label>Status ' + infoTip('Agent working is set by itself while an agent runs.') + '<select name="lane">' + laneOptions + '</select></label><label>Owner ' + infoTip('Who is responsible: a person or an agent role.') + '<input list="owners" name="owner" placeholder="Unassigned" value="' + esc(v.owner) + '"></label></div>' +
         '<datalist id="owners">' + opts([...Object.keys(cfg.roles), ...agents.map(x => x.title)]) + '</datalist>' +
@@ -727,7 +758,7 @@ function milestones() {
 }
 
 function newProject(existing = false) {
-    form(existing ? 'Connect a project' : 'Start a game', input('Project name', 'name') + (existing ? input('Absolute path to local project folder', 'path') + '<p>Reads Markdown and screenshots. Board edits stay local to Studio Desk.</p>' : input('What is the player fantasy?', 'idea', '', 2) + input('What does the player do repeatedly?', 'loop', '', 2) + input('References and what to learn from them', 'refs', '', 2) + input('First playable scope and exclusions', 'scope', '', 2) + input('Milestones · one per line', 'milestones', 'Prove the core loop\nFirst playable\nVertical slice\nExternal playtest', 4) + (p?.mobile ? '' : input('Unreal 5.8 C++ module (optional, e.g. SkyGame)', 'unreal') + '<label><input type="checkbox" name="privateGithub" value="yes" style="width:auto"> Create a private GitHub repository and push main</label><p>Uses your signed-in GitHub CLI account and the module or project name. Includes the brief and references. Keep private notes and credentials out of these fields.</p>') + '<p>Adds M0 pre-production before your milestones, a draft GDD and coordinator instructions under %LOCALAPPDATA%\\StudioDesk\\Projects. Initializes local Git and LFS when available. No agent starts automatically.</p>'), existing ? 'Connect folder' : 'Create project', async d => {
+    form(existing ? 'Connect a project' : 'Start a game', input('Project name', 'name') + (existing ? input('Absolute path to local project folder', 'path') + '<p>Reads Markdown and screenshots. Board edits stay local to Studio Desk.</p>' : input('What is the game, and what should it feel like?', 'idea', '', 2) + input('What does the player do most of the time?', 'loop', '', 2) + input('Which games do you like, and what should we learn from them?', 'refs', '', 2) + input('What must the first version have? What can wait?', 'scope', '', 2) + '<p>Rough answers are fine. Your coordinator asks about the rest.</p><details class="advanced"><summary>Unreal, GitHub and milestones</summary>' + input('Milestones · one per line', 'milestones', 'Prove the core loop\nFirst playable\nVertical slice\nExternal playtest', 4) + (p?.mobile ? '' : input('Unreal 5.8 C++ module (optional, e.g. SkyGame)', 'unreal') + '<label><input type="checkbox" name="privateGithub" value="yes" style="width:auto"> Create a private GitHub repository and push main</label><p>Uses your signed-in GitHub CLI account and the module or project name. Includes the brief and references. Keep private notes and credentials out of these fields.</p>') + '</details><p>This creates a project folder on your PC with a first plan, a design document and the skills your agents use. No agent starts yet.</p>'), existing ? 'Connect folder' : 'Create project', async d => {
         let v = await api('/api/projects', d);
         modal.close();
         await init(v.id)

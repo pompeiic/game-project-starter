@@ -27,6 +27,7 @@ const reviewStatus = t => {
     const s = stage(t),
         a = agentStates[t.id]?.state
     const m = t.merge?.state
+    if (t.lane === 'Done' && t.events?.at(-1)?.kind === 'closed') return 'Closed'
     if (t.lane === 'Done') return m === 'waiting' ? 'Not in the game yet' : m === 'pr' ? 'Waiting for merge' : m === 'coordinator' ? 'Coordinator merging' : 'Approved'
     if (s === 'In progress') return a === 'waiting' ? 'Needs your answer' : m === 'integrating' ? 'Adding to the game' : 'Agent working'
     if (s === 'Review' && m === 'failed') return 'Couldn’t add it'
@@ -51,6 +52,7 @@ const eventWords = {
     previous: 'Earlier agent',
     'playtest accept': 'Playtest accepted',
     'playtest defer': 'Playtest put off',
+    closed: 'Closed without a yes or no',
     reviewed: 'Code check recorded',
     tested: 'Tests recorded',
     approve: 'Approved (developer tools)',
@@ -75,22 +77,39 @@ function openReview(id, no = false) {
     go(12)
 }
 
-const reviewQueue = () => p.tasks.filter(x => stage(x) === 'Review')
+// Older results fold (today.js), so the queue only holds what you can still judge.
+const reviewQueue = () => reviewSplit().fresh
 
 // What decides the page layout: the task's place, and whether its agent asks you something.
 const shownAs = t => stage(t) + t.lane + (t.merge?.state || '') + (agentStates[t.id]?.state === 'waiting' ? ' asks' : '')
 
+// Groups you opened in the queue stay open when it is drawn again.
+function keepOpen(draw) {
+    const groups = () => Array.from(document.querySelectorAll('.reviewQueue details')),
+        open = groups().map(x => x.open)
+    draw()
+    groups().forEach((x, i) => x.open = open[i] ?? x.open)
+}
+
 // After a poll: redraw only if the task on screen changed place, otherwise refresh the queue.
 function reviewsChanged() {
     const t = p.tasks.find(x => x.id === reviewId)
-    if (!t || shownAs(t) !== reviewShown) return reviews()
+    if (!t || shownAs(t) !== reviewShown) {
+        // Nothing open: only redraw when the list itself changed, so open groups stay open.
+        const list = JSON.stringify(reviewSplit())
+        if (!t && $('.reviewQueue.alone') && list === reviewsChanged.last) return
+        reviewsChanged.last = list
+        return reviews()
+    }
     const box = $('.reviewQueue')
-    if (box) box.innerHTML = queueList(reviewQueue(), t)
+    if (!box) return
+    keepOpen(() => box.innerHTML = queueList(reviewQueue(), t))
 }
 
 function queueList(queue, t) {
-    const extra = queue.includes(t) ? [] : [t]
-    return '<h3>Waiting for you · ' + queue.length + '</h3>' + [...extra, ...queue].map(x => '<button data-a="guided" data-id="' + esc(x.id) + '" class="' + (x === t ? 'chosen' : '') + '"><span>' + esc(x.title) + '</span><em>' + esc(reviewStatus(x)) + '</em></button>').join('') + (queue.length ? '' : '<p>Nothing else waiting.</p>')
+    const older = reviewSplit().older,
+        extra = !t || queue.includes(t) || older.includes(t) ? [] : [t]
+    return '<h3>Waiting for you · ' + queue.length + '</h3>' + [...extra, ...queue].map(x => '<button data-a="guided" data-id="' + esc(x.id) + '" class="' + (x === t ? 'chosen' : '') + '"><span>' + esc(x.title) + '</span><em>' + esc(reviewStatus(x)) + '</em></button>').join('') + (queue.length ? '' : '<p>Nothing new to look at.</p>') + olderList(older, t)
 }
 
 async function reviews() {
@@ -102,16 +121,18 @@ async function reviews() {
         reviewId = sessionStorage.getItem('selected-review-' + p.id) || ''
     }
     const queue = reviewQueue()
+    const older = reviewSplit().older
     let t = p.tasks.find(x => x.id === reviewId) || queue[0]
     if (!t) {
-        page.innerHTML = head('Reviews', 'Nothing to review right now. Tasks show up here when an agent finishes.', btn('go', 'Task board', '', 0));
+        page.innerHTML = head('Reviews', older.length ? 'Nothing new to look at.' : 'Nothing to look at right now. Results show up here when you can try them.', btn('go', 'Today', '', 13)) + (older.length ? '<div class="reviewQueue alone">' + olderList(older, null).replace('<details class="older"', '<details class="older" open') + '</div>' : '');
+        reviewShown = ''
         return
     }
     reviewId = t.id
     reviewShown = shownAs(t)
     sessionStorage.setItem('selected-review-' + p.id, t.id)
-    const shell = body => head('Reviews', queue.length ? queue.length + (queue.length > 1 ? ' tasks wait' : ' task waits') + ' for your yes or no.' : 'Nothing else waits for your decision.') +
-        '<div class="reviewLayout"><select id="mobileQueue" aria-label="Task to review">' + [...(queue.includes(t) ? [] : [t]), ...queue].map(x => '<option value="' + esc(x.id) + '" ' + (x === t ? 'selected' : '') + '>' + esc(x.title) + '</option>').join('') + '</select><div class="reviewQueue">' + queueList(queue, t) + '</div><div class="reviewMain">' + body + '</div></div>'
+    const shell = body => head('Reviews', queue.length ? queue.length + (queue.length > 1 ? ' results wait' : ' result waits') + ' for your yes or no.' : 'Nothing new waits for your decision.') +
+        '<div class="reviewLayout"><select id="mobileQueue" aria-label="Task to review">' + [...(queue.includes(t) ? [] : [t]), ...queue].map(x => '<option value="' + esc(x.id) + '" ' + (x === t ? 'selected' : '') + '>' + esc(x.title) + '</option>').join('') + (older.length ? '<optgroup label="Older results">' + older.filter(x => x !== t).map(x => '<option value="' + esc(x.id) + '">' + esc(x.title) + '</option>').join('') + '</optgroup>' : '') + '</select><div class="reviewQueue">' + queueList(queue, t) + '</div><div class="reviewMain">' + body + '</div></div>'
     page.innerHTML = shell('<section class="reviewBlock"><h2>' + esc(t.title) + '</h2><p>Reading the agent’s report…</p></section>')
     $('#mobileQueue').onchange = e => openReview(e.target.value)
     const [data, report] = await Promise.all([
@@ -183,32 +204,38 @@ async function reviews() {
         viaCoordinator = !!p.coordinator && p.coordinator !== t.link,
         mergeBox = decided && merge === 'coordinator' ? '<section class="reviewBlock mergeBox"><h3>' + esc(coordinatorName()) + ' is adding it to the game ' + infoTip('Your coordinator merges approved work into the main version. Studio Desk checks Git and marks it as in the game once the approved version arrives.') + '</h3><p>' + (coordinatorBusy() ? 'It is working right now.' : 'It isn’t working right now. If it hasn’t merged it, ask it, or send the request again.') + (p.mobile ? ' Ask it from your PC.' : '') + '</p><div class="tools"><button data-a="openCoord">Open the coordinator</button>' + (!p.mobile && !coordinatorBusy() && canSend ? '<button data-a="askAgain" data-tip="Sends the merge request to your coordinator again. Uses your AI account.">Send the request again</button>' : '') + '</div></section>' :
         decided && (missing || merge === 'pr') ? '<section class="reviewBlock mergeBox"><h3>Not in the game yet ' + infoTip('The normal launcher runs the project folder. This work is still only in the agent’s own copy.') + '</h3>' + (merge === 'pr' && t.merge.pr ? '<p>The agent opened a pull request. It’s in the game once that is merged.</p><div class="tools"><a class="btn" target="_blank" rel="noopener" href="' + esc(t.merge.pr) + '">Open the pull request ↗</a></div>' : canSend ? '<p>' + (viaCoordinator ? 'Your coordinator merges it into the main version, checks it and reports back.' : 'The agent commits its work, merges it into the main version, checks it and reports back.') + '</p><div class="tools"><button class="primary" data-a="addToGame" data-tip="Uses your AI account and can cost credits.">Add it to the game</button></div>' : '<p class="sub">' + (p.mobile ? 'Add it to the game from your PC.' : 'Its agent isn’t available here. Ask it in T3 to merge its work.') + '</p>') + '</section>' : ''
-    page.innerHTML = shell(
+    const drawn = shell(
         '<section class="reviewBlock reviewTop">' + (code || t.area ? '<div class="row">' + (code ? '<span class="tag" style="--c:' + colors[cfg.lanes.indexOf(s)] + '">' + esc(code) + '</span>' : '') + '<span class="sub">' + esc(t.area || '') + '</span></div>' : '') + '<div class="row titleRow"><h2>' + esc(t.title) + '</h2><div class="spacer"></div>' + (t.link ? '<a target="_blank" rel="noopener" href="' + esc(t.link) + '" data-tip="Opens the full conversation with the agent in T3.">Open conversation ↗</a>' : '') + '<button data-a="edit" data-id="' + esc(t.id) + '">Edit task</button></div><p class="reviewState ' + (a === 'stopped' && s === 'Review' ? 'danger' : '') + '">' + esc(line) + '</p>' + (t.link ? '' : '<p class="sub">No agent is linked, so there’s no agent report.' + (agentPanel(t, true) ? ' If an agent did this, link it:' : '') + '</p>' + agentPanel(t, true)) + '</section>' +
         (last?.note && !decided ? '<section class="reviewBlock lastTime"><h3>Last time you said ' + infoTip('Your earlier feedback. Check that it’s fixed.') + '</h3><p>' + esc(last.note) + '</p>' + (last.shots || []).map(x => '<a target="_blank" rel="noopener" href="' + url('/captures/' + x.id) + '"><img class="thumb" alt="Your screenshot" src="' + url('/captures/' + x.id) + '"></a>').join('') + '</section>' : '') +
-        '<section class="reviewBlock"><h3>Goal and how to check it</h3><div class="clamp" id="asked">' + esc(t.notes || 'No description.') + '</div><button class="plain more" id="askedMore" hidden>Show all</button></section>' +
-        (doneWhen(t).length ? '<section class="reviewBlock doneWhen"><h3>Done when ' + infoTip('The checks this task must pass. The agent’s report should prove each one.') + '</h3><ul>' + doneWhen(t).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></section>' : '') +
-        liveNow + (said && !following ? '<section class="reviewBlock"><h3>What the agent says ' + infoTip('The agent’s last message: what it changed and what it checked.') + '</h3>' + said + '</section>' : '') +
-        (proof ? '<section class="reviewBlock"><h3>Proof</h3>' + proof + '</section>' : '') + tries + mergeBox +
+        liveNow + (proof ? '<section class="reviewBlock"><h3>See it yourself</h3>' + proof + '</section>' : '') + tries +
+        (said && !following ? '<section class="reviewBlock"><h3>What the agent says ' + infoTip('The agent’s last message: what it changed and what it checked.') + '</h3>' + said + '</section>' : '') +
+        '<details class="reviewBlock asked"' + (said || proof ? '' : ' open') + '><summary>What you asked for</summary><div class="clamp" id="asked">' + esc(t.notes || 'No description.') + '</div><button class="plain more" id="askedMore" hidden>Show all</button>' +
+        (doneWhen(t).length ? '<div class="doneWhen"><h3>Done when ' + infoTip('The checks this task must pass. The agent’s report should prove each one.') + '</h3><ul>' + doneWhen(t).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') + '</details>' + mergeBox +
         '<section class="reviewBlock decision" id="decision">' + (busy ? '<p class="sub">' + (t.launch ? 'Waiting for the agent to start.' : a === 'waiting' ? 'Answer the agent in T3 first. You can decide when it’s done.' : integrating ? 'The agent is adding its work to the game. This page updates when it’s done.' : 'The agent is still working. You can decide when it’s done.') + '</p>' + (a === 'waiting' && t.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(t.link) + '">Answer the agent ↗</a>' : '') :
             '<div class="noPanel" hidden><p class="sub">Agents fix things faster when they know what you expected and what you saw.</p><label>What should happen?<textarea id="noExpected" rows="2" maxlength="1500" placeholder="For example: the squad walks over the bridge.">' + esc(draft.expected || '') + '</textarea></label><label>What happened instead?<textarea id="noSaw" rows="2" maxlength="1500" placeholder="For example: it stops at the river bank.">' + esc(draft.saw || '') + '</textarea></label><label>Anything else <span class="sub">(optional)</span><textarea id="decisionNote" rows="2" maxlength="900" placeholder="Where you saw it, how often, what you already tried.">' + esc(draft.note || (a === 'stopped' && s === 'Review' ? 'Please continue where you stopped and finish the task.' : '')) + '</textarea></label><div class="row"><label class="btn fileButton" data-tip="Add a picture of the problem. The agent gets the file.">＋ Add a screenshot<input type="file" id="decisionPhoto" accept="image/png,image/jpeg,image/webp"></label><span class="sub" id="photoName"></span></div><div class="tools">' +
             (canSend ? '<button class="primary" data-a="decideSend" data-tip="The same agent continues with your notes.">Send to the agent</button>' : '') +
             (canStart ? '<button class="primary" data-a="decideStart" data-tip="Opens the start dialog with your notes. Nothing starts until you confirm.">Start an agent to fix it…</button>' : '') +
             '<button data-a="decideLater" data-tip="Saves your notes and moves the task to To do. Nothing is sent.">Save for later</button><button class="plain" data-a="decideCancel">Cancel</button></div>' + (canSend ? '<p class="sub">Sending uses your AI account and can cost credits.</p>' : p.mobile ? '<p class="sub">Send it to the agent from your PC.</p>' : agentStates[t.id]?.machine ? '<p class="sub">This agent runs on ' + esc(agentStates[t.id].machine) + '. Tell your coordinator in its chat what should change.</p>' : '') + '</div>' +
-            '<div class="choices"><h3>' + (decided ? 'Reopen this task?' : 'Does this do what you asked?') + '</h3><div class="spacer"></div><button class="no" data-a="decideNo" data-tip="Write what should change. Nothing is sent yet.">' + (decided ? 'Reopen with notes' : '✕ No, needs changes') + '</button>' + (decided ? '' : addIt ? '<button class="yes primary" data-a="decideYes" data-tip="' + (viaCoordinator ? esc('Moves the task to Done and asks ' + coordinatorName() + ' to merge it into the main version. Uses your AI account.') : 'Your agent commits its work, merges it into the main version and checks it. Then the task is Done. Uses your AI account.') + '">' + (merge === 'failed' ? '↻ Yes, try adding it again' : '✓ Yes, add it to the game') + '</button>' : '<button class="yes primary" data-a="decideYes" data-tip="Moves the task to Done. Sends nothing and costs nothing.">✓ Yes, approve</button>') + '</div>') + '</section>' +
+            '<div class="choices"><h3>' + (decided ? 'Reopen this task?' : 'Does this do what you asked?') + '</h3><div class="spacer"></div>' + (s === 'Review' ? '<button class="plain" data-a="closeCard" data-id="' + esc(t.id) + '" data-tip="For results you already settled in the chat. Nothing is sent, merged or deleted.">Already settled</button>' : '') + '<button class="no" data-a="decideNo" data-tip="Write what should change. Nothing is sent yet.">' + (decided ? 'Reopen with notes' : '✕ No, needs changes') + '</button>' + (decided ? '' : addIt ? '<button class="yes primary" data-a="decideYes" data-tip="' + (viaCoordinator ? esc('Moves the task to Done and asks ' + coordinatorName() + ' to merge it into the main version. Uses your AI account.') : 'Your agent commits its work, merges it into the main version and checks it. Then the task is Done. Uses your AI account.') + '">' + (merge === 'failed' ? '↻ Yes, try adding it again' : '✓ Yes, add it to the game') + '</button>' : '<button class="yes primary" data-a="decideYes" data-tip="Moves the task to Done. Sends nothing and costs nothing.">✓ Yes, approve</button>') + '</div>') + '</section>' +
         '<details class="reviewBlock reviewMore"><summary data-tip="Code version, files, history and tools for developers.">More options</summary><div class="tools">' + changes + (data.revision ? '<span class="sub" data-tip="' + esc(data.revision) + '">Version ' + esc(data.revision.slice(0, 8)) + '</span>' : '') + '</div><div class="tools"><span id="teamActions"></span><button data-a="engineering" data-tip="Independent code checks, test runs and release blockers.">Developer tools…</button>' + (feature ? btn('featureDocs', 'Related documents') + btn('featureShots', 'Related screenshots') : '') + (t.report ? btn('origin', 'Original report', '', t.report) : '') + '</div>' + (history ? '<h3>History</h3><ul class="history">' + history + '</ul>' : '') + '</details>')
+    keepOpen(() => page.innerHTML = drawn)
     $('#mobileQueue').onchange = e => openReview(e.target.value)
     // Old checklist reviews only count for the same build and criteria.
     teamControls(t, data, t.playReview?.key === data.key ? t.playReview : null)
     safeLinks(page)
     const asked = $('#asked')
-    if (asked.scrollHeight > asked.clientHeight + 4) {
+    // The text has no height while its section is closed, so measure when it opens.
+    const long = () => {
+    if ($('#askedMore')?.hidden && asked.classList.contains('clamp') && asked.scrollHeight > asked.clientHeight + 4) {
         $('#askedMore').hidden = false
         $('#askedMore').onclick = () => {
             asked.classList.remove('clamp');
             $('#askedMore').remove()
         }
     }
+    }
+    long()
+    asked.closest('details').ontoggle = long
     const ticks = () => Array.from(document.querySelectorAll('.tryStep input'), x => x.checked)
     const count = () => $('#tryCount') && ($('#tryCount').textContent = ticks().filter(Boolean).length + ' of ' + steps.length + ' work')
     count()

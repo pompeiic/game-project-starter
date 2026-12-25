@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Game Project Starter · Skills and setup</title>
-  <meta name="description" content="Find a development skill for Codex or Claude Code, run a playtest checklist, or set up a Windows game project with Studio Desk.">
+  <title>Game Project Starter · Make your game with AI agents</title>
+  <meta name="description" content="Describe your game, play the results and decide. A free Windows kit with Studio Desk and 35 game development skills for Codex and Claude Code.">
   <link rel="stylesheet" href="catalogue.css">
   <script defer src="skills-data.js"></script>
   <script defer src="catalogue.js"></script>
@@ -20,7 +20,7 @@
     Game Project Starter
   </a>
   <nav aria-label="Main">
-    <a href="#skills">Skills</a><a href="#field-guide">Field guide</a>
+    <a href="#start">Start here</a><a href="#skills">Skills</a><a href="#field-guide">Field guide</a>
     <a href="#resources">Resources</a><a href="#setup">Setup</a><a href="./library.html">Fab library</a>
     <a href="https://github.com/pompeiic/game-project-starter">GitHub ↗</a>
   </nav>
@@ -28,9 +28,10 @@
 <main class="wrap">
   <div class="hero">
     <div>
-      <p class="label">Codex &nbsp; / &nbsp; Claude Code</p>
-      <h1>Game development skills</h1>
-      <p>Find a skill for the task at hand, try a prompt or take a checklist into your next playtest.</p>
+      <p class="label">Free kit for Windows</p>
+      <h1>Make your game with AI agents</h1>
+      <p>You describe what you want and play the results. Agents write the code, build the art and test it.</p>
+      <div class="actions"><a class="repo" href="https://github.com/pompeiic/game-project-starter/archive/refs/heads/main.zip">Download the kit</a><a href="#start">See your first day ↓</a></div>
     </div>
     <svg viewBox="0 0 300 180" width="300" height="180" aria-hidden="true" fill="none" stroke="#154c40" stroke-width="1.5" stroke-linejoin="round">
       <defs>
@@ -56,7 +57,26 @@
     </svg>
   </div>
 
+  <section id="start" aria-labelledby="start-heading">
+    <h2 id="start-heading">Your first day</h2>
+    <ol class="steps">
+      <li><h3>Open the kit</h3><p>Unzip the download and open <strong>Start Studio Desk.cmd</strong>. Windows may ask you to confirm a file from the internet. The first start downloads what it needs.</p></li>
+      <li><h3>Describe your game</h3><p>Choose <strong>Add project</strong> and answer four questions. Rough answers are fine. You get a plan, a design document and the skills for your agents.</p></li>
+      <li><h3>Say what comes first</h3><p>Write it on <strong>Today</strong> in your own words. That starts your coordinator, the one agent you talk to. It leads all the others.</p></li>
+    </ol>
+    <figure><img src="docs/studio-desk-today.png" width="1440" height="900" alt="Studio Desk on the Today page: a Play button for the newest version with a list of changes, results that need a decision, a message box for the coordinator and the newest playtest note"><figcaption>After that, a normal day looks like this: play, write down what bothers you, say what comes next, decide on the results.</figcaption></figure>
+    <p class="hint">Agents run in <a href="https://github.com/pingdotgg/t3code">T3 Code</a> with your own Claude or ChatGPT subscription. Planning, documents, notes and reviews work without one. An Unreal game also needs Unreal Engine from Epic. <a href="#setup">Full setup for developers</a></p>
+  </section>
+
+  <section id="help" aria-labelledby="help-heading">
+    <h2 id="help-heading">What bothers you?</h2>
+    <p>Each answer opens the skill that deals with it. Copy its example prompt and change it to fit your game.</p>
+    <div class="picks"><a href="#game-feel">Fights feel weak</a><a href="#game-vfx">Effects look cheap</a><a href="#game-ui-ux">The menu feels like a website</a><a href="#game-animation">Characters slide or clip</a><a href="#visual-readability">The world looks unreadable</a><a href="#onboarding">New players get lost</a><a href="#frame-pacing">It stutters</a><a href="#playtest-handoff">I never know what I can test</a><a href="#project-rules">Agents forget what we agreed</a><a href="#verification-planner">Agents check for hours</a><a href="#disk-cleanup">My drive is full</a><a href="#game-marketing">Nobody knows my game</a></div>
+  </section>
+
   <section id="skills" aria-label="Game development skills">
+    <h2>All game development skills</h2>
+    <p class="lead">Find a skill for the task at hand, try a prompt or take a checklist into your next playtest.</p>
     <p id="fallback">Browse the <a href="https://github.com/pompeiic/game-project-starter/tree/main/template/.agents/skills">skill files on GitHub</a>. Enable JavaScript and load the complete starter folder for search and interactive checks.</p>
     <div id="catalogue" hidden>
       <div class="views">
@@ -170,7 +190,7 @@
     <p class="resource-note">Check the terms for each asset, model and tool before use. <a href="https://github.com/pompeiic/game-project-starter/blob/main/template/.agents/skills/game-resource-index/references/resources.md">Sources and credits</a></p>
   </section>
   <section id="setup">
-  <small class="label">Windows 11</small><h2>Set up a game project</h2>
+  <small class="label">For developers · Windows 11</small><h2>Set up a game project</h2>
 <p>Check your workstation, install missing tools and start with the project skills. The setup runs on your PC. This page never asks for credentials.</p>
 <a class="repo" href="https://github.com/pompeiic/game-project-starter">Open GitHub repository ↗</a> <a style="display:inline-block;padding:12px" href="./library.html">Browse 935 Fab listings →</a>
 <p>Clone in PowerShell to receive updates with Git. Choose Use this template on GitHub to start an independent copy.</p>
@@ -179,7 +199,7 @@ cd game-project-starter</pre>
 <h3>Open Studio Desk</h3>
 <p>The clone includes a local workspace for design, tasks, screenshots and playtest reviews. Double-click <strong>Start Studio Desk.cmd</strong> in the starter folder or run this in PowerShell.</p>
 <pre>&amp; '.\Start Studio Desk.cmd'</pre>
-<p>Accept the optional uv installation if needed. Keep the console open. Choose Add project, then Start walkthrough. No game engine or account is required. Install the app from Edge or Chrome for a desktop shortcut.</p>
+<p>Accept the optional uv installation if needed. Keep the console open. Choose Add project, then Show me around. No game engine or account is required. Install the app from Edge or Chrome for a desktop shortcut.</p>
 <p><a href="https://github.com/pompeiic/game-project-starter/tree/main/studio-desk">Browse Studio Desk and phone setup →</a></p>
 <h3>01 &nbsp; Check your tools</h3>
 <p>Review the scripts in your clone. The first command only checks what is installed. Replace the sample folder with your project path.</p>

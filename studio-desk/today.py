@@ -1,0 +1,199 @@
+"""The Today page: play the newest version, see what is new, keep the project healthy.
+
+Most work happens in the coordinator's chat. This page answers the questions that come up
+between messages: can I play it, what is new in it, does anything need me?
+"""
+
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+from flask import abort, jsonify, request
+
+import desk_tools as desk
+import quality
+
+# Codex reads this much of a project's AGENTS.md by default and drops the rest.
+RULES_LIMIT = 32 * 1024
+# Unreal needs room for builds and shaders. Below this, builds and saves start to fail.
+LOW_DISK = 25
+SHOWN = 12
+
+
+def label(name):
+    """A readable name for a launcher: PlayEastMarket.cmd -> East Market, Play.cmd -> The game."""
+    words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", Path(name).stem)
+    words = re.sub(r"^play\b[\s_-]*", "", words, flags=re.IGNORECASE)
+    return re.sub(r"[_-]+", " ", words).strip() or "The game"
+
+
+def launchers(root):
+    """Play*.cmd files in the project's top folder: Play.cmd first, then the newest."""
+    try:
+        files = [
+            f
+            for f in Path(root).iterdir()
+            if f.suffix.lower() in (".cmd", ".bat")
+            and re.match(r"play(?![a-z])", re.sub(r"(?<=[a-z])(?=[A-Z])", " ", f.stem), re.I)
+            and f.is_file()
+            and not f.is_symlink()
+        ]
+        return sorted(
+            files, key=lambda f: (f.stem.lower() != "play", -f.stat().st_mtime)
+        )
+    except OSError:
+        return []
+
+
+def _git(root, *args):
+    try:
+        return desk.git(Path(root), *args).strip()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ""
+
+
+def version(root, since=""):
+    """What the launchers run now, and the changes in it since the commit you last played."""
+    sha = _git(root, "rev-parse", "HEAD")
+    if not re.fullmatch("[0-9a-f]{40,64}", sha):
+        return {}
+    known = bool(since) and _git(root, "cat-file", "-t", since) == "commit"
+    span = [since + "..HEAD"] if known else ["HEAD"]
+    log = _git(
+        root, "log", "--no-merges", "-n", str(SHOWN), "--format=%s%x1f%cI", *span, "--"
+    )
+    rows = [line.split("\x1f") for line in log.splitlines() if "\x1f" in line]
+    count = _git(root, "rev-list", "--count", "--no-merges", *span, "--") if known else ""
+    return {
+        "sha": sha,
+        "branch": _git(root, "symbolic-ref", "--short", "HEAD"),
+        "date": _git(root, "log", "-1", "--format=%cI"),
+        "changes": [{"title": t, "date": d} for t, d in rows],
+        # None: never played from here, so "new" has no starting point.
+        "new": int(count) if count.isdigit() else None,
+    }
+
+
+def health(root):
+    """Problems a director should hear about before they cost work, in plain words."""
+    root, found = Path(root), []
+    if _git(root, "remote"):
+        n = _git(root, "rev-list", "--count", "HEAD", "--not", "--remotes")
+        if n.isdigit() and int(n) >= 10:
+            found.append(
+                {
+                    "kind": "backup",
+                    "text": f"{int(n)} changes exist only on this PC. If the drive fails, they are gone.",
+                    "ask": "The current branch has changes that were never pushed. Push it to our "
+                    "private GitHub repository as a backup, without merging it into main, and "
+                    "tell me when it's safe.",
+                }
+            )
+    try:
+        size = (root / "AGENTS.md").stat().st_size
+    except OSError:
+        size = 0
+    if size > RULES_LIMIT:
+        found.append(
+            {
+                "kind": "rules",
+                "text": f"The project rules are too long ({size // 1024} KB). Codex agents only "
+                f"read the first {RULES_LIMIT // 1024} KB, so they miss the rest.",
+                "ask": "AGENTS.md is longer than Codex reads (32 KB), so agents miss rules. Use the "
+                "project-rules skill if we have it: keep the lasting rules in AGENTS.md, move "
+                "feature notes into docs and link them. Don't lose any rule, and show me the "
+                "before and after size.",
+            }
+        )
+    try:
+        free = shutil.disk_usage(root).free / 1e9
+    except OSError:
+        free = LOW_DISK
+    if free < LOW_DISK:
+        found.append(
+            {
+                "kind": "disk",
+                "text": f"Only {free:.0f} GB free on this drive. Builds may fail.",
+                "ask": "The project drive is nearly full. Do a dry run of the disk-cleanup skill, "
+                "tell me in a short list what would go and how much space it frees, and wait "
+                "for my yes.",
+            }
+        )
+    return found
+
+
+def attach(app, get, check, field, lock, save):
+    @app.get("/api/<pid>/today")
+    def today(pid):
+        p = get(pid)
+        played = p.get("played") or {}
+        files = launchers(p["path"])
+        return jsonify(
+            launchers=[{"id": f.name, "label": label(f.name)} for f in files],
+            last=played.get("file", ""),
+            played=played.get("date", ""),
+            version=version(p["path"], played.get("sha", "")),
+            health=health(p["path"]),
+        )
+
+    @app.post("/api/<pid>/play")
+    def play(pid):
+        """Open one of the project's own launchers, like a double click in Explorer."""
+        p = get(pid)
+        check(not request.environ.get("desk.mobile"), "Play it on your PC.")
+        name = field(request.get_json(), "file")
+        f = next((x for x in launchers(p["path"]) if x.name == name), None)
+        check(f, "That launcher isn't in the project folder anymore.")
+        try:
+            os.startfile(str(f), cwd=str(f.parent))
+        except OSError:
+            abort(400, description="Windows couldn't start " + f.name + ".")
+        with lock:
+            # A setting, not a board change: the board version stays.
+            p["played"] = {
+                "file": f.name,
+                "sha": _git(p["path"], "rev-parse", "HEAD"),
+                "date": quality.now(),
+            }
+            save()
+        return jsonify(ok=True)
+
+    @app.post("/api/<pid>/tidy")
+    def tidy(pid):
+        """Close results nobody will judge anymore, or bring them back. Nothing is sent or merged."""
+        d = request.get_json()
+        p = get(pid)
+        ids, action = d.get("ids"), field(d, "action")
+        check(
+            isinstance(ids, list)
+            and 0 < len(ids) <= 500
+            and all(isinstance(x, str) for x in ids)
+            and action in ("close", "restore"),
+            "Choose what to close.",
+        )
+        done = []
+        with lock:
+            for t in p["tasks"]:
+                if t["id"] not in ids:
+                    continue
+                events = t.setdefault("events", [])
+                if action == "close":
+                    if t["lane"] == "Done" or t.get("launch") or t.get("queued"):
+                        continue
+                    events.append(
+                        {"kind": "closed", "date": quality.now(), "from": t["lane"]}
+                    )
+                    t["lane"] = "Done"
+                elif (
+                    t["lane"] == "Done" and events and events[-1].get("kind") == "closed"
+                ):
+                    t["lane"] = events.pop()["from"]
+                else:
+                    continue
+                done.append(t["id"])
+            check(done, "Nothing to change. Refresh the page.")
+            p["rev"] += 1
+            save()
+            return jsonify(tasks=p["tasks"], rev=p["rev"], changed=done)

@@ -33,6 +33,7 @@ import production
 import quality
 import reviews
 import sharing
+import today
 import unreal_setup
 
 BASE = Path(__file__).parent.resolve()
@@ -196,6 +197,7 @@ def asset(file):
         "playtest.js",
         "coordinator.js",
         "sharing.js",
+        "today.js",
     ]:
         abort(404)
     return send_file(BASE / file)
@@ -438,6 +440,11 @@ def create():
             )
         setup = preproduction.initialize(base, answers, plans)
         ready = setup == "Local Git and LFS initialized."
+        if not preproduction.skill_folder():
+            setup += (
+                " No skills were added: clone game-project-starter next to Studio Desk, then "
+                "run its start.ps1 on this folder."
+            )
         if module:
             try:
                 setup += " " + unreal_setup.setup(base, module)
@@ -461,6 +468,7 @@ def get(pid):
 
 
 unreal_setup.attach(app, get, check, field)
+today.attach(app, get, check, field, lock, save)
 
 
 @app.get("/api/<pid>")
@@ -609,6 +617,23 @@ def edit(pid):
                         "Unknown file",
                     )
                 row["attachments"] = list(dict.fromkeys(attachments))
+                # A step of a bigger card. Only the bigger card asks the director for a yes or no.
+                part = field(d, "part", 100) if "part" in d else (old or {}).get("part", "")
+                if part:
+                    main = next((x for x in p["tasks"] if x["id"] == part), None)
+                    check(
+                        main and main is not old and not main.get("part"),
+                        "Choose the main card this step belongs to.",
+                    )
+                    check(
+                        lane != "Review",
+                        "Steps don't go to the director's review. Set this one to Done and move "
+                        "the main card to Review when it can be tried.",
+                    )
+                if part or old:
+                    row["part"] = part
+                if not old or old["lane"] != lane:
+                    row["movedAt"] = quality.now()
                 link = old.get("link", "") if old else field(d, "link", 1500)
                 if link:
                     check(

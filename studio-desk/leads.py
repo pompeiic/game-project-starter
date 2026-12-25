@@ -12,6 +12,8 @@ POST /api/agents/report with JSON (header Origin: http://127.0.0.1:<port>):
   state    working, waiting (asks the director something), finished or stopped
   message  optional: its latest message in Markdown (its final report when finished)
   task     optional: a task id or code to link, or "new" for a new task named after the lead
+  part     optional, with task "new": the id or code of the main card this lead is a step of.
+           Steps never ask the director for a yes or no; the main card does.
 """
 
 import time
@@ -111,6 +113,20 @@ def attach(app, projects, task, check, field, lock, save):
                 t = task(
                     lead["title"], "In progress", "", board.plain(message, 1200), "Lead"
                 )
+                part = field(d, "part", 100)
+                if part:
+                    mains = [
+                        x
+                        for x in p["tasks"]
+                        if not x.get("part")
+                        and x["lane"] != "Done"
+                        and (
+                            part in (x["id"], x.get("code"))
+                            or part.upper() == board.code(x["title"])
+                        )
+                    ]
+                    check(len(mains) == 1, "No single open main card with that id or code.")
+                    t["part"] = mains[0]["id"]
                 t["link"] = link
                 t.setdefault("events", []).append(
                     {

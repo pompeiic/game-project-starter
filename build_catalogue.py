@@ -8,11 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 BASE = ROOT / "template/.agents/skills"
 GROUPS = {
-    "Direction": "game-quality-audit vertical-slice game-coordinator research-before-implementation",
+    "Direction": "game-quality-audit vertical-slice game-coordinator research-before-implementation project-rules",
     "Motion": "character-motion-capture animation-reference-matching animation-biomechanics animation-prop-interaction animation-curve-polish animation-secondary-motion",
     "Play": "game-controls game-feel encounter-design level-design onboarding loading-recovery",
     "Presentation": "visual-readability game-ui-ux game-animation game-vfx game-vfx-reviewer game-audio",
-    "Testing": "frame-pacing playtest-triage change-review verification-planner unreal-regression",
+    "Testing": "frame-pacing playtest-handoff playtest-triage change-review verification-planner unreal-regression",
     "Production": "game-resource-index asset-pipeline dev-journal disk-cleanup release-readiness game-marketing",
 }
 

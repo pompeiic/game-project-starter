@@ -22,6 +22,7 @@ def register(
     engine,
     revision,
     pr=None,
+
     shots=(),
     finding="",
 ):
@@ -37,12 +38,13 @@ def register(
     path = home / "sources.json"
     config = json.loads(path.read_text("utf-8-sig")) if path.exists() else {}
     opts = config.setdefault("projects", {}).setdefault(p["path"], {})
-    files = list(root.glob("*.uproject"))
-    if len(files) != 1:
-        raise ValueError("Expected one Unreal project")
-    module = files[0].stem
-    dll = root / ("Binaries/Win64/UnrealEditor-" + module + ".dll")
-    if root == project or not all(f.is_file() for f in [engine, dll, files[0]]):
+    files=list(root.glob("*.uproject"))
+    if len(files)!=1:raise ValueError("Expected one Unreal project")
+    module=files[0].stem
+    dll=root / ("Binaries/Win64/UnrealEditor-"+module+".dll")
+    if root == project or not all(
+        f.is_file() for f in [engine, dll, files[0]]
+    ):
         raise ValueError(
             "Use a separate compiled preview folder and a trusted editor executable."
         )
@@ -128,6 +130,7 @@ if __name__ == "__main__":
         args.engine.resolve(),
         args.revision,
         args.pr,
+
         args.shot,
         args.finding,
     )

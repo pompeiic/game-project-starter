@@ -2,11 +2,27 @@
 
 Run **Start Studio Desk.cmd** from the starter folder. The workspace runs on loopback. Keep the server console open. Only use trusted project files and trusted tools on this single-user PC.
 
+## Your everyday pages
+
+You talk to one agent, the coordinator, here or in T3. It is the same conversation in both places. Studio Desk is where you play, look and decide.
+
+- **Today** starts the newest version of the game and lists what changed since you last played. It shows what needs you, what agents are doing and your newest playtest notes. Write what should happen next in your own words. The small buttons write common messages for you, and nothing is sent until you press Send.
+- **Reviews** holds results you can see or play. Say yes, or say no and what should change. With more than five in the queue, results nobody decided on for three days fold under **Older results**, grouped by round. **Close all** clears them. That sends, merges and deletes nothing, and Undo brings them back. **Already settled** does the same for one result.
+- **Task board** shows the whole plan. Your coordinator keeps it current. Work that belongs to a bigger result is a step: it stays inside the main card and never asks you for a yes or no.
+- **Playtest notes** lists what you and your testers wrote in the game, with screenshots.
+- **Library** has the design, the story of the project and pictures.
+
+Everything else is under **More**: design documents, agents, playtest data and the pages for developers.
+
+**The Play button** starts files named `Play*.cmd` in the top folder of the project, like a double click. `Play.cmd` comes first, then the newest. Ask your coordinator for one if it is missing.
+
+**Yellow notes on Today** warn about work that exists only on this PC, project rules that are too long for Codex to read completely (32 KB) and a drive with less than 25 GB free.
+
 ## First review
 
 1. Choose Add project. Connect a folder or outline a new game. For an existing folder put the design in docs/gdd.md and restart the file scan with Refresh.
-2. Select Start walkthrough. Create a milestone with an observable win condition, then add a task with the initial state, steps and expected outcome.
-3. Attach a screenshot or open Local reports. Desk reads report.json and an optional screenshot.png or screenshot.jpg in Saved/Playtest/Feedback/*.zip. A report needs a UUID id, created_utc, category and message. Only selected fields appear in the board. In new Unreal projects these zips come from the PlaytestFeedback plugin in the template.
+2. Select Show me around on Today. Create a milestone with an observable win condition, then add a task with the initial state, steps and expected outcome.
+3. Attach a screenshot or open Playtest notes. Desk reads report.json and an optional screenshot.png or screenshot.jpg in Saved/Playtest/Feedback/*.zip. A report needs a UUID id, created_utc, category and message. Only selected fields appear in the board. In new Unreal projects these zips come from the PlaytestFeedback plugin in the template.
 4. Open Reviews. Record the version and your verdict. Keep engineering checks and human acceptance separate. Review local evidence before explicitly sharing anything via the [private team portal](../TEAM.md).
 
 ## Optional adapters

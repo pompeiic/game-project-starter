@@ -398,7 +398,12 @@ def reconcile(p, rows, checked=None):
             finish_merge(p, t, row, checked.get(t["id"], {}).get("said", ()))
             changed = True
         elif now in ("finished", "stopped") and t["lane"] == "In progress":
-            t["lane"] = "Review"
+            # A step never asks the director: the coordinator checks it and the main card
+            # goes to review. One that stopped early goes back to the coordinator's list.
+            t["lane"] = (
+                ("Done" if now == "finished" else "Backlog") if t.get("part") else "Review"
+            )
+            t["movedAt"] = quality.now()
             t.setdefault("events", []).append(
                 {"kind": "agent " + now, "date": quality.now(), "link": t["link"]}
             )

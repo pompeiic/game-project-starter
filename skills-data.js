@@ -32,6 +32,14 @@ window.starterSkills = [
     "check": "Which measured result would change the recommendation?"
   },
   {
+    "name": "project-rules",
+    "title": "Project rules that get read",
+    "category": "Direction",
+    "description": "Keep a project's agent instructions (AGENTS.md, CLAUDE.md) short enough to be read and followed. Use when agents forget agreed rules, when the file grows past 20 KB, after a milestone, or before adding another section to it.",
+    "prompt": "Our agents keep ignoring things we agreed on. Clean up AGENTS.md without losing anything.",
+    "check": "Start a new session and ask for the three rules that matter most for a change in one area. Does it name them without searching?"
+  },
+  {
     "name": "character-motion-capture",
     "title": "Character motion capture",
     "category": "Motion",
@@ -182,6 +190,14 @@ window.starterSkills = [
     "description": "Investigate uneven motion, hitches and input stalls despite a good average frame rate. Use for frame timing, CPU and GPU bottlenecks, presentation cadence and performance comparisons.",
     "prompt": "Strafing while casting looks jerky at 120 Hz. Decide whether the renderer stalls or the pose skips.",
     "check": "At the first visible hitch, did frame delivery pause or did a transform repeat while frames continued to arrive?"
+  },
+  {
+    "name": "playtest-handoff",
+    "title": "Playtest handoff",
+    "category": "Testing",
+    "description": "Hand a finished change to the game's director so they can try it in minutes. Use whenever work is ready to test, when they ask what is new, what they can test or whether it is done, and before any build or video goes to them.",
+    "prompt": "The new weather is done. Get it to me so I can try it.",
+    "check": "Could someone who has never opened the project start this version and find the change without asking you anything?"
   },
   {
     "name": "playtest-triage",

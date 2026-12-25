@@ -18,6 +18,10 @@ Identify the changed contract and its highest-cost observable failure. Select th
 | Performance | Comparable hardware and workload, warm-up, sample count, tails, excluded frames |
 | Release | Launch the packaged artifact in a clean environment |
 
+Set a budget before you start. A visual or text change gets a look at the running game and the checks of that area, not the full suite. Shared simulation, saves and network code get the full suite once, at the end. When checking has taken longer than making the change, stop and say what is still unproven instead of running more. Tell the director when a check will hold up their next test, and let them play in the meantime.
+
+A green test can't see an ugly result. For anything visible, open the capture and compare it with the request before you report the count.
+
 Fail on zero matched tests, stale logs, unexpected skips or mismatched revisions. Distinguish an unavailable check from a pass. Report contamination by background work. Keep an explicit list of untested interactions.
 
 Reuse a passing result when revision, inputs, environment and covered risk still match. Repeat for a changed dependency, suspected flake, required gate or a planned sample. State what another run can resolve. For visual disputes, compare matched frames and input traces. Reproduce a conflicting review claim independently before changing the verdict.

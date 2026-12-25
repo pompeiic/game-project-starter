@@ -1,0 +1,262 @@
+// Today: play the newest version, see what needs you, tell the coordinator what comes next.
+
+// --- What really waits for you -------------------------------------------------------------
+// A short queue shows everything. A long one folds results nobody decided on for a while:
+// most were settled in the coordinator's chat long ago.
+const QUEUE_MAX = 5,
+    QUEUE_DAYS = 3
+
+const steps_of = t => p.tasks.filter(x => x.part === t.id)
+const isStep = t => !!t.part && p.tasks.some(x => x.id === t.part)
+
+function readyAt(t) {
+    const dates = [t.movedAt, agentStates[t.id]?.updatedAt, ...(t.events || []).filter(e => /^agent |^merge failed/.test(e.kind)).map(e => e.date)]
+    return Math.max(0, ...dates.map(x => Date.parse(x) || 0))
+}
+
+function reviewSplit() {
+    const all = p.tasks.filter(t => stage(t) === 'Review' && !isStep(t)).sort((a, b) => readyAt(b) - readyAt(a))
+    if (all.length <= QUEUE_MAX) return {
+        fresh: all,
+        older: []
+    }
+    const since = Date.now() - QUEUE_DAYS * 864e5
+    const isFresh = t => t.merge?.state === 'failed' || readyAt(t) > since
+    return {
+        fresh: all.filter(isFresh),
+        older: all.filter(t => !isFresh(t))
+    }
+}
+
+// V11.A, V11.D and V11.K are parts of the same round of work: one line instead of fifteen.
+function rounds(tasks) {
+    const groups = new Map()
+    for (const t of tasks) {
+        const key = /^\s*([A-Za-z]{1,4}\d+)(?=[.\s:])/.exec(t.title)?.[1].toUpperCase() || t.id
+        groups.set(key, [...(groups.get(key) || []), t])
+    }
+    return [...groups].map(([key, rows]) => ({
+        key,
+        rows
+    }))
+}
+
+function olderList(older, current) {
+    if (!older.length) return ''
+    const row = t => '<button data-a="guided" data-id="' + esc(t.id) + '" class="' + (t === current ? 'chosen' : '') + '"><span>' + esc(t.title) + '</span></button>'
+    return '<details class="older"' + (older.includes(current) ? ' open' : '') + '><summary>Older results · ' + older.length + '</summary>' +
+        '<p>Nobody said yes or no to these for ' + QUEUE_DAYS + ' days or more. If you settled them in the chat, close them. Nothing gets deleted or merged.</p>' +
+        '<button data-a="closeOlder">Close all ' + older.length + '</button>' +
+        rounds(older).map(({
+            key,
+            rows
+        }) => rows.length === 1 ? row(rows[0]) : '<details class="round"' + (rows.includes(current) ? ' open' : '') + '><summary>' + esc(key) + ' · ' + rows.length + ' results</summary><button data-a="closeRound" data-id="' + esc(rows.map(t => t.id).join(' ')) + '">Close these ' + rows.length + '</button>' + rows.map(row).join('') + '</details>').join('') + '</details>'
+}
+
+async function closeCards(ids) {
+    const project = p
+    const send = action => api(url('/tidy'), {
+        ids,
+        action
+    }).then(r => {
+        if (project !== p) return
+        p.tasks = r.tasks
+        p.rev = r.rev
+        ids = r.changed
+        refreshReviews()
+    })
+    await send('close')
+    toast(ids.length > 1 ? ids.length + ' results closed.' : 'Closed.', 'Undo', () => send('restore'))
+}
+
+function refreshReviews() {
+    markNav()
+    if (search.value) return
+    if (tab === 12) reviews()
+    if (tab === 0) board()
+    if (tab === 13) updateCounts()
+}
+
+// --- The page ------------------------------------------------------------------------------
+let todayData = null,
+    todayNote = ''
+
+// The messages directors send most. One click writes it, nothing is sent until you press Send.
+const ASKS = [
+    ['What can I test?', 'What is ready for me to test right now? Tell me how to start it, what to look at and what isn’t in yet.'],
+    ['When is it done?', 'How far are you, and when will I be able to try it? One or two sentences.'],
+    ['Read my playtest notes', 'Please go through my new playtest notes with their screenshots. Group them, tell me in short what you will change, then fix them.'],
+    ['Show me before and after', 'Show me a before and after of what you changed, from the camera I play with.']
+]
+
+const needRow = (title, why, action) => '<div class="workRow"><div>' + esc(title) + '<p>' + esc(why) + '</p></div>' + action + '</div>'
+
+function needsYou() {
+    const {
+        fresh,
+        older
+    } = reviewSplit()
+    const rows = []
+    if (coordPending.link === p.coordinator && coordPending.count > 0) rows.push(needRow('Your coordinator has a question', 'Work may wait for your answer.', '<button class="primary" data-a="openCoord">Answer</button>'))
+    for (const t of p.tasks) {
+        if (agentStates[t.id]?.state === 'waiting' && t.link && t.link !== p.coordinator) rows.push(needRow(t.title, 'This agent has a question', '<a class="btn" target="_blank" rel="noopener" href="' + esc(t.link) + '">Answer in T3 ↗</a>'))
+    }
+    for (const t of fresh.slice(0, QUEUE_MAX)) rows.push(needRow(t.title, reviewStatus(t), btn('guided', 'Look at it', '', t.id)))
+    for (const t of p.tasks) {
+        if (t.lane === 'Done' && t.merge?.state === 'waiting') rows.push(needRow(t.title, 'You said yes, but it isn’t in the game yet', btn('guided', 'Add it…', '', t.id)))
+        // Notes saved for later: send them to the same agent from the review, or start one.
+        if (stage(t) === 'Backlog' && lastDecision(t)?.kind === 'changes') rows.push(needRow(t.title, 'You asked for changes and nobody is on it', t.link && ['finished', 'stopped'].includes(agentStates[t.id]?.state) ? '<button data-a="sendNotes" data-id="' + esc(t.id) + '">Send notes…</button>' : '<button data-a="startFor" data-id="' + esc(t.id) + '" data-tip="Shows the agent’s instructions first. Nothing starts until you confirm.">Start agent…</button>'))
+    }
+    const more = fresh.length - QUEUE_MAX
+    return (rows.join('') || '<p class="calm">Nothing needs you right now.</p>') +
+        (more > 0 ? btn('go', more + ' more to look at →', 'plain', 12) : '') +
+        (older.length ? '<div class="workRow quiet"><div>' + older.length + ' older results<p>Probably settled in the chat already.</p></div>' + btn('go', 'Tidy up', '', 12) + '</div>' : '')
+}
+
+// Busy agents and their latest message, with or without a task.
+function workingItems() {
+    if (online === null) return '<p class="calm">Asking T3…</p>'
+    if (!online) return '<p class="calm">T3 isn’t open for this project, so Studio Desk can’t see your agents.</p>'
+    const busy = agents.filter(x => ['working', 'waiting'].includes(x.state)).sort((a, b) => (b.link === p.coordinator) - (a.link === p.coordinator))
+    return busy.slice(0, 4).map(x => {
+        const t = p.tasks.find(o => o.link === x.link),
+            coord = x.link === p.coordinator
+        return '<div class="workRow"><div>' + (coord ? 'Your coordinator' : esc(t ? t.title : x.title)) + '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p></div>' + (coord ? '<button data-a="openCoord">Chat</button>' : t ? btn('guided', 'Follow', '', t.id) : '<a class="btn" target="_blank" rel="noopener" href="' + esc(x.link) + '">Open ↗</a>') + '</div>'
+    }).join('') + (busy.length > 4 ? btn('go', 'All ' + busy.length + ' agents →', 'plain', 5) : '') || '<p class="calm">Nobody is working right now.</p>'
+}
+
+function playCard(d) {
+    if (p.mobile) return '<h2>Play it on your PC</h2><p>The game starts from Studio Desk on your PC.</p>'
+    if (!d) return '<h2>Play the game</h2><p>Looking for the newest version…</p>'
+    const v = d.version || {},
+        list = v.changes || [],
+        news = v.new === null || v.new === undefined ? 'Latest changes' : v.new ? v.new + (v.new > 1 ? ' changes' : ' change') + ' since you last played' : 'Nothing new since you last played'
+    const pick = d.last && d.launchers.some(x => x.id === d.last) ? d.last : d.launchers[0]?.id
+    return (d.launchers.length ?
+            '<div class="playRow"><div><h2>Play the newest version</h2><p>' + esc([v.date && 'Updated ' + ago(v.date), d.played && 'you played ' + ago(d.played)].filter(Boolean).join(' · ')) + '</p></div>' +
+            (d.launchers.length > 1 ? '<select id="launcher" aria-label="What to play">' + d.launchers.map(x => '<option value="' + esc(x.id) + '" ' + (x.id === pick ? 'selected' : '') + '>' + esc(x.label) + '</option>').join('') + '</select>' : '') +
+            '<button class="primary big" id="playNow" data-tip="Starts the game in its own window, like a double click on ' + esc(pick) + '.">▶ Play</button></div>' :
+            '<h2>Nothing to play yet</h2><p>As soon as there is a Play.cmd in the project folder, you can start the game here with one click.</p><button data-ask="Please put a Play.cmd in the project folder that starts the newest version of the game with a double click, and keep it working.">Ask for it</button>') +
+        (list.length ? '<details class="news"' + (v.new ? ' open' : '') + '><summary>' + esc(news) + '</summary><ul>' + list.map(x => '<li>' + esc(x.title) + '</li>').join('') + (v.new > list.length ? '<li class="sub">and ' + (v.new - list.length) + ' more</li>' : '') + '</ul></details>' : '')
+}
+
+const healthList = rows => rows.map(x => '<div class="health"><p>' + esc(x.text) + '</p>' + (p.mobile ? '' : '<button data-ask="' + esc(x.ask) + '">Ask to fix it</button>') + '</div>').join('')
+
+function updateCounts() {
+    if ($('#needsYou')) $('#needsYou').innerHTML = needsYou()
+    if ($('#workingNow')) $('#workingNow').innerHTML = workingItems()
+}
+
+async function home() {
+    const token = run,
+        project = p
+    todayData = null
+    const t3 = p.coordinator ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(p.coordinator) + '" data-tip="Opens your coordinator’s conversation in T3. Both places show the same chat.">Continue in T3 ↗</a>' : ''
+    const compose = p.mobile ? '' : '<section class="todayBox ask"><h2>What should happen next?</h2><p>' + (p.coordinator ? 'Your coordinator plans it, starts the agents and tells you when you can try it.' : 'Describe it in your own words. Your first message starts a coordinator: the one agent you talk to, who leads all the others.') + '</p>' +
+        '<textarea id="askText" rows="4" maxlength="20000" aria-label="Message to your coordinator" placeholder="For example: the archers feel too weak, and I’d like snow on the second map."></textarea>' +
+        '<div class="asks">' + (p.coordinator ? ASKS.map(([name, text]) => '<button data-ask="' + esc(text) + '">' + esc(name) + '</button>').join('') : '') + '</div>' +
+        '<div class="row"><small>Uses your AI account</small><div class="spacer"></div><button class="primary" id="askSend">' + (p.coordinator ? 'Send' : 'Start') + '</button></div></section>'
+    page.innerHTML = '<div class="overview today">' + head(p.name, '', t3) +
+        '<div class="todayGrid"><div><section class="todayBox play" id="playCard">' + playCard(null) + '</section>' +
+        '<section><h2>Needs you</h2><div class="queue" id="needsYou">' + needsYou() + '</div></section>' +
+        '<section><h2>Happening now</h2><div class="queue" id="workingNow">' + workingItems() + '</div></section></div>' +
+        '<div>' + compose + '<section class="todayBox" id="latest" aria-live="polite"><h2>Playtest notes</h2><p>Checking…</p></section><div id="health"></div></div></div>' +
+        '<div class="todayFoot"><button class="plain" id="startGuide">Show me around</button>' + (p.mobile ? '' : '<button class="plain" id="unrealSetup">Unreal setup</button>') +
+        '<details><summary>Use it on your phone</summary><p>' + (p.deviceUrl ? 'Connect Tailscale with the PC owner’s account, open <a href="' + esc(p.deviceUrl) + '">' + esc(p.deviceUrl) + '</a> and add it to your home screen.' : 'See “Optional private phone companion” in the Studio Desk guide.') + '</p></details></div></div>'
+    if ($('#unrealSetup')) $('#unrealSetup').onclick = openUnrealSetup
+    $('#startGuide').onclick = $('#tour').onclick
+    if (!p.mobile) wireCompose()
+    const here = () => token === run && project === p && $('#playCard')
+    const readToday = () => api(url('/today')).then(d => {
+        if (!here()) return
+        todayData = d
+        $('#playCard').innerHTML = playCard(d)
+        $('#health').innerHTML = healthList(d.health)
+        if ($('#playNow')) $('#playNow').onclick = async e => {
+            const b = e.currentTarget
+            b.disabled = true
+            try {
+                await api(url('/play'), {
+                    file: $('#launcher')?.value || d.launchers[0].id
+                })
+                toast('Starting the game in its own window. The first start can take a few minutes.')
+                await readToday()
+            } finally {
+                b.disabled = false
+            }
+        }
+    })
+    readToday().catch(e => here() && ($('#playCard').innerHTML = '<h2>Play the game</h2><p>' + esc(e.message) + '</p>'))
+    try {
+        await loadReports(true)
+        if (!here()) return
+        const fresh = reports.filter(r => reportStatus(r) === 'New' && !p.tasks.some(t => t.report === r.id)),
+            r = fresh[0] || reports[0]
+        $('#latest').innerHTML = '<h2>Playtest notes</h2>' + (r ? '<div class="note1">' + (shotUrl(r) ? '<img alt="" src="' + shotUrl(r) + '">' : '') + '<div><p>' + esc(fresh.length ? fresh.length + ' new · ' + when(r.date + 'Z') : 'Nothing new · last ' + when(r.date + 'Z')) + '</p><strong>' + esc(r.message.slice(0, 110) || r.category) + '</strong></div></div><div class="tools">' + btn('go', 'Read them', '', 7) + (fresh.length && !p.mobile ? '<button data-ask="' + esc(ASKS[2][1]) + '">Have them fixed</button>' : '') + '</div>' :
+            '<p>Notes you write while playing show up here with their screenshot. New Unreal projects come with the feedback key built in.</p>')
+    } catch {
+        if (here()) $('#latest').innerHTML = '<h2>Playtest notes</h2><p>They can’t be read right now.</p>' + btn('go', 'Try again', '', 13)
+    }
+}
+
+function wireCompose() {
+    const text = $('#askText'),
+        key = 'ask-' + p.id
+    text.value = todayNote || sessionStorage.getItem(key) || ''
+    todayNote = ''
+    text.oninput = () => sessionStorage.setItem(key, text.value)
+    text.onkeydown = e => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#askSend').click()
+    }
+    $('#askSend').onclick = async e => {
+        const b = e.currentTarget,
+            message = text.value.trim(),
+            project = p
+        if (!message) return text.focus()
+        b.disabled = true
+        try {
+            if (p.coordinator) await api(url('/coordinator/send'), {
+                message,
+                link: p.coordinator
+            })
+            else project.coordinator = (await api(url('/coordinator/start'), {
+                message,
+                model: null
+            })).coordinator
+            sessionStorage.removeItem(key)
+            if (project !== p) return
+            text.value = ''
+            toast('Sent to your coordinator.')
+            openCoord()
+            poll()
+        } finally {
+            b.disabled = false
+        }
+    }
+}
+
+document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-ask],[data-a=closeOlder],[data-a=closeRound],[data-a=closeCard]')
+    if (!b || !p) return
+    if (b.dataset.ask) {
+        // Written, not sent: you can change it first.
+        todayNote = b.dataset.ask
+        if (tab !== 13 || !$('#askText')) return go(13)
+        const text = $('#askText')
+        text.value = todayNote
+        todayNote = ''
+        text.oninput()
+        text.focus()
+        text.scrollIntoView({
+            block: 'center'
+        })
+        return
+    }
+    const ids = b.dataset.a === 'closeOlder' ? reviewSplit().older.map(t => t.id) : b.dataset.id.split(' ')
+    b.disabled = true
+    try {
+        await closeCards(ids)
+    } finally {
+        b.disabled = false
+    }
+})

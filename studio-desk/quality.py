@@ -135,11 +135,7 @@ def packages(parent, logs, executable=None):
                 "Clean source": "uncommitted" not in meta["Commit"].lower(),
                 "Full cook": meta.get("Cook", "").lower() == "full",
                 "Packaging log": success,
-                "Game executable": bool(
-                    executable
-                    and Path(executable).name == executable
-                    and (win / executable).is_file()
-                ),
+                "Game executable": bool(executable and Path(executable).name==executable and (win / executable).is_file()),
                 "Crash reporter": all(
                     (win / file).is_file()
                     for file in (

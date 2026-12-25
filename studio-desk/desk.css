@@ -58,3 +58,67 @@ body:has(.overview):not(:has(#guide .lesson)) #tour{display:none}
 #channel{min-height:0;max-height:82dvh}
 #channel.viewingImage{position:fixed;inset:0;z-index:500;width:100vw;height:100dvh!important;max-height:none;background:var(--base);margin:0}
 body:has(#channel.viewingImage){overflow:hidden}
+
+/* Everyday pages first, everything else under More. */
+#ask{display:none}
+.navMain{margin-top:18px}
+.navMain button{color:var(--ink);font-size:14.5px;min-height:42px}
+.navMain .active{color:var(--mint)}
+.navCount{margin-left:auto;min-width:22px;padding:1px 7px;border-radius:11px;background:var(--mint);color:#102418;font-size:12px;text-align:center}
+#navMore{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+#navMore summary{cursor:pointer;color:var(--sub);padding:8px 11px;font-size:13px}
+#navMore small{margin:14px 10px 6px}
+
+/* Today */
+.today{max-width:1180px}
+.today h2{margin:0 0 4px}
+.todayGrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:26px;align-items:start}
+.todayGrid>div{display:grid;gap:26px;min-width:0}
+.todayGrid section>h2{margin-bottom:10px}
+.todayBox{border:1px solid var(--line);border-radius:14px;background:#171e27;padding:20px 22px;overflow-wrap:anywhere}
+.todayBox.play{border-color:#375447;background:linear-gradient(115deg,#1d322d,#17252a)}
+.today .todayBox p{margin:0 0 12px}
+.playRow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.playRow>div{flex:1 1 210px;min-width:0}
+.today .playRow p{margin:0}
+.playRow select{max-width:210px;min-height:46px}
+.big{font-size:16px;padding:12px 26px}
+.news{margin-top:16px;border-top:1px solid #35473f;padding-top:13px}
+.news summary{color:#cfe6d7}
+.news ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;color:#cbd6df}
+.calm{padding:15px 0;margin:0!important}
+.quiet{color:var(--sub)}
+.ask textarea{width:100%;resize:vertical;background:#121820}
+.asks{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
+.asks button{font-size:12.5px;padding:5px 11px;border-radius:16px;color:var(--sub);background:transparent}
+.ask small{margin:0;letter-spacing:0;text-transform:none;font-size:12px;font-weight:400}
+.note1{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.note1 img{width:104px;aspect-ratio:16/10;object-fit:cover;border-radius:7px;flex:none}
+.today .note1 p{margin:0 0 3px;font-size:12px}
+.note1 strong{font-weight:500}
+#latest.todayBox{border-color:var(--line);background:#171e27;padding:20px 22px}
+#latest .tools{margin:0;border:0;padding:0}
+#health{display:grid;gap:10px}
+#health:empty{display:none}
+.health{border-left:3px solid #e3b46b;background:#312b244f;padding:12px 15px;border-radius:0 9px 9px 0}
+.today .health p{margin:0 0 9px;color:#e3cda9}
+.health button{font-size:13px;padding:6px 12px}
+.todayFoot{display:flex;gap:20px;align-items:baseline;flex-wrap:wrap;margin-top:34px;color:var(--sub);font-size:13px}
+@media(max-width:1000px){.todayGrid{grid-template-columns:minmax(0,1fr);gap:20px}}
+
+/* Results nobody decided on */
+.older{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.older summary{cursor:pointer;color:var(--sub);padding:4px 0}
+.older p{margin:4px 0 10px;font-size:12.5px}
+.older>button,.round>button{width:100%;margin-bottom:6px}
+.round{border:1px solid var(--line);border-radius:8px;padding:7px 11px;margin-bottom:6px}
+.round[open] summary{margin-bottom:8px}
+.reviewQueue button[data-a^=close]{display:flex;justify-content:center;padding:9px}
+.reviewQueue.alone{display:block;position:static;max-width:620px}
+.alone .older{border:0}
+.reviewQueue{max-height:calc(100dvh - 110px);overflow:auto}
+.reviewQueue.alone{max-height:none}
+.asked>summary{cursor:pointer;font-weight:600;font-size:15px}
+.asked .doneWhen{margin-top:14px}
+.stepList{display:grid;gap:4px;justify-items:start;margin:4px 0 12px;font-size:13px}
+.stepList button{text-align:left;white-space:normal;justify-content:start}
