@@ -48,6 +48,10 @@ try {
     $skillCount=@(Get-Content (Join-Path $kit 'skills.json') -Raw | ConvertFrom-Json | ForEach-Object {$_}).Count
     if ($skillCount -lt 30) {throw 'Skill catalogue looks incomplete'}
     if ((Get-Item (Join-Path $kit 'template\AGENTS.md')).Length -gt 20KB) {throw 'Template AGENTS.md exceeds its own size rule'}
+    $agreement=Get-Content "$project\AGENTS.md" -Raw
+    foreach ($path in 'Content/ThirdParty/<Pack>/','Content/<Project>/<Feature>/') {
+        if (!$agreement.Contains($path)) {throw "Missing Unreal content convention for $path"}
+    }
     foreach ($folder in '.agents','.claude') {
         if (@(Get-ChildItem "$project\$folder\skills" -Filter SKILL.md -File -Recurse -Force).Count -ne $skillCount -or !(Test-Path "$project\$folder\skills\game-ui-ux\SKILL.md")) {throw "Missing skills in $folder"}
     }

@@ -115,6 +115,8 @@ Read only the relevant guidance. Reuse matching evidence. Keep implementation, a
 
 Before choosing an approach or editing files for any implementation, use [research-before-implementation](.agents/skills/research-before-implementation/SKILL.md) (Claude copy in .claude/skills). This applies to coordinators and leads, including fixes and follow-ups. Check local evidence even for small edits. For substantial, unfamiliar or recurring problems, research current primary sources and compare viable approaches before writing code. Share the recommendation and how you will verify it, then proceed within the approved scope.
 
+In Unreal, put vendor packs in `Content/ThirdParty/<Pack>/` and your own assets in `Content/<Project>/<Feature>/`. Use the project's short name. Follow [asset-pipeline](.agents/skills/asset-pipeline/SKILL.md) before importing or moving existing assets.
+
 For Unreal Engine checks, coordinators, leads and specialists use [unreal-regression](.agents/skills/unreal-regression/SKILL.md) with the project's own runner. Start with affected checks and verify a positive match count.
 
 ## Project coordination

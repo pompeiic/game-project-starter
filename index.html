@@ -212,6 +212,7 @@ cd game-project-starter</pre>
 <p>Includes Git and LFS, GitHub CLI, uv and Python, Blender, FFmpeg, Visual Studio C++, Epic Games Launcher, Steam and SteamCMD, Codex CLI, Claude Code and T3 Code. Existing project files are preserved. Run the check again after setup.</p>
 <p>Install Unreal Engine 5.8 through Epic. In Visual Studio verify the game development workload and Windows SDK. Refresh your <a href="https://www.fab.com/library">Fab library</a> before exporting a local catalogue.</p>
 <pre>.\setup.ps1 -FabCatalogue</pre>
+<p>Keep Unreal packs in <code>Content/ThirdParty/&lt;Pack&gt;/</code> and your own work in <code>Content/&lt;Project&gt;/&lt;Feature&gt;/</code>. Use the project's short name. Before reorganizing an existing project, follow the <a href="https://github.com/pompeiic/game-project-starter/blob/main/template/.agents/skills/asset-pipeline/SKILL.md#existing-projects">Asset Pipeline migration checks</a>.</p>
 <p>The Fab export is optional. A full project install checks Playwright with Edge and runs a Blender assembly in the background. For an existing project with Blender, Edge and uv, run only the tools step.</p>
 <pre>.\setup.ps1 -Project 'D:\Projects\Example' -GameTools</pre>
 <p>For T3, use the printed command and arguments in the current project’s MCP settings. Keep local paths private.</p>

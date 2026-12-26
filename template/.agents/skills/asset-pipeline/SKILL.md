@@ -1,6 +1,6 @@
 ---
 name: asset-pipeline
-description: Generate, review, import or update game or creative assets while preserving source provenance and existing approved versions.
+description: Generate, review, import or update game or creative assets while preserving source provenance and approved versions. Organize Unreal assets by ownership and feature.
 ---
 
 # Asset Pipeline
@@ -14,6 +14,21 @@ Write the intended use, source rights, dimensions, orientation, pivot, rig, budg
 5. After approval, import into an owned path, check save results, reload and verify packaged references. Reimport twice to check idempotence. Change one setting to prove cache invalidation. Retain the previous version for rollback.
 
 For modular buildings and characters, prefer the local Blender MCP when configured. Find trusted parts under ArtSource, assemble them in a fresh scene, then inspect the returned preview. Verify bone names, scale, facing, contact and material export. A separate imported animation rig still needs binding and retargeting. Keep personal library catalogues private.
+
+## Unreal content folders
+
+Choose the destination before import. Keep one stable short name for the project. Studio Desk uses the Unreal module name.
+
+- **Vendor packs** go in `Content/ThirdParty/<Pack>/`. Preserve the pack's internal folders and treat imported originals as read-only. Keep raw downloads outside Content.
+- **Project assets** go in `Content/<Project>/<Feature>/`. Group by the feature that uses them. Reserve `Shared/` under the project for assets reused across features.
+- **Example.** Keep a purchased chair in `Content/ThirdParty/OfficePack/Meshes/`. Save the game's lobby Blueprint and custom material instance in `Content/Orchard/Lobby/`. Check licence and source-control rules for dependencies before sharing.
+- **Exceptions.** Leave plugin content in its plugin. If a pack requires a fixed mount path, preserve it and record the reason and restore instructions in the project notes.
+
+### Existing projects
+
+Inventory current roots first. Keep working paths until you can test the move. Back up ignored packs as well as tracked assets. Inspect dependencies in [Reference Viewer](https://dev.epicgames.com/documentation/en-us/unreal-engine/reference-viewer-in-unreal-engine) and search code, configuration and import scripts for literal paths.
+
+Move one small group in the Unreal Content Browser. Never move live `.uasset` or `.umap` files in the file manager. Update path strings and restore scripts, fix [redirectors](https://dev.epicgames.com/documentation/en-us/unreal-engine/asset-redirectors-in-unreal-engine) and resave affected packages. Restart the editor, load the dependent map and check a cooked build. Restore from the backup if a reference breaks. Repeat on the next group only after the check passes.
 
 ## Code-built models (Three.js)
 
