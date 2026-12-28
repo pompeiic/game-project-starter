@@ -45,6 +45,8 @@ Use the game-ui-ux skill from the first UI brief through implementation and revi
 
 Before you work on a message from the director, put every wish in it into docs/requests.md with the [director-requests](.agents/skills/director-requests/SKILL.md) skill, also side remarks and "later". Before a final report, compare it with their message line by line and name what isn't done. After a chat reset, read that list first.
 
+When the director rejects or corrects something, turn it into a rule for all similar work with the [feedback-to-rules](.agents/skills/feedback-to-rules/SKILL.md) skill, in the same turn. Before you show new work, run the checks for its area in docs/director-rules.md. A fault they already named once must not reach them again.
+
 Before the first edit, name the skill for this kind of work and use what it says already exists: an approved clip, effect, screen or tool. If you can't use it, say so before you build a replacement.
 
 ## Handing over to the director

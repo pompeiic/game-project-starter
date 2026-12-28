@@ -74,6 +74,16 @@ Chats read up to: 2000-01-01 00:00
 |---|---|---|---|---|
 """
 
+RULES = """# What the director's feedback taught us
+
+Rules for all future work, each with a check. How to keep it: the feedback-to-rules skill. States: Measured, By eye, Paused.
+
+No rule:
+
+| No | Area | Rule | From | Check | Proof | State |
+|---|---|---|---|---|---|---|
+"""
+
 UI_V1 = (
     "Build and verify UI v1",
     "Use the game-ui-ux skill for implementation. Depends on approved scope, the chosen UI direction and a working core loop. "
@@ -120,6 +130,8 @@ STEPS = [
 GUIDE = """## Nothing gets lost
 
 Before you work on a message from the director, put every wish in it into docs/requests.md with the [director-requests](.agents/skills/director-requests/SKILL.md) skill, also side remarks and "later". Before a final report, compare it with their message line by line and name what isn't done. After a chat reset, read that list first.
+
+When the director rejects or corrects something, turn it into a rule for all similar work with the [feedback-to-rules](.agents/skills/feedback-to-rules/SKILL.md) skill, in the same turn. Before you show new work, run the checks for its area in docs/director-rules.md. A fault they already named once must not reach them again.
 
 Before the first edit, name the skill for this kind of work and use what it says already exists: an approved clip, effect, screen or tool. If you can't use it, say so before you build a replacement.
 
@@ -221,6 +233,7 @@ def documents(name, answers, plans):
     return {
         "docs/ui-style-guide.md": UI_GUIDE,
         "docs/requests.md": REQUESTS,
+        "docs/director-rules.md": RULES,
         "docs/gdd.md": gdd(name, answers, plans),
         "docs/preproduction.md": "# "
         + M0

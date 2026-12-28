@@ -48,6 +48,14 @@
     "check": "Pick a message with four wishes from last week. Can you find all four in the list, each with a state that is true today?"
   },
   {
+    "name": "feedback-to-rules",
+    "title": "Say it once",
+    "category": "Direction",
+    "description": "Turn the director's feedback into a rule for all similar work, with a measurement or a comparison picture that catches the fault before they see it again. Use when they reject or correct something, when a complaint comes back, before you show new work of the same kind, and to clean up the rules.",
+    "prompt": "I keep telling you the feet slide. Make sure I never have to say it again.",
+    "check": "Run the new check on the version the director rejected. Does it fail there, and pass on one they approved?"
+  },
+  {
     "name": "animation-key-poses",
     "title": "Animation from key poses",
     "category": "Motion",

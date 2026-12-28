@@ -12,7 +12,7 @@ Chats get long, summarised and restarted. A wish that only exists in a chat will
 Do this before you start working on a message:
 
 1. Split the message into single wishes. "Fix the cape, and later we need a map" is two lines. Side remarks, "also", "later", "would be cool" and playtest notes count.
-2. Add each one in the director's own words, shortened but not reinterpreted. If it repeats an older line, add "asked again" with the date there and move it up. It counts as urgent now.
+2. Add each one in the director's own words, shortened but not reinterpreted. If it repeats an older line, add "asked again" with the date there and move it up. It counts as urgent now, and a fault that came back also needs a rule with a check (feedback-to-rules skill).
 3. A question is not a wish. A decision goes to docs/decisions.md.
 4. In your first reply, name what you noted in one sentence, so a misunderstanding shows right away.
 
