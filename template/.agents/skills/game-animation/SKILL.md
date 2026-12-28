@@ -50,3 +50,7 @@ For [root motion](https://dev.epicgames.com/documentation/en-us/unreal-engine/ro
 ## Return a verdict
 
 Repeat the failing interval with one changed variable and one adjacent control, such as a miss, blocked path or canceled attack. Add a different frame cadence for timing defects. Report the first divergent sample, measured drift or timing, player-visible change, remaining uncertainty and rollback. A smooth source preview leaves the final in-game blend unverified.
+
+For a new or reworked clip, add a blind check: a reviewer on another model sees it without a name, your notes or your grade, next to one good and one known bad clip. Look for the opposite fault too. Feet that never move in a guard or idle look as wrong as feet that slide.
+
+If no available clip fits the move, stop repairing the wrong one and create it with animation-key-poses.

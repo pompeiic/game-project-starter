@@ -17,6 +17,8 @@ For generated references, use an adult performer in contrasting fitted training 
 
 Before a paid batch, check the endpoint, price, allowed content and authorized total. Record the input parameters and reserve each take before submission. Resume by request ID. Reconcile ambiguous requests with the provider before retrying. Keep keys, signed URLs and weights out of the project and review archive.
 
+Text-to-motion output is a rough take. It suits rhythm and block-outs. Clean its feet and hands like a capture, and measure the worst foot slide before and after. When a move depends on a weapon, fingers or an exact hold, use animation-key-poses instead.
+
 ## Isolate capture errors
 
 - Keep original video, frame rate, raw world joints, joint names, parent table, bind transforms and units. Treat automatic contact correction as a separate derivative.
