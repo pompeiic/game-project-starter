@@ -8,8 +8,6 @@ Use these links for discovery. Verify the source, current terms and engine compa
 | Character and hands | character-motion-capture | [Humanoit](https://github.com/azakhary/humanoit) | Fit body, clothing and hair. Check terms for each downloaded body or rig separately from the editor code. |
 | Character and hands | animation-biomechanics | [Mesh2Motion](https://mesh2motion.org/) | Test a quick rig on a proxy and check joint axes, twist and root scale before weighting final art. |
 | Character and hands | animation-biomechanics | [SkinTokens](https://github.com/VAST-AI-Research/SkinTokens) | Compare a predicted rig against a known deformation test. Record model and input terms before running. |
-| Character and hands | animation-key-poses | [Cascadeur](https://cascadeur.com/plans) | Pose one difficult weapon move and compare grade, rounds and time with the current route. Check export and revenue terms of the plan first. |
-| Character and hands | animation-key-poses | [JAKL Studios - agent posing test](https://www.youtube.com/watch?v=yJ5iAbx1S-g) | Watch the rifle and boxing guard fixes, then grade one of your clips blind. The scores in the video are the makers' own. |
 | Art and materials | asset-pipeline | [Poly Haven](https://polyhaven.com/) | Use one neutral HDRI to compare roughness across variants. Keep exposure and camera fixed. |
 | Art and materials | asset-pipeline | [ambientCG](https://ambientcg.com/) | Compare measured surface scale and normal orientation under grazing light. Pack masks for the target shader. |
 | Art and materials | asset-pipeline | [Material Maker](https://www.materialmaker.org/) | Keep the graph and seed with exported maps. Check tiling at camera distance. |

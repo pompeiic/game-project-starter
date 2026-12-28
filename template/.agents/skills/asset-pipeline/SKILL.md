@@ -39,7 +39,7 @@ For buildings, props and other hard-surface models with a consistent style, cons
 Use motion capture as the starting point for character animation. Define the gameplay action, contact poses and timing first. Capture a clear full-body take with permission, or use approved generated reference footage. Keep the original video and raw capture alongside the editable clip.
 
 1. Extract motion with [RGBMocap](https://github.com/toyxyz/toyxyz_RGBMocap) or the project's existing capture tool. Try one short representative clip before processing a set.
-2. Clean up jitter, foot sliding, hand contacts and root motion before retargeting. Use the existing animation editor or [Cascadeur](https://cascadeur.com/) when manual correction is needed. Compare the result against the source footage.
+2. Clean up jitter, foot sliding, hand contacts and root motion before retargeting. Use the existing animation editor when manual correction is needed. Compare the result against the source footage.
 3. Retarget to the game rig and check scale, facing, contact timing and transitions in the engine. Keep locomotion on the base layer and use bone masks for upper-body actions such as aiming or carrying. For Unreal teams evaluating this pattern, [GASPALS](https://github.com/PolygonHive/GASPALS) is a reference implementation.
 4. Review the clip at gameplay speed from the player camera. Check that layered movement preserves foot planting and prop alignment. Save a short in-engine clip for review.
 

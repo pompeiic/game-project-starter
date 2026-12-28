@@ -59,7 +59,7 @@
     "name": "animation-key-poses",
     "title": "Animation from key poses",
     "category": "Motion",
-    "description": "Create a new character clip or move set from key poses when no suitable clip exists, with an agent posing the rig in Cascadeur, Blender or a script. Use for signature attacks, weapon moves, climbing, gestures and full-body actions with exact contacts. Use character-motion-capture for footage and game-animation for faults in the running game.",
+    "description": "Create a new character clip or move set from key poses when no suitable clip exists, with an agent posing the rig in Blender or a script. Use for signature attacks, weapon moves, climbing, gestures and full-body actions with exact contacts. Use character-motion-capture for footage and game-animation for faults in the running game.",
     "prompt": "Our hammer hero needs an overhead slam of his own. No pack has one that fits. Make it and show me the poses first.",
     "check": "Without sound or effects, can someone who hasn't read the brief name the move and point at the frame of the blow?"
   },

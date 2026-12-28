@@ -1,6 +1,6 @@
 ---
 name: animation-key-poses
-description: Create a new character clip or move set from key poses when no suitable clip exists, with an agent posing the rig in Cascadeur, Blender or a script. Use for signature attacks, weapon moves, climbing, gestures and full-body actions with exact contacts. Use character-motion-capture for footage and game-animation for faults in the running game.
+description: Create a new character clip or move set from key poses when no suitable clip exists, with an agent posing the rig in Blender or a script. Use for signature attacks, weapon moves, climbing, gestures and full-body actions with exact contacts. Use character-motion-capture for footage and game-animation for faults in the running game.
 ---
 
 # Animation from key poses
@@ -43,6 +43,8 @@ Then time it. The accent lands on one key, and effects, sound and damage belong 
 - Step in order: shift the weight, lift the heel, travel on an arc, land, settle.
 - For a held object, solve one transform for both hands. If a rifle or haft passes through the head, move the head and keep the object in its anchor.
 - Add breath, delay and recoil as a separate layer with a strength and an off switch.
+- Don't repose the arms of a real take when they carry the action. In a throw or a blow the hips, chest and arms move as one, so new arms on the old body look detached. A director called such a repair much worse than the untouched take, although elbow speed, hand speed and chest turn all measured fine. Choose another performance with the right action instead, and keep local fixes to small things such as a hand contact or a finger pose.
+- If you replace part of a take, check that the left shoulder is still on the left and compare the chest's turn against the hips with the original. Look at the chest full size.
 
 A physics or auto-posing pass comes after the poses. Compare the contact key before and after it, since it can move a hand off its target.
 
@@ -70,19 +72,3 @@ The agent that made a clip grades it too kindly. Give clips without names, notes
 Export at the project's rate on the exact skeleton. Decide once who moves the character: the clip through root motion, or the game through an in-place clip. In Unreal check Enable Root Motion on the imported sequence, because an FBX import leaves it off. Keep the previous set playable and switch whole sets, never a mix.
 
 A good clip can still fail in play. Test start, cancel, hit in mid-move, turning and the link to the next move with the game-animation skill. For tuning, offer speed as a live slider and save the chosen value to the project.
-
-## Cascadeur as a posing tool
-
-[Cascadeur](https://cascadeur.com/help/category/327) fills in the body from a few control points and has a local MCP server (Scripts, MCP), so an agent can pose, run the physics tools and look at the result. Before you suggest it:
-
-- The free plan has no FBX export and no commercial use. The Indie plan has a revenue limit. Check the [current plans](https://cascadeur.com/plans) and let the director buy.
-- Work on a copy of the scene. Start Cascadeur with the environment variable CASCADEUR_MCP_AUTOSTART=1 to have the server ready, read its built-in guide first, and stop the server afterwards, because it can run scripts on this PC.
-- Build every version from the untouched rig, since corrections such as closing a fist add up on a posed one. Don't close scene tabs from a script. In 2026.3.2 the app crashed when a script did that and went on editing.
-- Don't repose the arms of a real take when they carry the action. In a throw or a blow the hips, chest and arms move as one, so new arms on the old body look detached. A director called such a repair much worse than the untouched take, although elbow speed, hand speed and chest turn all measured fine. Choose another performance with the right action instead, and keep local fixes to small things such as a hand contact or a finger pose.
-- In 2026.3.2 frames imported from FBX accept a script's pose once and then ignore it without an error. Pose the changed part on a clean rig, one frame per command, and blend its bone rotations into the take. After every write compare a hand with its target.
-- Check that the left shoulder is still on the left and compare the chest's turn against the hips with the original. A small picture hides both faults, so look at the chest full size.
-- Lock hips, neck, gaze, hands and feet at each key and let the tool solve the rest. Then measure arm and leg extension, and how far each planted foot moves between keys.
-- Export the joints and the model as separate FBX files and compare a few bones with the scene. In Blender the skin may need the armature's rotation before it fits.
-- Try one difficult clip first and compare it with your current route: grade, rounds and time. Keep the tool only if it wins.
-
-[JAKL Studios' 150 clip test](https://www.youtube.com/watch?v=yJ5iAbx1S-g) shows what to expect. By their own grading 114 clips passed the first round and all passed after repairs and a few full rebuilds. None of the dances reached their top grade. Single clips were tested there, not transitions in a fight.
