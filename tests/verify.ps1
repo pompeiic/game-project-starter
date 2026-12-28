@@ -40,7 +40,7 @@ try {
     try { & (Join-Path $kit 'start.ps1') -Destination $project -PrivateGitHub -WhatIf }
     catch { $blocked=$_.Exception.Message -like '*empty project folder*' }
     if (!$blocked) {throw 'Expected existing folder protection'}
-    foreach ($doc in 'gdd','preproduction','references','ui-style-guide') {
+    foreach ($doc in 'gdd','preproduction','references','ui-style-guide','requests') {
         if (!(Test-Path "$project\docs\$doc.md")) {throw "Missing $doc"}
     }
     if ((Get-Command git.exe -ErrorAction SilentlyContinue) -and !(Test-Path "$project\.git")) {throw 'No local repository'}
@@ -116,6 +116,12 @@ try {
     $digest=Join-Path $kit 'template\.agents\skills\playtest-triage\scripts\feedback_digest.py'
     $selfTest=& $uv run --no-project --python 3.12 python -B $digest --self-test
     if ($LASTEXITCODE -or ($selfTest -join "`n") -notmatch 'PASS') {throw 'feedback_digest self-test failed'}
+    foreach ($tool in 'director-requests\scripts\requests.py','game-ui-ux\scripts\check_icons.py') {
+        $toolTest=& $uv run --no-project --python 3.12 python -B (Join-Path $project ".agents\skills\$tool") --self-test
+        if ($LASTEXITCODE -or ($toolTest -join "`n") -notmatch 'PASS') {throw "$tool self-test failed"}
+    }
+    & $uv run --no-project --python 3.12 python -B (Join-Path $project '.agents\skills\director-requests\scripts\requests.py') (Join-Path $project 'docs\requests.md')
+    if ($LASTEXITCODE) {throw 'The empty request list is invalid'}
     # Studio Desk reads a report written in the plugin's layout.
     $deskRoot=Join-Path $testRoot 'desk reports'
     $readBack=@'

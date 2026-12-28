@@ -43,7 +43,7 @@ Your call: <one decision, with your recommendation>
 
 ## Afterwards
 
-Notes written in the game are the answer. Read all of them with their screenshots, group them, and say in a short list what you will change before you start. Come back with the same list and what happened to each point, including the ones you didn't do.
+Notes written in the game are the answer. Read all of them with their screenshots, group them, and say in a short list what you will change before you start. Come back with the same list and what happened to each point, including the ones you didn't do. Keep every point in docs/requests.md until then (director-requests skill).
 
 When the director says the same thing a second time, the last fix missed. Stop, say in one sentence what you now think they mean, show the current state next to what they asked for, and only then change it.
 

@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+from datetime import date
 from pathlib import Path
 
 from flask import abort, jsonify, request
@@ -76,6 +77,40 @@ def version(root, since=""):
     }
 
 
+WISHES = "docs/requests.md"
+
+
+def wishes(root):
+    """The director's open wishes from docs/requests.md, oldest first. None without a list."""
+    try:
+        text = (Path(root) / WISHES).read_text("utf-8-sig", errors="replace")
+    except OSError:
+        return None
+    rows = []
+    for line in text.splitlines():
+        if not re.match(r"\|\s*\d+\s*\|", line):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 5 or cells[3].lower() in ("done", "dropped"):
+            continue
+        try:
+            days = max(0, (date.today() - date.fromisoformat(cells[1])).days)
+        except ValueError:
+            days = 0
+        rows.append(
+            {
+                "wish": cells[2][:200],
+                "state": cells[3][:20],
+                "note": cells[4][:200],
+                "days": days,
+                "again": "asked again" in line.lower(),
+            }
+        )
+    # Ready to try first, then what you asked twice, then the longest wait.
+    rows.sort(key=lambda r: (r["state"].lower() != "try it", not r["again"], -r["days"]))
+    return {"open": len(rows), "rows": rows[:8], "file": WISHES}
+
+
 def health(root):
     """Problems a director should hear about before they cost work, in plain words."""
     root, found = Path(root), []
@@ -124,6 +159,21 @@ def health(root):
     return found
 
 
+def missing_list(p):
+    """A project with a coordinator needs a list of wishes, or they stay buried in chats."""
+    if not p.get("coordinator") or (Path(p["path"]) / WISHES).is_file():
+        return []
+    return [
+        {
+            "kind": "wishes",
+            "text": "There is no list of your wishes. What you ask for only lives in the chats and can get lost.",
+            "ask": "Start docs/requests.md with the director-requests skill. Read my own messages from "
+            "the last two weeks in all chats of this project, collect every wish, check each one "
+            "in the game and show me the ones that were never finished.",
+        }
+    ]
+
+
 def attach(app, get, check, field, lock, save):
     @app.get("/api/<pid>/today")
     def today(pid):
@@ -135,7 +185,8 @@ def attach(app, get, check, field, lock, save):
             last=played.get("file", ""),
             played=played.get("date", ""),
             version=version(p["path"], played.get("sha", "")),
-            health=health(p["path"]),
+            health=health(p["path"]) + missing_list(p),
+            wishes=wishes(p["path"]),
         )
 
     @app.post("/api/<pid>/play")

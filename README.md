@@ -1,6 +1,6 @@
 # Make your game with AI agents
 
-You describe what you want and play the results. Agents write the code, build the art and test it. This kit sets up a Windows PC, gives the agents 36 game development skills and comes with Studio Desk, a local app where you play, look and decide.
+You describe what you want and play the results. Agents write the code, build the art and test it. This kit sets up a Windows PC, gives the agents 37 game development skills and comes with Studio Desk, a local app where you play, look and decide.
 
 ![Studio Desk: play the newest version, see what needs you, write what should happen next](docs/studio-desk-today.png)
 
@@ -14,11 +14,11 @@ Step 3 needs [T3 Code](https://github.com/pingdotgg/t3code) with your project fo
 
 **A normal day:** press Play. Write notes in the game when something bothers you. Tell the coordinator what comes next. Look at the results and say yes or no.
 
-Agents only know what you agreed on if it is written down and short. Two skills take care of what usually goes wrong: [playtest-handoff](template/.agents/skills/playtest-handoff/SKILL.md) makes agents tell you how to start a version, what to look at and what is missing. [project-rules](template/.agents/skills/project-rules/SKILL.md) keeps the project's instructions short enough to be read.
+Agents only know what you agreed on if it is written down and short. Three skills take care of what usually goes wrong: [director-requests](template/.agents/skills/director-requests/SKILL.md) keeps every wish in one list until it is done. [playtest-handoff](template/.agents/skills/playtest-handoff/SKILL.md) makes agents tell you how to start a version, what to look at and what is missing. [project-rules](template/.agents/skills/project-rules/SKILL.md) keeps the project's instructions short enough to be read.
 
 # For developers
 
-[Explore all 36 skills](https://pompeiic.github.io/game-project-starter/#skills) | [Playtest field guide](https://pompeiic.github.io/game-project-starter/#field-guide) | [VFX workflow](#gameplay-vfx-workflow) | [Review examples and sources](SKILLS.md)
+[Explore all 37 skills](https://pompeiic.github.io/game-project-starter/#skills) | [Playtest field guide](https://pompeiic.github.io/game-project-starter/#field-guide) | [VFX workflow](#gameplay-vfx-workflow) | [Review examples and sources](SKILLS.md)
 
 Select one skill in a downloaded copy of the starter. For Claude Code, change `.agents` to `.claude`. Existing files are preserved. Add `-WhatIf` to preview.
 
@@ -124,7 +124,7 @@ If local scripts are disabled, review them first. For a single invocation use `p
 
 - **Install** uses [WinGet](https://aka.ms/getwinget) to install missing entries from programs.json. Review vendor agreements and elevation prompts. Installs Git, LFS, GitHub CLI, uv, Python 3.12, FFmpeg, Blender 5.1.1, Visual Studio 2026 Community with game development C++ and Windows SDK, Epic Games Launcher, Steam, SteamCMD, Codex CLI, Claude Code and T3 Code. A compatible existing application may be reused. It does not upgrade existing software. Restart the shell after new tools change PATH and rerun the check. For existing Visual Studio installations use Modify for missing workloads. Verify your eligibility for Community or supply a licensed installation.
 - **Unreal Engine** is a separate Epic download. Sign in, open Unreal Engine → Library, install 5.8 and refresh Fab Library. Supply -EnginePath for a custom engine location. Game assets, private repositories, Unreal plugins, local MCP endpoints and distribution credentials belong to the individual project. This starter never copies them.
-- **Project** with -Install adds AGENTS.md, decision and verification templates, PR template, Git defaults and 36 skills including [unreal-regression](template/.agents/skills/unreal-regression/SKILL.md) for focused Unreal tests, game-coordinator for automatic lead assignment, game-ui-ux for concept reviews and style guides, dev-journal for the illustrated development story and disk-cleanup for a daily cleanup of old workspaces and builds on each machine under .agents/skills and .claude/skills. Existing files are preserved. For template-only use .\start.ps1 -Destination 'D:\Projects\Example'. For personal skills use .\start.ps1 -SkillsOnly -Destination "$HOME\.codex\skills". Restart the client to discover new skills. New Unreal projects also get the PlaytestFeedback plugin (in-game report with screenshots, log and performance; local first).
+- **Project** with -Install adds AGENTS.md, decision and verification templates, PR template, Git defaults and 37 skills including [unreal-regression](template/.agents/skills/unreal-regression/SKILL.md) for focused Unreal tests, game-coordinator for automatic lead assignment, game-ui-ux for concept reviews and style guides, dev-journal for the illustrated development story and disk-cleanup for a daily cleanup of old workspaces and builds on each machine under .agents/skills and .claude/skills. Existing files are preserved. For template-only use .\start.ps1 -Destination 'D:\Projects\Example'. For personal skills use .\start.ps1 -SkillsOnly -Destination "$HOME\.codex\skills". Restart the client to discover new skills. New Unreal projects also get the PlaytestFeedback plugin (in-game report with screenshots, log and performance; local first).
 - **FabCatalogue** exports a searchable HTML and CSV under %LOCALAPPDATA%\ProjectStarter\library from the local Epic v2 library snapshot. This is private user data. The index may lag the online account. Missing, paid, free, installed and licensed-for-redistribution are different states.
 - **Backend and releases** remain separate. The game uses Supabase via HTTPS and fetches the signed Sentry CLI through its own symbol upload script. No migration, release, upload, paid generation or public hosting runs during setup.
 

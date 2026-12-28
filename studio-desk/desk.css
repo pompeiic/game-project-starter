@@ -122,3 +122,5 @@ body:has(#channel.viewingImage){overflow:hidden}
 .asked .doneWhen{margin-top:14px}
 .stepList{display:grid;gap:4px;justify-items:start;margin:4px 0 12px;font-size:13px}
 .stepList button{text-align:left;white-space:normal;justify-content:start}
+#wishes:empty{display:none}
+#wishes .plain{padding:0 0 13px}

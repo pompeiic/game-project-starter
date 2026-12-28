@@ -41,6 +41,12 @@ For each card, name an owner, dependencies, expected player-visible result and v
 
 Use the game-ui-ux skill from the first UI brief through implementation and review. Read the local .agents/skills/game-ui-ux/SKILL.md or .claude/skills/game-ui-ux/SKILL.md. Apply it to UI v1 even when the request only says to build the menu or HUD. Follow docs/ui-style-guide.md and check the running build before presenting the first playable UI.
 
+## Nothing gets lost
+
+Before you work on a message from the director, put every wish in it into docs/requests.md with the [director-requests](.agents/skills/director-requests/SKILL.md) skill, also side remarks and "later". Before a final report, compare it with their message line by line and name what isn't done. After a chat reset, read that list first.
+
+Before the first edit, name the skill for this kind of work and use what it says already exists: an approved clip, effect, screen or tool. If you can't use it, say so before you build a replacement.
+
 ## Handing over to the director
 
 The director judges the game by playing it and may not program. Use the [playtest-handoff](.agents/skills/playtest-handoff/SKILL.md) skill whenever something is ready: how to start it, at most three things to look at, what isn't in yet. Start it the way they will before you call it ready. Keep `Play.cmd` in this folder starting the newest version. Only results they can see or play go to their review; steps stay with the coordinator.

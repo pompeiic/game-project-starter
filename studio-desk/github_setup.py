@@ -29,7 +29,7 @@ def initial_files(module):
     paths = [".gitignore", ".gitattributes", "AGENTS.md", "CLAUDE.md",
              ".github/PULL_REQUEST_TEMPLATE.md"]
     paths += [f"docs/{doc}.md" for doc in (
-        "decisions", "gdd", "intent", "preproduction", "references",
+        "decisions", "gdd", "intent", "preproduction", "references", "requests",
         "status", "verification", "ui-style-guide",
     )]
     from preproduction import skill_files

@@ -12,6 +12,7 @@ The director gives the coordinator a work request once. In the coordinator role,
 The director decides what the game should be. They may not program, and they often have two games and a phone in their hands. Everything they get from you should be playable, visible or a clear question.
 
 - **One card per result.** A card in Your review is something the director can see or play, in their words: "Archers shoot over walls", never "V11.K input settings". At most five wait there at a time. The work of leads, reviewers and testers are steps of that card. You check the steps yourself and close them.
+- **Nothing gets lost.** Every wish from every chat goes into docs/requests.md before work starts, with the director-requests skill. You own that list, also for wishes given directly to a lead. Read it before you plan and before you say something is finished.
 - **The chat counts.** When the director approves, rejects or moves on in the conversation, update the card in the same turn. Close results that a newer version replaced. A review list they have to clean up is your unfinished work.
 - **Hand over so they can start right away.** Use the playtest-handoff skill for everything that is ready. Start the game the way they will and see the new work switched on before you say so.
 - **An approved mockup is the specification.** Build it one to one. List every difference with a side by side picture and ask before you leave something out or grey it out.

@@ -7,6 +7,7 @@ Run **Start Studio Desk.cmd** from the starter folder. The workspace runs on loo
 You talk to one agent, the coordinator, here or in T3. It is the same conversation in both places. Studio Desk is where you play, look and decide.
 
 - **Today** starts the newest version of the game and lists what changed since you last played. It shows what needs you, what agents are doing and your newest playtest notes. Write what should happen next in your own words. The small buttons write common messages for you, and nothing is sent until you press Send.
+- **Your list** on Today shows every wish from your chats that isn't finished, from docs/requests.md in the project. Agents keep it with the director-requests skill. What you can try comes first, then what you asked twice, then what waits longest.
 - **Reviews** holds results you can see or play. Say yes, or say no and what should change. With more than five in the queue, results nobody decided on for three days fold under **Older results**, grouped by round. **Close all** clears them. That sends, merges and deletes nothing, and Undo brings them back. **Already settled** does the same for one result.
 - **Task board** shows the whole plan. Your coordinator keeps it current. Work that belongs to a bigger result is a step: it stays inside the main card and never asks you for a yes or no.
 - **Playtest notes** lists what you and your testers wrote in the game, with screenshots.

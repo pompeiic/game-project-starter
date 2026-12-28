@@ -15,9 +15,14 @@ Field check: Without sound or effects, can someone who hasn't read the brief nam
 |---|---|
 | A clip you own already has the right weight and intent | That clip. Keep its motion, correct locally and compare with the original. |
 | Loose rhythm without exact contacts: dance, idle chatter, a rough block-out | Generated or captured motion, then a cleanup pass for feet and hands |
-| Two hands on one object, a ledge, a throw, a signature move | Key poses |
+| A blow, throw or signature move, and real footage or a similar clip exists | That performance as the source, with key poses only for the parts that differ |
+| Exact holds, ledges, tools or a move nobody has recorded | Key poses in a posing tool with balance and physics help |
 
 Say which route you chose and why. Generated motion tends to fail at weapons, fingers and contacts, so don't spend a day repairing it there.
+
+Don't type joint angles into a script and call it a move set. A director rejected 28 clips made that way, although every one passed the joint, foot and timing checks. They had no weight shift, no small overlaps and no intent, because nobody had performed them. "Completely new" from a director means a new look, not "without a source performance". Ask before you give up the source.
+
+Make one clip first and get a yes before the second. Let the director choose between two or three source takes when you can.
 
 ## Block the performance
 

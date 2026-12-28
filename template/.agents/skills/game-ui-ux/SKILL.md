@@ -23,6 +23,40 @@ Derive the visual identity from the world, camera and audience. Choose a focal p
 
 Complete docs/ui-style-guide.md with the selected references, annotated screen composition, semantic colors and contrast, type scale, spacing, safe areas, component states, icon and input glyph rules, transition timings, reduced motion and concrete mappings to engine widgets or styles. Document how dense content and translated labels reflow. Use the same components in menus, overlays and HUD.
 
+## One design language on one page
+
+A game looks inconsistent when every screen invents its own answer. Before the second screen, fill docs/ui-style-guide.md and keep it on one page, under 8 KB:
+
+- **Idea.** One sentence about what the interface is made of in this world, such as "ink on field maps" or "brass and dark oak". Every frame, icon and sound can be tested against it.
+- **Tokens.** One value per role: colours, text sizes, spacing steps, corner, line, icon style, motion times. They live once in code, in a style class or data asset. Screens use the names and never type a number or a colour.
+- **Parts.** Button, tile, panel, list row, tooltip, tab, bar, dialog and notice, each with its states. A new screen is assembled from them. A missing part is added to the set first.
+- **Never.** Three to five things this game doesn't do.
+
+Replace a rule when it changes. Two golds, two canvas sizes or an "earlier design" chapter in the same guide mean there is no guide. Notes about one screen go to docs/ui/<screen>.md. When a project already has several languages, list the differences with pictures, let the director pick one, and move the screens over one at a time, starting with the one seen most.
+
+## Sharp and well sized from the first version
+
+First versions often look like a blown-up website: huge headings, soft icons, few things on screen. Prevent it with numbers.
+
+Start with these sizes at 1920 x 1080 for a desk. A couch or handheld needs its own larger set.
+
+| Role | Size |
+|---|---|
+| Page title, once per screen | 28 to 36 |
+| Panel title or selected item | 20 to 24 |
+| Main button, important value | 18 to 20 |
+| Reading text | 16 to 18 |
+| Hints, units, keys | 14 to 15 |
+
+- Use at most five sizes. Only a title screen or a result may go larger. If a screen feels empty, show something useful or leave it calm, but don't enlarge the text.
+- Take a screenshot of a shipped game in the same genre at the same resolution and compare letter height, row height and items per screen side by side. Do this before you show the first version.
+- Set the reference resolution and the scaling curve once and test for double scaling. Text that is right at 1080p and huge at 1440p was scaled twice.
+- Every picture needs at least twice the pixels it is drawn at on 1080p, because 4K doubles it. Never enlarge one. List them and run scripts/check_icons.py from this skill's folder.
+- Draw simple symbols as vectors. Make painted icons as one set with the same light, line, padding and background, and judge them at their real size, since fine detail turns to mush at 40 pixels.
+- In Unreal give UI textures the UserInterface2D compression and the UI texture group, with mipmaps where one picture is drawn much smaller. Capture in the running game at native size. Editor previews and scaled screenshots look soft by themselves.
+
+Before the director sees it, capture 1080p and 4K, cut out one icon, one heading and one row at 100 percent, and fix what is soft, oversized or doesn't match the page. Show the screen beside the reference and the last approved screen.
+
 ## Compare a transition in context
 
 Find two [OpenGame UI](https://opengame.io/gui) clips for the same task and input device. Sketch the starting focus, action, feedback and return destination. Borrow a behaviour to test with original assets. Record why the other approach would fail here.

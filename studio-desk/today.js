@@ -142,6 +142,13 @@ function playCard(d) {
 
 const healthList = rows => rows.map(x => '<div class="health"><p>' + esc(x.text) + '</p>' + (p.mobile ? '' : '<button data-ask="' + esc(x.ask) + '">Ask to fix it</button>') + '</div>').join('')
 
+// Everything you asked for that isn't finished, from docs/requests.md.
+function wishList(w) {
+    if (!w) return ''
+    const row = x => '<div class="workRow"><div>' + esc(x.wish) + '<p>' + esc([x.state, x.again && 'asked again', x.days > 1 && x.days + ' days ago', x.note].filter(Boolean).join(' · ')) + '</p></div></div>'
+    return '<h2>Your list · ' + w.open + ' open</h2><div class="queue">' + (w.rows.map(row).join('') || '<p class="calm">Everything you asked for is done.</p>') + (w.rows.length ? '<button class="plain" data-a="evidence" data-id="' + esc(w.file) + '">' + (w.open > w.rows.length ? 'All ' + w.open + ' →' : 'Open the list →') + '</button>' : '') + '</div>'
+}
+
 function updateCounts() {
     if ($('#needsYou')) $('#needsYou').innerHTML = needsYou()
     if ($('#workingNow')) $('#workingNow').innerHTML = workingItems()
@@ -159,7 +166,7 @@ async function home() {
     page.innerHTML = '<div class="overview today">' + head(p.name, '', t3) +
         '<div class="todayGrid"><div><section class="todayBox play" id="playCard">' + playCard(null) + '</section>' +
         '<section><h2>Needs you</h2><div class="queue" id="needsYou">' + needsYou() + '</div></section>' +
-        '<section><h2>Happening now</h2><div class="queue" id="workingNow">' + workingItems() + '</div></section></div>' +
+        '<section id="wishes"></section><section><h2>Happening now</h2><div class="queue" id="workingNow">' + workingItems() + '</div></section></div>' +
         '<div>' + compose + '<section class="todayBox" id="latest" aria-live="polite"><h2>Playtest notes</h2><p>Checking…</p></section><div id="health"></div></div></div>' +
         '<div class="todayFoot"><button class="plain" id="startGuide">Show me around</button>' + (p.mobile ? '' : '<button class="plain" id="unrealSetup">Unreal setup</button>') +
         '<details><summary>Use it on your phone</summary><p>' + (p.deviceUrl ? 'Connect Tailscale with the PC owner’s account, open <a href="' + esc(p.deviceUrl) + '">' + esc(p.deviceUrl) + '</a> and add it to your home screen.' : 'See “Optional private phone companion” in the Studio Desk guide.') + '</p></details></div></div>'
@@ -172,6 +179,7 @@ async function home() {
         todayData = d
         $('#playCard').innerHTML = playCard(d)
         $('#health').innerHTML = healthList(d.health)
+        $('#wishes').innerHTML = wishList(d.wishes)
         if ($('#playNow')) $('#playNow').onclick = async e => {
             const b = e.currentTarget
             b.disabled = true

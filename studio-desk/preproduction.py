@@ -28,25 +28,50 @@ def skill_files():
     }
 
 
-UI_GUIDE = """# UI direction and first playable review
+UI_GUIDE = """# UI language
 
-Start with the game-ui-ux skill. The UX owner develops this guide with the director from the GDD and the chosen concept. Capture implementation decisions as the design evolves.
+Keep this on one page, under 8 KB. One value per role. Replace a rule when it changes. Notes about one screen go to docs/ui/. Use the game-ui-ux skill to fill it.
 
-## Player journey and scope
+## Idea
 
-Describe the launch, first choice, signature interaction, busiest HUD state, pause and recovery. Identify the target devices, viewing distance and smallest supported layout. Record the approved scope and open assumptions.
+One sentence: what is the interface made of in this world? Then the reference screens with what we take from each, and the approved screen all others are compared with.
 
-## Art direction and components
+## Tokens
 
-Compare the directions using the same player task. Record the director choice, reference rights and rationale. Annotate the hierarchy, background treatment, iconography, type, color roles, spacing, safe areas, feedback and motion. Map each reusable component and state to its engine implementation.
+Where they live in code: to decide. Sizes are for 1920 x 1080 on a desk.
 
-## Interaction and settings
+| Role | Value |
+|---|---|
+| Page title / panel title / button / text / hint | 32 / 22 / 19 / 17 / 15 |
+| Heading font / text font / number font | |
+| Background / panel / line | |
+| Text / quiet text | |
+| Action / selected / danger / good | |
+| Spacing steps | 4, 8, 16, 24 |
+| Corner / line width / icon sizes | |
+| Hover / press / page change | 0.1 s / at once / 0.2 s |
 
-Map each action across target devices. Document initial focus, back behavior, input changes and alternatives to dragging. For each supported setting record its default, range, runtime effect, save location, reset behavior and verification after restart. Identify unsupported features explicitly.
+## Parts
 
-## Review evidence
+Button, tile, panel, row, tooltip, tab, bar, dialog, notice. For each: a picture, its states and its name in code.
 
-Record actual results in docs/verification.md. Compare wide and constrained layouts. Include gameplay, settings and recovery, a before and after improvement, tested devices and remaining risks. Keep private captures local. Record approval in docs/decisions.md.
+## Never
+
+Three to five things this game doesn't do.
+
+## Devices
+
+Viewing distance, smallest screen, inputs, safe area, text scaling and reduced motion.
+"""
+
+REQUESTS = """# The director's list
+
+Every wish from the chats and playtests until it is done or dropped. How to keep it: the director-requests skill. States: Open, Working, Try it, Done, Dropped.
+
+Chats read up to: 2000-01-01 00:00
+
+| No | Asked | Wish | State | Where it stands |
+|---|---|---|---|---|
 """
 
 UI_V1 = (
@@ -92,7 +117,13 @@ STEPS = [
         "Write the player actions, expected results and failure criteria in docs/verification.md. Split M1 into ordered cards with owners and evidence. Review scope before implementation.",
     ),
 ]
-GUIDE = """## Handing over to the director
+GUIDE = """## Nothing gets lost
+
+Before you work on a message from the director, put every wish in it into docs/requests.md with the [director-requests](.agents/skills/director-requests/SKILL.md) skill, also side remarks and "later". Before a final report, compare it with their message line by line and name what isn't done. After a chat reset, read that list first.
+
+Before the first edit, name the skill for this kind of work and use what it says already exists: an approved clip, effect, screen or tool. If you can't use it, say so before you build a replacement.
+
+## Handing over to the director
 
 The director judges the game by playing it and may not program. Use the [playtest-handoff](.agents/skills/playtest-handoff/SKILL.md) skill whenever something is ready: how to start it, at most three things to look at, what isn't in yet. Start it the way they will before you call it ready. Keep `Play.cmd` in this folder starting the newest version. Only results they can see or play go to their review; steps stay with the coordinator.
 
@@ -189,6 +220,7 @@ def gdd(name, answers, plans):
 def documents(name, answers, plans):
     return {
         "docs/ui-style-guide.md": UI_GUIDE,
+        "docs/requests.md": REQUESTS,
         "docs/gdd.md": gdd(name, answers, plans),
         "docs/preproduction.md": "# "
         + M0

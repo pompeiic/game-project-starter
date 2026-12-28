@@ -40,6 +40,14 @@ window.starterSkills = [
     "check": "Start a new session and ask for the three rules that matter most for a change in one area. Does it name them without searching?"
   },
   {
+    "name": "director-requests",
+    "title": "The director's list",
+    "category": "Direction",
+    "description": "Keep every wish, complaint and decision from the director in one list until it is done or dropped, so nothing gets lost in a chat. Use on every message with a request, before every final report, when a chat is long, restarted or handed over, and when the director asks what is still open.",
+    "prompt": "What did I ask for that never got done?",
+    "check": "Pick a message with four wishes from last week. Can you find all four in the list, each with a state that is true today?"
+  },
+  {
     "name": "animation-key-poses",
     "title": "Animation from key poses",
     "category": "Motion",
