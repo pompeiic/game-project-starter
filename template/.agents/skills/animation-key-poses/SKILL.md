@@ -78,6 +78,9 @@ A good clip can still fail in play. Test start, cancel, hit in mid-move, turning
 - The free plan has no FBX export and no commercial use. The Indie plan has a revenue limit. Check the [current plans](https://cascadeur.com/plans) and let the director buy.
 - Work on a copy of the scene. Start Cascadeur with the environment variable CASCADEUR_MCP_AUTOSTART=1 to have the server ready, read its built-in guide first, and stop the server afterwards, because it can run scripts on this PC.
 - Build every version from the untouched rig, since corrections such as closing a fist add up on a posed one. Don't close scene tabs from a script. In 2026.3.2 the app crashed when a script did that and went on editing.
+- To change part of a real take, keep its hips, legs, trunk and head and pose only the limb that is wrong. Forcing a different spine onto its pelvis folds the chest. Place hands by angle and distance from the take's own shoulders, so they swing on an arc.
+- In 2026.3.2 frames imported from FBX accept a script's pose once and then ignore it without an error. Pose the changed part on a clean rig, one frame per command, and blend its bone rotations into the take. After every write compare a hand with its target.
+- Check that the left shoulder is still on the left and compare the chest's turn against the hips with the original. A small picture hides both faults, so look at the chest full size.
 - Lock hips, neck, gaze, hands and feet at each key and let the tool solve the rest. Then measure arm and leg extension, and how far each planted foot moves between keys.
 - Export the joints and the model as separate FBX files and compare a few bones with the scene. In Blender the skin may need the armature's rotation before it fits.
 - Try one difficult clip first and compare it with your current route: grade, rounds and time. Keep the tool only if it wins.
