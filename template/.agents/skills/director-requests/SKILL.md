@@ -16,6 +16,10 @@ Do this before you start working on a message:
 3. A question is not a wish. A decision goes to docs/decisions.md.
 4. In your first reply, name what you noted in one sentence, so a misunderstanding shows right away.
 
+Set "Chats read up to" to the time of the last message you worked through, in the PC's local time. Never set it ahead: Studio Desk compares it with the director's messages and names the ones that are missing. It can't see chats on other computers.
+
+The list says what was asked, the board says who does it. When work starts, name the card in "Where it stands", and close both together.
+
 A lead who gets a wish directly from the director adds it too, or sends it to the coordinator in the same turn. If several branches change the list, only the coordinator writes it.
 
 ```text

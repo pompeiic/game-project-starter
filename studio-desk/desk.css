@@ -124,3 +124,5 @@ body:has(#channel.viewingImage){overflow:hidden}
 .stepList button{text-align:left;white-space:normal;justify-content:start}
 #wishes:empty{display:none}
 #wishes .plain{padding:0 0 13px}
+#missed:empty{display:none}
+.health ul{margin:0 0 10px;padding-left:18px;font-size:13px;color:#e3cda9;display:grid;gap:4px}

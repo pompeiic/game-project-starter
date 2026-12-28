@@ -8,11 +8,14 @@ import os
 import re
 import shutil
 import subprocess
-from datetime import date
+import threading
+import time
+from datetime import date, datetime
 from pathlib import Path
 
 from flask import abort, jsonify, request
 
+import coord_t3
 import desk_tools as desk
 import quality
 
@@ -111,6 +114,66 @@ def wishes(root):
     return {"open": len(rows), "rows": rows[:8], "file": WISHES}
 
 
+# Agents get this long to write a new message into the list before it counts as missed.
+GRACE = 3600
+CHATS = 8
+_unread = {}
+_unread_lock = threading.Lock()
+
+
+def read_up_to(root):
+    """The moment up to which the chats are in the list, in this PC's local time. None if not given."""
+    try:
+        text = (Path(root) / WISHES).read_text("utf-8-sig", errors="replace")
+        found = re.search(r"^Chats read up to: (\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?", text, re.M)
+        return datetime.fromisoformat(found[1] + " " + (found[2] or "00:00")).timestamp()
+    except (OSError, TypeError, ValueError):
+        return None
+
+
+def _when(iso):
+    try:
+        return datetime.fromisoformat(str(iso).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return 0
+
+
+def missed(root, now=None):
+    """The director's own messages that are newer than the list, oldest first.
+
+    T3 marks who wrote a message. Agents' messages and answers to an agent's question don't
+    count. Only chats on this PC can be read, and T3 returns the latest part of each.
+    """
+    since, now = read_up_to(root), now or time.time()
+    if since is None:
+        return []
+    found = []
+    chats = [
+        r
+        for r in desk.threads(root)
+        if r.get("createdBy") != "agent"
+        and not r.get("parentThreadId")
+        and _when(r.get("updatedAt")) > since
+    ]
+    for r in chats[:CHATS]:
+        tid = desk.thread_id(r.get("link"))
+        if not tid:
+            continue
+        for m in coord_t3.projection(tid)["messages"]:
+            at = _when(m.get("createdAt"))
+            if (
+                m.get("role") == "user"
+                and m.get("createdBy") == "user"
+                and m.get("creationSource") in ("web", "mobile")
+                # The list only keeps minutes, so a message from the same minute is in it.
+                and since + 60 <= at <= now - GRACE
+                and not re.match(r"\s*/\w+", m.get("text") or "")
+            ):
+                text = " ".join((m.get("text") or "").split())
+                found.append({"at": m["createdAt"], "chat": r.get("title", ""), "text": text[:140] or "Files without text"})
+    return sorted(found, key=lambda x: x["at"])
+
+
 def health(root):
     """Problems a director should hear about before they cost work, in plain words."""
     root, found = Path(root), []
@@ -188,6 +251,24 @@ def attach(app, get, check, field, lock, save):
             health=health(p["path"]) + missing_list(p),
             wishes=wishes(p["path"]),
         )
+
+    @app.get("/api/<pid>/unread")
+    def unread(pid):
+        """Separate from Today, because reading the chats takes a moment."""
+        p = get(pid)
+        # Without a coordinator nobody keeps a list. The same answer serves every open page.
+        if not p.get("coordinator"):
+            return jsonify(count=0, rows=[])
+        key = (pid, read_up_to(p["path"]))
+        with _unread_lock:
+            old = _unread.get(pid)
+            if not old or old[0] != key or time.monotonic() - old[1] > 120:
+                try:
+                    rows = missed(p["path"])
+                except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, coord_t3.NativeError):
+                    return jsonify(count=0, rows=[], offline=True)
+                old = _unread[pid] = (key, time.monotonic(), rows)
+        return jsonify(count=len(old[2]), rows=old[2][:3])
 
     @app.post("/api/<pid>/play")
     def play(pid):

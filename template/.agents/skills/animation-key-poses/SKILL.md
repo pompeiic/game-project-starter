@@ -76,7 +76,10 @@ A good clip can still fail in play. Test start, cancel, hit in mid-move, turning
 [Cascadeur](https://cascadeur.com/help/category/327) fills in the body from a few control points and has a local MCP server (Scripts, MCP), so an agent can pose, run the physics tools and look at the result. Before you suggest it:
 
 - The free plan has no FBX export and no commercial use. The Indie plan has a revenue limit. Check the [current plans](https://cascadeur.com/plans) and let the director buy.
-- Work on a copy of the scene and stop the script server afterwards, because it can run scripts on this PC.
+- Work on a copy of the scene. Start Cascadeur with the environment variable CASCADEUR_MCP_AUTOSTART=1 to have the server ready, read its built-in guide first, and stop the server afterwards, because it can run scripts on this PC.
+- Build every version from the untouched rig, since corrections such as closing a fist add up on a posed one. Don't close scene tabs from a script. In 2026.3.2 the app crashed when a script did that and went on editing.
+- Lock hips, neck, gaze, hands and feet at each key and let the tool solve the rest. Then measure arm and leg extension, and how far each planted foot moves between keys.
+- Export the joints and the model as separate FBX files and compare a few bones with the scene. In Blender the skin may need the armature's rotation before it fits.
 - Try one difficult clip first and compare it with your current route: grade, rounds and time. Keep the tool only if it wins.
 
 [JAKL Studios' 150 clip test](https://www.youtube.com/watch?v=yJ5iAbx1S-g) shows what to expect. By their own grading 114 clips passed the first round and all passed after repairs and a few full rebuilds. None of the dances reached their top grade. Single clips were tested there, not transitions in a fight.

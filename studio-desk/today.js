@@ -149,6 +149,13 @@ function wishList(w) {
     return '<h2>Your list · ' + w.open + ' open</h2><div class="queue">' + (w.rows.map(row).join('') || '<p class="calm">Everything you asked for is done.</p>') + (w.rows.length ? '<button class="plain" data-a="evidence" data-id="' + esc(w.file) + '">' + (w.open > w.rows.length ? 'All ' + w.open + ' →' : 'Open the list →') + '</button>' : '') + '</div>'
 }
 
+// Messages you sent that nobody has put on the list yet.
+function missedList(d) {
+    if (!d.count) return ''
+    const ask = 'Some of my messages are not in docs/requests.md yet, the oldest from ' + when(d.rows[0].at) + ' in "' + d.rows[0].chat + '". Use the director-requests skill: read my own messages in all chats since then, add every wish, update "Chats read up to" and tell me what you added.'
+    return '<div class="health"><p>' + (d.count > 1 ? d.count + ' of your messages aren’t' : 'One of your messages isn’t') + ' on the list yet:</p><ul>' + d.rows.map(x => '<li>' + esc(x.text) + '</li>').join('') + '</ul>' + (p.mobile ? '' : '<button data-ask="' + esc(ask) + '">Ask to add them</button>') + '</div>'
+}
+
 function updateCounts() {
     if ($('#needsYou')) $('#needsYou').innerHTML = needsYou()
     if ($('#workingNow')) $('#workingNow').innerHTML = workingItems()
@@ -166,7 +173,7 @@ async function home() {
     page.innerHTML = '<div class="overview today">' + head(p.name, '', t3) +
         '<div class="todayGrid"><div><section class="todayBox play" id="playCard">' + playCard(null) + '</section>' +
         '<section><h2>Needs you</h2><div class="queue" id="needsYou">' + needsYou() + '</div></section>' +
-        '<section id="wishes"></section><section><h2>Happening now</h2><div class="queue" id="workingNow">' + workingItems() + '</div></section></div>' +
+        '<section id="wishes"></section><div id="missed"></div><section><h2>Happening now</h2><div class="queue" id="workingNow">' + workingItems() + '</div></section></div>' +
         '<div>' + compose + '<section class="todayBox" id="latest" aria-live="polite"><h2>Playtest notes</h2><p>Checking…</p></section><div id="health"></div></div></div>' +
         '<div class="todayFoot"><button class="plain" id="startGuide">Show me around</button>' + (p.mobile ? '' : '<button class="plain" id="unrealSetup">Unreal setup</button>') +
         '<details><summary>Use it on your phone</summary><p>' + (p.deviceUrl ? 'Connect Tailscale with the PC owner’s account, open <a href="' + esc(p.deviceUrl) + '">' + esc(p.deviceUrl) + '</a> and add it to your home screen.' : 'See “Optional private phone companion” in the Studio Desk guide.') + '</p></details></div></div>'
@@ -194,6 +201,7 @@ async function home() {
             }
         }
     })
+    api(url('/unread')).then(d => here() && ($('#missed').innerHTML = missedList(d))).catch(() => {})
     readToday().catch(e => here() && ($('#playCard').innerHTML = '<h2>Play the game</h2><p>' + esc(e.message) + '</p>'))
     try {
         await loadReports(true)

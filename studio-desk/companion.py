@@ -51,6 +51,7 @@ def allowed(req, config):
             "project",
             "agents",
             "today",
+            "unread",
             "picture",
             "document",
             "find",
