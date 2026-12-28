@@ -50,7 +50,7 @@ A physics or auto-posing pass comes after the poses. Compare the contact key bef
 
 Check every frame by script first: foot slide, bend direction, limb length, joint speed, hands against the object, and first and last pose against the stance. Take limits from good clips on the same skeleton. A new limit needs a reason.
 
-Then watch the clip at full speed from front, side and game camera, and give it one grade:
+Then watch the clip at full speed from front, side and game camera. Stills and measurements can't show whether it flows, so if you can't watch motion, say so and don't grade it. Put it next to the source take: if it isn't clearly better, keep the source. Otherwise give it one grade:
 
 - **Fail**: not recognizable
 - **Needs work**: the idea is there
@@ -78,7 +78,7 @@ A good clip can still fail in play. Test start, cancel, hit in mid-move, turning
 - The free plan has no FBX export and no commercial use. The Indie plan has a revenue limit. Check the [current plans](https://cascadeur.com/plans) and let the director buy.
 - Work on a copy of the scene. Start Cascadeur with the environment variable CASCADEUR_MCP_AUTOSTART=1 to have the server ready, read its built-in guide first, and stop the server afterwards, because it can run scripts on this PC.
 - Build every version from the untouched rig, since corrections such as closing a fist add up on a posed one. Don't close scene tabs from a script. In 2026.3.2 the app crashed when a script did that and went on editing.
-- To change part of a real take, keep its hips, legs, trunk and head and pose only the limb that is wrong. Forcing a different spine onto its pelvis folds the chest. Place hands by angle and distance from the take's own shoulders, so they swing on an arc.
+- Don't repose the arms of a real take when they carry the action. In a throw or a blow the hips, chest and arms move as one, so new arms on the old body look detached. A director called such a repair much worse than the untouched take, although elbow speed, hand speed and chest turn all measured fine. Choose another performance with the right action instead, and keep local fixes to small things such as a hand contact or a finger pose.
 - In 2026.3.2 frames imported from FBX accept a script's pose once and then ignore it without an error. Pose the changed part on a clean rig, one frame per command, and blend its bone rotations into the take. After every write compare a hand with its target.
 - Check that the left shoulder is still on the left and compare the chest's turn against the hips with the original. A small picture hides both faults, so look at the chest full size.
 - Lock hips, neck, gaze, hands and feet at each key and let the tool solve the rest. Then measure arm and leg extension, and how far each planted foot moves between keys.
