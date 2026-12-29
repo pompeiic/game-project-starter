@@ -49,7 +49,7 @@ def run():
         for path in ("Content/ThirdParty/<Pack>/", "Content/<Project>/<Feature>/"):
             assert path in (project / "AGENTS.md").read_text("utf8"), path
             assert path in parts["asset-pipeline/SKILL.md"], path
-        for name in ("research-before-implementation", "unreal-regression", "asset-pipeline"):
+        for name in ("research-before-implementation", "unreal-regression", "asset-pipeline", "asset-organization"):
             skill = f"skills/{name}/SKILL.md"
             template = Path(__file__).resolve().parents[1] / "template/.agents" / skill
             assert f".agents/{skill}" in (project / "AGENTS.md").read_text("utf8")

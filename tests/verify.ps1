@@ -57,7 +57,7 @@ try {
     }
     foreach ($folder in '.agents','.claude') {
         if (!(Test-Path "$project\$folder\skills\game-resource-index\references\resources.md")) {throw "Missing resource table for $folder"}
-        foreach ($effectSkill in 'game-vfx','game-vfx-reviewer') {
+        foreach ($effectSkill in 'game-vfx','game-vfx-reviewer','asset-organization') {
             $part="skills\$effectSkill\SKILL.md"
             $installed=Join-Path $project "$folder\$part"
             $source=Join-Path $kit "template\.agents\$part"
@@ -124,6 +124,10 @@ try {
     if ($LASTEXITCODE) {throw 'The empty request list is invalid'}
     & $uv run --no-project --python 3.12 python -B (Join-Path $project '.agents\skills\feedback-to-rules\scripts\rules.py') check (Join-Path $project 'docs\director-rules.md')
     if ($LASTEXITCODE) {throw 'The empty rule list is invalid'}
+    foreach ($folder in '.agents','.claude') {
+        & $uv run --no-project --python 3.12 python -B (Join-Path $project "$folder\skills\asset-organization\scripts\test_import.py")
+        if ($LASTEXITCODE) {throw "Import checks failed in $folder"}
+    }
     # Studio Desk reads a report written in the plugin's layout.
     $deskRoot=Join-Path $testRoot 'desk reports'
     $readBack=@'

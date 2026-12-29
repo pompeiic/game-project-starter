@@ -17,7 +17,7 @@ For modular buildings and characters, prefer the local Blender MCP when configur
 
 ## Unreal content folders
 
-Choose the destination before import. Keep one stable short name for the project. Studio Desk uses the Unreal module name.
+Choose the destination before import. Use [asset-organization](../asset-organization/SKILL.md) for naming and before-and-after import checks. Keep one stable short name for the project. Studio Desk uses the Unreal module name.
 
 - **Vendor packs** go in `Content/ThirdParty/<Pack>/`. Preserve the pack's internal folders and treat imported originals as read-only. Keep raw downloads outside Content.
 - **Project assets** go in `Content/<Project>/<Feature>/`. Group by the feature that uses them. Reserve `Shared/` under the project for assets reused across features.

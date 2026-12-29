@@ -272,6 +272,14 @@
     "check": "Does the imported model match its reference next to a player at gameplay distance?"
   },
   {
+    "name": "asset-organization",
+    "title": "Unreal asset organization",
+    "category": "Production",
+    "description": "Choose Unreal Content paths and names before importing or creating assets, check an import for stray files, and plan safe moves of existing packages.",
+    "prompt": "Check a vendor chair import and choose a folder and name for our custom finish.",
+    "check": "Does a new package in an old root fail the import check while the original vendor files remain intact?"
+  },
+  {
     "name": "dev-journal",
     "title": "Development journal",
     "category": "Production",
