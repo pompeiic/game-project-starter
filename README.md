@@ -14,6 +14,20 @@ Step 3 needs [T3 Code](https://github.com/pingdotgg/t3code) with your project fo
 
 **A normal day:** press Play. Write notes in the game when something bothers you. Tell the coordinator what comes next. Look at the results and say yes or no.
 
+**From idea to release:** new projects start with these milestones on the board. Each ends with your decision to continue, change or stop.
+
+| Milestone | Move on when |
+|---|---|
+| M0 Pre-production | One page names the fantasy, the core loop and the biggest risk. |
+| M1 Grey box | You want another round without art, story or rewards. |
+| M2 First playable | The whole loop runs in the game engine, including losing and trying again. |
+| M3 Vertical slice | One short section has final quality, and you know what it cost. |
+| M4 External playtest | People outside the team understand it and want to play again. |
+| M5 Alpha | Every planned feature is in. |
+| M6 Beta and release | Only fixes remain and the release candidate passed its checks. |
+
+The grey box is a small playable version made of plain shapes. A Three.js page in the browser is enough to test rules, economy or strategy. Combat feel, camera and animation belong in the game engine. The [vertical-slice](template/.agents/skills/vertical-slice/SKILL.md) skill helps your agent choose.
+
 Agents only know what you agreed on if it is written down and short. Four skills take care of what usually goes wrong: [director-requests](template/.agents/skills/director-requests/SKILL.md) keeps every wish in one list until it is done. [feedback-to-rules](template/.agents/skills/feedback-to-rules/SKILL.md) turns your criticism into rules and checks for all similar work, so you don't have to repeat it. [playtest-handoff](template/.agents/skills/playtest-handoff/SKILL.md) makes agents tell you how to start a version, what to look at and what is missing. [project-rules](template/.agents/skills/project-rules/SKILL.md) keeps the project's instructions short enough to be read.
 
 # For developers
@@ -95,7 +109,7 @@ New projects use [research-before-implementation](template/.agents/skills/resear
 
 The game-ui-ux skill guides new games from three interactive design directions through the first playable UI. The Studio Desk concept and implementation cards call the skill. The first pass covers the game’s core interaction, live HUD, real settings, persistence, supported inputs and visual verification. Use docs/ui-style-guide.md to capture the selected direction. No external game assets or paid agent launch are included.
 
-Start with M0 on the board. Audit tools, verify version control, agree on coordinator responsibilities, consolidate references, interview the director using the GDD prompts, choose the prototype foundation and break M1 into testable cards. The coordinator is a role described in AGENTS.md. Board progress stays local. Connecting the same folder again preserves progress.
+Start with M0 on the board. Audit tools, verify version control, agree on coordinator responsibilities, consolidate references, interview the director using the GDD prompts, choose the prototype foundation and break M1, the grey box, into testable cards. Interface concepts follow in M2, after the loop is proven. The coordinator is a role described in AGENTS.md. Board progress stays local. Connecting the same folder again preserves progress.
 
 ## Full development setup
 

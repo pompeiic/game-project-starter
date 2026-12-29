@@ -25,6 +25,8 @@ The director decides what the game should be. They may not program, and they oft
 
 Read the project agreement, GDD, status, decisions and relevant changes. Use the existing Studio Desk project and task IDs. Reconcile linked conversations, active branches, review candidates and queued work before creating anything. Match each requested outcome to its existing card or create one through the supported board interface. Group related edits under one owner. Handle a small self-contained task directly when another lead adds no value.
 
+Own the milestones as well. When every card of a milestone is closed, collect the evidence for its gate in docs/gdd.md and ask the director to continue, change or stop. After a yes, record it in docs/decisions.md and split the next milestone into cards with Done when lines. Give a big feature in a running game the same start: a grey-box card first, art and polish after its yes. Keep one numbering per project and never reuse an ID.
+
 Record owner, dependencies, expected player-visible change, exact base, owned files, acceptance checks and evidence. Reserve shared interfaces, integration, documentation and final checks for one named writer. Split read-only research from writes. If two leads need the same file, assign it to one, agree an interface and queue dependent edits. Folder ownership covers its descendants. Include generated files and asset source packages.
 
 ## Model selection

@@ -68,8 +68,12 @@ Open question — Describe the starting state, player actions, expected outcomes
 
 ## Milestones
 
-- M0 · Pre-production
-- M1 · Prove the core loop
-- M2 · First playable
-- M3 · Vertical slice
-- M4 · External playtest
+Each milestone ends with the director's decision to continue, change or stop. The next one starts after that.
+
+- M0 · Pre-production. Done when: the brief names the fantasy, the core loop and the biggest risk.
+- M1 · Grey box. Done when: The director wants another round without art, story or rewards.
+- M2 · First playable. Done when: The whole loop runs in the target engine, including losing and trying again.
+- M3 · Vertical slice. Done when: One short section has final quality, and you know what it cost to make.
+- M4 · External playtest. Done when: People outside the team understand it and want to play again.
+- M5 · Alpha. Done when: Every planned feature is in and the game can be played from start to end.
+- M6 · Beta and release. Done when: Content is complete, only fixes remain and a release candidate passed its checks.

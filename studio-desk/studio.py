@@ -359,20 +359,22 @@ def register(path, name, plans=None, setup=""):
                 notes += "\n\n" + setup
             row = task(title, "Backlog", preproduction.M0, notes, "Coordinator")
             row["attachments"] = ["docs/preproduction.md", "docs/gdd.md"]
-            if "docs/ui-style-guide.md" in notes and "docs/ui-style-guide.md" in docs:
-                row["attachments"].append("docs/ui-style-guide.md")
             p["tasks"].append(row)
         for i, title in enumerate(plans, 1):
             ms = f"M{i} · {title}"
             p["milestones"].append(ms)
-            p["tasks"].append(
-                task(title, "Backlog", ms, "Define a playable acceptance check.")
+            _, notes, done = preproduction.MILESTONES.get(
+                title, ("", "Define a playable acceptance check.", [])
             )
-            if i == 1 and "docs/ui-style-guide.md" in docs:
-                ui_title, ui_notes = preproduction.UI_V1
-                ui = task(ui_title, "Backlog", ms, ui_notes, "UX")
-                ui["attachments"] = ["docs/gdd.md", "docs/ui-style-guide.md", "docs/decisions.md"]
-                p["tasks"].append(ui)
+            row = task(title, "Backlog", ms, notes)
+            if done:
+                row["done"] = "\n".join(done)
+            p["tasks"].append(row)
+            if i == preproduction.ui_milestone(plans) and "docs/ui-style-guide.md" in docs:
+                for ui_title, ui_notes in (preproduction.UI_CONCEPT, preproduction.UI_V1):
+                    ui = task(ui_title, "Backlog", ms, ui_notes, "UX")
+                    ui["attachments"] = ["docs/gdd.md", "docs/ui-style-guide.md", "docs/decisions.md"]
+                    p["tasks"].append(ui)
     else:
         source = next((k for k in docs if k.lower() == "docs/design.md"), None)
         if production.BOARD not in docs:

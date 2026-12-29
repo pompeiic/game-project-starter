@@ -24,7 +24,8 @@ def check(page):
     assert get('nav a[href="./library.html"]').count() == 1
     assert not get("#fallback").is_visible()
     # Beginners: a download, three steps, a picture of the app and a way in by symptom.
-    assert get('.hero a[href$="main.zip"]').is_visible() and get(".steps li").count() == 3
+    assert get('.hero a[href$="main.zip"]').is_visible() and get("#start .steps li").count() == 3
+    assert get("#milestones .steps li").count() == 7
     assert get("#start img").evaluate("img => img.decode().then(() => img.naturalWidth)") >= 1200
     names = {s["name"] for s in SKILLS}
     picks = get(".picks a").evaluate_all("links => links.map(a => a.hash.slice(1))")

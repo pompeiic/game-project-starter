@@ -84,6 +84,11 @@ No rule:
 |---|---|---|---|---|---|---|
 """
 
+UI_CONCEPT = (
+    "Design the first playable interface",
+    "Use the game-ui-ux skill for concept work once the grey box has shown that the core loop works. Show three polished interactive directions for the same signature player decision, settings task and busy HUD. Compare them with the director, record the choice and complete docs/ui-style-guide.md. Keep engine implementation on the UI v1 card.",
+)
+
 UI_V1 = (
     "Build and verify UI v1",
     "Use the game-ui-ux skill for implementation. Depends on approved scope, the chosen UI direction and a working core loop. "
@@ -92,7 +97,78 @@ UI_V1 = (
 )
 
 M0 = "M0 · Pre-production"
-PLANS = ["Prove the core loop", "First playable", "Vertical slice", "External playtest"]
+# What each standard milestone has to prove. The gate goes into the GDD, the notes and
+# "Done when" lines onto its board card. Projects with their own names get a generic card.
+MILESTONES = {
+    "Grey box": (
+        "The director wants another round without art, story or rewards.",
+        "Build the core loop with plain shapes and use the vertical-slice skill to choose the tool. A Three.js page suits rules, economy, strategy and encounter ideas. Test camera, animation and hit feel in the target engine. The code is throwaway. Keep the rules and tuning numbers.",
+        [
+            "The director plays the loop from start to result and retries it without help",
+            "The biggest risk from the GDD has an answer from play",
+            "Rules and tuning numbers worth keeping are written down in docs/gdd.md",
+            "The director's decision to continue, change or stop is in docs/decisions.md",
+        ],
+    ),
+    "First playable": (
+        "The whole loop runs in the target engine, including losing and trying again.",
+        "Rebuild the approved loop in the target engine. Placeholder art is fine.",
+        [
+            "Start, play, lose, retry and win work in one session in the target engine",
+            "Differences from the approved grey box are listed",
+            "The director's decision to continue, change or stop is in docs/decisions.md",
+        ],
+    ),
+    "Vertical slice": (
+        "One short section has final quality, and you know what it cost to make.",
+        "Bring one representative section to release quality: art, sound, UI and performance together.",
+        [
+            "One section runs at the target frame rate on the target machine with final-quality art, sound and UI",
+            "The effort for that section and an estimate for the rest are in docs/status.md",
+            "The director's decision to continue, change or stop is in docs/decisions.md",
+        ],
+    ),
+    "External playtest": (
+        "People outside the team understand it and want to play again.",
+        "Watch people who have never seen the game. Do not explain anything while they play.",
+        [
+            "Outside players finish the first session without help, or the points where they stopped are listed",
+            "Their reports are sorted with the playtest-triage skill",
+            "The director's decision to continue, change or stop is in docs/decisions.md",
+        ],
+    ),
+    "Alpha": (
+        "Every planned feature is in and the game can be played from start to end.",
+        "Produce the remaining features and content at the quality of the vertical slice. Cut what doesn't fit.",
+        [
+            "The game can be played from start to end with every planned feature",
+            "Cut and postponed features are listed in docs/decisions.md",
+            "The director's decision to continue, change or stop is in docs/decisions.md",
+        ],
+    ),
+    "Beta and release": (
+        "Content is complete, only fixes remain and a release candidate passed its checks.",
+        "Stop adding features. Fix, balance and tune performance. Use the release-readiness skill for the candidate.",
+        [
+            "No open bug blocks a player from finishing the game",
+            "The release candidate passed the release-readiness checks on a clean machine",
+            "The director approved the exact build that ships",
+        ],
+    ),
+}
+PLANS = list(MILESTONES)
+
+
+def gate(title):
+    """The question a milestone has to answer before the next one starts."""
+    return MILESTONES[title][0] if title in MILESTONES else "To decide with the director."
+
+
+def ui_milestone(plans):
+    """Interface work waits for a proven loop: First playable, or the first milestone without one."""
+    return plans.index("First playable") + 1 if "First playable" in plans else 1
+
+
 STEPS = [
     (
         "Audit tools and existing prototypes",
@@ -116,11 +192,7 @@ STEPS = [
     ),
     (
         "Choose architecture and prototype scope",
-        "Record engine, target, constraints, alternatives and rationale in docs/decisions.md. Define the smallest playable experiment and exclusions.",
-    ),
-    (
-        "Design the first playable interface",
-        "Use the game-ui-ux skill for concept work after the GDD and scope review. Show three polished interactive directions for the same signature player decision, settings task and busy HUD. Compare them with the director, record the choice and complete docs/ui-style-guide.md. Keep engine implementation on the UI v1 card.",
+        "Record engine, target, constraints, alternatives and rationale in docs/decisions.md. Name the biggest risk to the fun, the smallest grey box that tests it and what stays out.",
     ),
     (
         "Break M1 into testable tasks",
@@ -169,6 +241,8 @@ The creative director approves scope and design decisions. The coordinator maint
 The director authorizes automatic lead assignment, load balancing, conflict queuing and progress reports for work requested through the coordinator. Use the game-coordinator skill in .agents/skills or .claude/skills for those requests. Do not require a separate launch instruction. Keep design, merge and publication approvals separate.
 
 Start with docs/preproduction.md. Read docs/gdd.md and docs/status.md before planning. Ask one focused design question at a time. Record proposals separately from approved decisions. Keep private reference material local.
+
+Work through the milestones in docs/gdd.md in order. Prove the loop in a grey box before art, polish or final UI. The vertical-slice skill says when a Three.js page is enough and when the test belongs in the target engine. At the end of a milestone show the director the evidence for its gate and ask for one decision: continue, change or stop. Record it in docs/decisions.md. After a yes, split the next milestone into cards with Done when lines. Never start it on your own judgment.
 
 For each card, name an owner, dependencies, expected player-visible result and verification steps. Review evidence before marking Done. End each session with current status, blockers and the next decision. Keep gameplay work out of pre-production until the director approves the prototype scope.
 
@@ -221,9 +295,11 @@ def gdd(name, answers, plans):
         f"## {title}\n\nOpen question — {prompt}" for title, prompt in CHAPTERS
     )
     sections.append(
-        "## Milestones\n\n"
+        "## Milestones\n\nEach milestone ends with the director's decision to continue, change or stop. "
+        "The next one starts after that.\n\n"
+        "- M0 · Pre-production. Done when: the brief names the fantasy, the core loop and the biggest risk.\n"
         + "\n".join(
-            f"- M{i} · {title}" for i, title in enumerate(["Pre-production", *plans])
+            f"- M{i} · {title}. Done when: {gate(title)}" for i, title in enumerate(plans, 1)
         )
     )
     return "\n\n".join(sections) + "\n"

@@ -22,12 +22,8 @@ Interview one topic at a time. Capture the fantasy, core loop, pillars, systems,
 
 ## 6. Choose architecture and prototype scope
 
-Record engine, target, constraints, alternatives and rationale in docs/decisions.md. Define the smallest playable experiment and exclusions.
+Record engine, target, constraints, alternatives and rationale in docs/decisions.md. Name the biggest risk to the fun, the smallest grey box that tests it and what stays out.
 
-## 7. Design the first playable interface
-
-Use the game-ui-ux skill for concept work after the GDD and scope review. Show three polished interactive directions for the same signature player decision, settings task and busy HUD. Compare them with the director, record the choice and complete docs/ui-style-guide.md. Keep engine implementation on the UI v1 card.
-
-## 8. Break M1 into testable tasks
+## 7. Break M1 into testable tasks
 
 Write the player actions, expected results and failure criteria in docs/verification.md. Split M1 into ordered cards with owners and evidence. Review scope before implementation.

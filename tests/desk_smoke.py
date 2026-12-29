@@ -31,6 +31,11 @@ def run():
         assert client.get(route + "/unreal", base_url=origin).json["config"]["module"] == "FirstGame"
         assert p["milestones"] == ["M0 · Pre-production", "M1 · First encounter"]
         assert len(p["tasks"]) == 10
+        import preproduction
+        assert preproduction.PLANS[:2] == ["Grey box", "First playable"]
+        kit = Path(__file__).resolve().parents[1]
+        assert all(preproduction.gate(t) in (kit / "template/docs/gdd.md").read_text("utf8") for t in preproduction.PLANS)
+        assert "continue, change or stop" in (Path(p["path"]) / "AGENTS.md").read_text("utf8")
         assert "Find the lost sheep" in (Path(p["path"]) / "docs/gdd.md").read_text("utf8")
         from github_setup import initial_files
         project = Path(p["path"])

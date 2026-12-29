@@ -11,7 +11,7 @@
     "name": "vertical-slice",
     "title": "Concept and vertical slice",
     "category": "Direction",
-    "description": "Turn a new game idea or milestone into a focused playable proof. Use for concept direction, a short prototype plan, scope cuts and deciding whether to expand a feature.",
+    "description": "Turn a new game idea or milestone into a focused playable proof. Use for concept direction, a grey-box prototype in Three.js or the game engine, a short prototype plan, scope cuts and deciding whether to expand a feature.",
     "prompt": "We have a weekend to prove that swapping combat styles is fun. Define a playable slice and the decision it should settle.",
     "check": "If the most expensive art and progression rewards disappear, what observable choice still makes this prototype worth another attempt?"
   },
