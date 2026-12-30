@@ -20,6 +20,7 @@ GET /api/agents/show/<id> tells whether it was answered and how.
 Files are copied, so an agent may clean up its folder. Nothing leaves this PC.
 """
 
+import re
 import base64
 import io
 import json
@@ -49,6 +50,10 @@ STORE_MAX = 1_000_000_000
 # A picture older than this says nothing about what the agent does now.
 LIVE_SECONDS = 3 * 3600
 MARKS = 4
+# What only agents understand: commit ids, paths and file names.
+INSIDE = re.compile(
+    r"\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b|\w\\\w|\.(?:md|py|cpp|h|json|cmd|uasset|umap)\b"
+)
 
 _lock = threading.RLock()
 _live = {}
@@ -417,6 +422,39 @@ def attach(app, home, projects, task, get, reviewed, check, field, lock, save, o
             p["rev"] += 1
             save()
         return jsonify(ok=True, stages=[{"id": t["id"], "title": t["title"]} for t in new])
+
+    @app.post("/api/agents/card")
+    def explain_card():
+        """Explain one card to the director: what is new, how to get there, what to look for."""
+        d = request.get_json()
+        check(isinstance(d, dict), "Send JSON.")
+        folder, want = field(d, "project", 1000), field(d, "task", 200)
+        p = next(
+            (x for x in projects().values() if folder and Path(x["path"]).resolve() == Path(folder).resolve()),
+            None,
+        )
+        check(p, "No Studio Desk project for that folder.")
+        say, play, look = field(d, "say", 300), field(d, "play", 400), d.get("look") or []
+        check(say, "Say in one or two sentences what is new for the player.")
+        check(
+            isinstance(look, list) and len(look) <= 5 and all(isinstance(x, str) and 0 < len(x.strip()) <= 200 for x in look),
+            "Use up to five short points to look for.",
+        )
+        check(
+            not INSIDE.search(" ".join([say, play, *look])),
+            "Leave out commit ids, file names and paths. They belong in the card's notes.",
+        )
+        with lock:
+            found = [
+                t
+                for t in p["tasks"]
+                if want and (want in (t["id"], t.get("code"), t["title"]) or t["title"].split(" ")[0].rstrip(":.") == want)
+            ]
+            check(len(found) == 1, "No single card with that id, code or title.")
+            found[0]["brief"] = {"say": say, "play": play, "look": [x.strip() for x in look]}
+            p["rev"] += 1
+            save()
+        return jsonify(ok=True, id=found[0]["id"])
 
     @app.get("/api/agents/show/<sid>")
     def show_state(sid):

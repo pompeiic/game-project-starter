@@ -53,8 +53,10 @@ const thumbOf = x => {
 }
 const showKind = x => x.blocking ? 'Work waits for this' : x.kind === 'question' ? 'Question' : 'Result'
 
-// The queue on the left, questions first.
-const showQueue = () => shows.open.map(x => '<button data-a="openShow" data-id="' + esc(x.id) + '" class="showItem ' + (x.id === showId ? 'chosen' : '') + '">' + thumbOf(x) + '<span>' + esc(x.question || x.title) + '</span><em class="' + (x.blocking ? 'urgent' : '') + '">' + esc(showKind(x)) + ' · ' + esc(ago(x.at)) + '</em></button>').join('')
+// One line in the queue: a small picture, the name and what it is.
+const queueRow = (attrs, chosen, thumb, name, small, urgent = false) => '<button ' + attrs + ' class="queueRow' + (chosen ? ' chosen' : '') + '"' + (chosen ? ' aria-current="true"' : '') + '><i class="mini">' + thumb + '</i><span>' + esc(name) + '<em class="' + (urgent ? 'urgent' : '') + '">' + esc(small) + '</em></span></button>'
+// Questions first.
+const showQueue = () => shows.open.map(x => queueRow('data-a="openShow" data-id="' + esc(x.id) + '"', x.id === showId, thumbOf(x), x.title || x.question, x.blocking ? 'Question · work is waiting' : showKind(x) + ' · ' + ago(x.at), x.blocking)).join('')
 
 const answeredList = () => shows.answered.length ? '<details class="older answered"><summary>Your answers · ' + shows.answered.length + '</summary>' + shows.answered.map(x => {
     const a = x.answer,
@@ -62,50 +64,92 @@ const answeredList = () => shows.answered.length ? '<details class="older answer
     return '<div class="answeredRow">' + thumbOf(x) + '<div><b>' + esc(x.title) + '</b><p>' + esc([what, a.note].filter(Boolean).join(': ')) + '</p>' + (x.sent ? '<small>' + esc(ago(x.closed)) + '</small>' : '<button data-a="sendAgain" data-id="' + esc(x.id) + '">Not sent yet. Send again</button>') + '</div></div>'
 }).join('') + '</details>' : ''
 
-// One submission, full width: the question, the pictures, then the answer.
+// One submission: the question, the pictures, then one row to answer.
 function drawShow(x, shell) {
     const best = x.options.findIndex(o => o.pick),
-        own = x.media.map((m, n) => ({
-            ...m,
-            n
-        })).filter(m => !x.options.some(o => o.media.includes(m.n))),
-        videos = x.media.some(m => m.type === 'video'),
+        view = n => ({
+            m: x.media[n],
+            src: showSrc(x, n)
+        }),
+        own = x.media.map((m, n) => n).filter(n => !x.options.some(o => o.media.includes(n))),
+        pictured = x.options.some(o => o.media.length),
         draftKey = 'show-' + x.id,
-        pictured = x.options.some(o => o.media.length)
-    const choices = x.options.length ? '<div class="choicesGrid ' + (pictured ? 'pictured' : '') + ' n' + x.options.length + '">' + x.options.map((o, i) => '<article class="choice' + (o.pick ? ' best' : '') + '">' +
-        (o.media.length ? stageGrid(o.media.map(n => ({
-            ...x.media[n],
-            n
-        })), m => showSrc(x, m.n)) : '') +
-        '<div class="choiceText"><h3><b>' + letter(i) + '</b>' + esc(o.name) + (o.pick ? '<span class="pickTag" data-tip="What the agent recommends. Your choice counts.">Agent’s pick</span>' : '') + '</h3>' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') +
-        '<button class="' + (o.pick ? 'primary' : '') + '" data-a="showPick" data-id="' + i + '">Choose ' + letter(i) + '</button></div></article>').join('') + '</div>' : ''
-    const result = x.kind === 'result',
+        result = x.kind === 'result',
         written = x.kind === 'question' && !x.options.length
-    page.innerHTML = shell('<section class="showTop"><p class="showMeta">' + (x.blocking ? '<span class="urgentTag">Work waits for this</span>' : '') + esc([x.who, ago(x.at)].filter(Boolean).join(' · ')) + '</p>' +
-        '<h2>' + esc(x.question || x.title) + '</h2>' + (x.question ? '<p class="showTitle">' + esc(x.title) + '</p>' : '') + (x.say ? '<p class="showSay">' + esc(x.say) + '</p>' : '') + '</section>' +
-        (x.weak ? '<p class="weak"><b>The agent isn’t happy with:</b> ' + esc(x.weak) + '</p>' : '') +
-        '<section class="stage">' + (own.length ? stageGrid(own, m => showSrc(x, m.n)) : '') + stageBar(videos) + (x.options.length && own.length ? '<h3 class="choicesHead">Your choices</h3>' : '') +
-        (pictured ? '<div class="choiceTabs" role="tablist">' + x.options.map((o, i) => '<button role="tab" data-tab="' + i + '">' + letter(i) + ' · ' + esc(o.name) + '</button>').join('') + '</div>' : '') + choices + '</section>' +
-        '<section class="answerBar' + (x.options.length ? ' flow' : '') + '" id="decision"><label>' + (written ? 'Your answer' : result ? 'What should be different? <span>Needed for a no</span>' : 'Anything to add? <span>Optional. Needed if none fits</span>') +
-        '<textarea id="showNote" rows="2" maxlength="4000" placeholder="' + (result ? 'For example: the impact is too weak, more dust near the ground.' : written ? '' : 'For example: B, but with the colours of A.') + '"></textarea></label><div id="marks" class="marks" hidden></div>' +
-        '<div class="row">' + '<span class="sub">Tip: ✏ Draw on a picture shows the spot better than words.</span>' + '<div class="spacer"></div>' +
-        (result ? '<button class="no" data-a="showNo">✕ Not yet</button><button class="yes primary" data-a="showYes">✓ Yes, that’s it</button>' : written ? '<button class="primary" data-a="showWrite">Send answer</button>' : '<button data-a="showNo">None of these</button>') + '</div><div id="showFail" class="showFail" role="alert" hidden></div></section>')
+    const panes = [
+        ...own.map(n => ({
+            title: x.media[n].label || '',
+            views: [view(n)]
+        })),
+        ...(pictured ? x.options.map((o, i) => ({
+            letter: letter(i),
+            title: o.name,
+            text: o.text,
+            views: o.media.map(view)
+        })) : [])
+    ]
+    const advice = [
+        best >= 0 && 'The agent recommends <b>' + letter(best) + ' · ' + esc(x.options[best].name) + '</b>.',
+        x.weak && (best >= 0 ? 'Weak spot: ' : '<b>Weak spot:</b> ') + esc(x.weak)
+    ].filter(Boolean).join(' ')
+    const ask = result ? 'What should be different?' : 'What would fit better?'
+    page.innerHTML = shell('<div class="rvTop"><p class="rvMeta">' + (x.blocking ? '<span class="waitTag">' + sign('clock') + 'Work is waiting</span>' : '') + '<span>' + esc([x.question && x.title, x.who, ago(x.at)].filter(Boolean).join(' · ')) + '</span></p>' +
+        '<h2>' + esc(x.question || x.title) + '</h2>' + (x.say ? '<p class="rvIntro">' + esc(x.say) + '</p>' : '') + '</div>' +
+        (panes.length ? stageView(panes) : '') + (advice ? '<p class="advice">' + advice + '</p>' : '') +
+        (x.options.length && !pictured ? '<div class="textChoices">' + x.options.map((o, i) => '<div><b class="letter">' + letter(i) + '</b><span><strong>' + esc(o.name) + '</strong>' + (o.text ? '<br>' + esc(o.text) : '') + '</span></div>').join('') + '</div>' : '') +
+        '<section class="rvDecision' + (written ? ' open' : '') + '" id="decision"><div class="notePanel"' + (written ? '' : ' hidden') + '><label><span id="noteName">' + (written ? 'Your answer' : 'Your note') + '</span><textarea id="showNote" rows="2" maxlength="4000"></textarea></label><div id="marks" class="marks" hidden></div></div>' +
+        '<div id="showFail" class="showFail" role="alert" hidden></div>' +
+        '<div class="rvRow">' + (written ? '' : '<button class="quiet extra" data-a="noteOpen">' + sign('note') + 'Add note</button>') + '<div class="rvChoices">' +
+        (result ? '<button class="no" data-a="showNo">' + sign('no') + 'No, needs changes</button><button class="yes primary" data-a="showYes">' + sign('yes') + 'Yes, approve</button>' :
+            written ? '<button class="primary" data-a="showWrite">Send answer</button>' :
+            '<button class="no quiet" data-a="showNo">' + (x.options.length > 2 ? 'None of these' : 'Neither') + '</button>' + x.options.map((o, i) => '<button class="primary" data-a="showPick" data-id="' + i + '" data-tip="' + esc(o.name) + '">Choose ' + letter(i) + '</button>').join('')) +
+        (written ? '' : '<button class="quiet inAsk" data-a="askCancel">Cancel</button><button class="primary inAsk" data-a="showNo">Send feedback</button>') + '</div></div></section>')
     const main = $('.reviewMain'),
         note = $('#showNote'),
+        box = $('#decision'),
+        panel = $('.notePanel'),
+        extra = box.querySelector('.extra'),
         kept = JSON.parse(sessionStorage.getItem(draftKey) || '{}')
     note.value = kept.note || ''
     const marks = markList($('#marks'), 4)
+    const openNote = (asking = false) => {
+        panel.hidden = false
+        box.classList.add('open')
+        box.classList.toggle('asking', asking)
+        if (!written) $('#noteName').textContent = asking ? ask : 'Your note'
+        if (extra) extra.hidden = true
+        note.focus()
+        box.scrollIntoView({
+            block: 'nearest'
+        })
+    }
+    const closeNote = () => {
+        box.classList.remove('asking')
+        if (note.value.trim() || marks.marks.length) return $('#noteName').textContent = 'Your note'
+        panel.hidden = true
+        box.classList.remove('open')
+        if (extra) extra.hidden = false
+    }
+    if (note.value && !written) {
+        panel.hidden = false
+        box.classList.add('open')
+        extra.hidden = true
+    }
     note.oninput = () => sessionStorage.setItem(draftKey, JSON.stringify({
         note: note.value
     }))
-    showStage = wireStage(main, async what => await marks.add(what) && note.focus())
-    phoneCompare(main, best)
+    const screen = main.querySelector('.stage')
+    if (screen) showStage = wireStage(screen, async what => await marks.add(what) && openNote(box.classList.contains('asking')))
     let again = null
     main.onclick = async e => {
         let b = e.target.closest('button[data-a]')
         if (!b || b.disabled) return
         if (b.dataset.a === 'showRetry') b = again
         const a = b.dataset.a
+        if (a === 'noteOpen') return openNote()
+        if (a === 'askCancel') return closeNote()
+        // The first No opens the field, the button next to it sends.
+        if (a === 'showNo' && !b.classList.contains('inAsk')) return openNote(true)
         const say = {
             showPick: 'pick',
             showYes: 'yes',
@@ -158,43 +202,18 @@ function drawShow(x, shell) {
     }
 }
 
-// On a phone one picture area switches between the choices, at the same moment of the video.
-function phoneCompare(main, best) {
-    const cards = Array.from(main.querySelectorAll('.choicesGrid.pictured .choice'))
-    if (!cards.length) return
-    const tabs = main.querySelectorAll('[data-tab]')
-    for (const card of cards) {
-        const tiles = Array.from(card.querySelectorAll('.shotTile'))
-        if (tiles.length < 2) continue
-        const views = document.createElement('div')
-        views.className = 'viewTabs'
-        views.innerHTML = tiles.map((t, i) => '<button data-view="' + i + '">' + esc(t.dataset.label || 'View ' + (i + 1)) + '</button>').join('')
-        card.querySelector('.stageGrid').after(views)
-        const look = n => {
-            tiles.forEach((t, i) => t.classList.toggle('front', i === n))
-            views.querySelectorAll('button').forEach((b, i) => b.classList.toggle('chosen', i === n))
-        }
-        views.onclick = e => e.target.dataset.view && look(+e.target.dataset.view)
-        look(0)
-    }
-    const show = n => {
-        cards.forEach((c, i) => c.classList.toggle('front', i === n))
-        tabs.forEach((b, i) => {
-            b.classList.toggle('chosen', i === n)
-            b.setAttribute('aria-selected', i === n)
-        })
-    }
-    tabs.forEach(b => b.onclick = () => show(+b.dataset.tab))
-    show(0)
-}
-
 document.addEventListener('keydown', e => {
-    if (tab !== 12 || !showStage?.toggle || modal.open || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,button,a,summary')) return
-    if (e.key === ' ') {
+    if (tab !== 12 || !showStage?.toggle || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input:not([type=range]),textarea,select')) return
+    const key = e.key.toLowerCase()
+    // Space on a button presses that button.
+    if (key === ' ' && e.target.closest('button,a,summary')) return
+    if (key === ' ' || key === 'k') {
         e.preventDefault()
         showStage.toggle()
     }
-    if (e.key === ',' || e.key === '.') showStage.frames(e.key === '.' ? 1 : -1)
+    if (key === ',' || key === '.') showStage.frames(key === '.' ? 1 : -1)
+    if (key === 'r') showStage.replay()
+    if (key === 'f') showStage.full()
 })
 
 // --- Running work and automatic mode, on Today ------------------------------------------------

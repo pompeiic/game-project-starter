@@ -1,6 +1,13 @@
 {
  "releases": [
   {
+   "version": "2026.12.30.4",
+   "notes": [
+    "A clearer review page: one thing at a time, nothing cut off, technical details in one place.",
+    "A new video player with full screen comparison, slow motion and single frames."
+   ]
+  },
+  {
    "version": "2026.12.30.3",
    "notes": [
     "Choose which AI models work on each project.",

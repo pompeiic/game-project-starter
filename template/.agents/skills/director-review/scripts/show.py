@@ -3,6 +3,7 @@
     python show.py question.json
     python show.py progress --project D:/Games/Harbour --title "Slam" --say "First dust ring" clip.mp4
     python show.py plan stages.json
+    python show.py card CITY35 --project D:/Games/Harbour --say "Patrols are longer." --play "Choose Sky Deck, then Deploy." --look "Do you see enemies early enough?"
     python show.py withdraw <id> --project D:/Games/Harbour
     python show.py state <id>
     python show.py --self-test
@@ -91,6 +92,8 @@ def main():
     a.add_argument("--title", default="")
     a.add_argument("--say", default="")
     a.add_argument("--link", default="")
+    a.add_argument("--play", default="")
+    a.add_argument("--look", action="append", default=[])
     q = a.parse_args()
     if q.what == "state":
         print(json.dumps(call("/api/agents/show/" + q.files[0]), indent=1, ensure_ascii=False))
@@ -98,6 +101,10 @@ def main():
     if q.what == "withdraw":
         call("/api/agents/show", {"project": str(Path(q.project).resolve()), "withdraw": q.files[0]})
         print("Withdrawn.")
+        return
+    if q.what == "card":
+        call("/api/agents/card", {"project": str(Path(q.project).resolve()), "task": q.files[0], "say": q.say, "play": q.play, "look": q.look})
+        print("The card explains itself now.")
         return
     if q.what == "plan":
         source = Path(q.files[0])

@@ -140,10 +140,29 @@ function reviewsChanged() {
     $('.heading p').textContent = waitText(reviewQueue().length + shows.open.length)
 }
 
+// "CITY35 Larger contracts": the code goes small above the name.
+function cardName(t) {
+    const m = /^([A-Z]{1,6}\d+[A-Za-z]?(?:\.[A-Za-z0-9]+)*)[\s:·.-]+(.{6,})$/.exec(t.title)
+    return m ? {
+        code: m[1],
+        name: m[2]
+    } : {
+        code: t.code || '',
+        name: t.title
+    }
+}
+
 function queueList(queue, t) {
     const older = reviewSplit().older,
         extra = !t || queue.includes(t) || older.includes(t) ? [] : [t]
-    return '<h3>Waiting for you · ' + (queue.length + shows.open.length) + '</h3>' + showQueue() + [...extra, ...queue].map(x => '<button data-a="guided" data-id="' + esc(x.id) + '" class="' + (x === t ? 'chosen' : '') + '"><span>' + esc(x.title) + '</span><em>' + esc(reviewStatus(x)) + '</em></button>').join('') + (queue.length || shows.open.length ? '' : '<p>Nothing new to look at.</p>') + answeredList() + olderList(older, t)
+    const row = x => {
+        const {
+            code,
+            name
+        } = cardName(x), cover = (x.attachments || []).find(f => isImage(f) && p.images.includes(f))
+        return queueRow('data-a="guided" data-id="' + esc(x.id) + '"', x === t, cover ? '<img alt="" loading="lazy" src="' + pic(cover) + '">' : sign('game'), name, [code, reviewStatus(x)].filter(Boolean).join(' · '))
+    }
+    return showQueue() + [...extra, ...queue].map(row).join('') + (queue.length || shows.open.length ? '' : '<p>Nothing new to look at.</p>') + answeredList() + olderList(older, t)
 }
 
 async function reviews() {
@@ -165,8 +184,7 @@ async function reviews() {
     showId = x?.id || ''
     let t = p.tasks.find(x => x.id === reviewId) || queue[0]
     const total = queue.length + shows.open.length
-    const layout = (body, now) => head('Reviews', waitText(total)) +
-        '<div class="reviewLayout"><select id="mobileQueue" aria-label="What to review">' + shows.open.map(y => '<option value="show:' + esc(y.id) + '" ' + (y === x ? 'selected' : '') + '>' + esc(y.question || y.title) + '</option>').join('') + [...(!now || queue.includes(now) ? [] : [now]), ...queue].map(y => '<option value="' + esc(y.id) + '" ' + (y === now ? 'selected' : '') + '>' + esc(y.title) + '</option>').join('') + (older.length ? '<optgroup label="Older results">' + older.filter(y => y !== now).map(y => '<option value="' + esc(y.id) + '">' + esc(y.title) + '</option>').join('') + '</optgroup>' : '') + '</select><div class="reviewQueue">' + queueList(queue, now) + '</div><div class="reviewMain">' + body + '</div><div class="phoneAnswers">' + answeredList() + '</div></div>'
+    const layout = (body, now) => '<div class="reviewLayout"><div class="reviewSide">' + head('Reviews', waitText(total)) + '<select id="mobileQueue" aria-label="What to review">' + shows.open.map(y => '<option value="show:' + esc(y.id) + '" ' + (y === x ? 'selected' : '') + '>' + esc(y.question || y.title) + '</option>').join('') + [...(!now || queue.includes(now) ? [] : [now]), ...queue].map(y => '<option value="' + esc(y.id) + '" ' + (y === now ? 'selected' : '') + '>' + esc(y.title) + '</option>').join('') + (older.length ? '<optgroup label="Older results">' + older.filter(y => y !== now).map(y => '<option value="' + esc(y.id) + '">' + esc(y.title) + '</option>').join('') + '</optgroup>' : '') + '</select><div class="reviewQueue">' + queueList(queue, now) + '</div></div><div class="reviewMain">' + body + '</div><div class="phoneAnswers">' + answeredList() + '</div></div>'
     const choose = e => e.target.value.startsWith('show:') ? openShow(e.target.value.slice(5)) : openReview(e.target.value)
     if (x) {
         reviewShown = ''
@@ -183,7 +201,7 @@ async function reviews() {
     reviewShown = shownAs(t)
     sessionStorage.setItem('selected-review-' + p.id, t.id)
     const shell = body => layout(body, t)
-    page.innerHTML = shell('<section class="reviewBlock"><h2>' + esc(t.title) + '</h2><p>Reading the agent’s report…</p></section>')
+    page.innerHTML = shell('<div class="rvTop"><h2>' + esc(cardName(t).name) + '</h2><p class="rvIntro">Reading the agent’s report…</p></div>')
     $('#mobileQueue').onchange = choose
     const [data, report] = await Promise.all([
         api(url('/review/' + t.id)),
@@ -234,12 +252,12 @@ async function reviews() {
     const issues = [data.finding, data.limits].filter(Boolean)
     const files = [...new Set((t.attachments || []).concat(t.evidence || []))].filter(x => p.images.includes(x) || p.docs.includes(x))
     const fileList = files.length ? '<div class="tools fileList">' + files.map(x => isImage(x) ? '<button data-a="image" data-id="' + esc(x) + '" data-tip="' + esc(x) + '"><img class="thumb" alt="" src="' + pic(x) + '"></button>' : '<button data-a="evidence" data-id="' + esc(x) + '" data-tip="Opens the document.">' + icon(3) + esc(x.split('/').pop()) + '</button>').join('') + '</div>' : ''
-    const proof = (tests ? '<p class="pill ' + (tests.passed ? 'good' : 'bad') + '" data-tip="Tests the agent ran by itself. They can’t judge whether it’s fun.">' + (tests.passed ? '✓ ' + tests.success + ' automatic tests passed' : '✕ ' + tests.failed + ' automatic tests failed') + '</p>' : '') +
-        (data.ready ? '<div class="reviewBuild"><div><strong>Try it yourself</strong><p>' + (data.direct ? 'Opens a new map in the level editor.' : 'Opens this version of the game in its own window.') + '</p></div>' + (p.mobile ? '<span class="sub">Play it on your PC.</span>' : '<button class="primary" data-a="playReview" data-tip="Starts the game from this version. It changes nothing.">▶ Play this version</button>') + '</div>' : '') +
-        (captures ? '<div class="reviewShots sceneStrip">' + captures + '</div>' : '') +
-        (issues.length ? '<div class="reviewLimit" data-tip="Things the agent didn’t finish or couldn’t test."><strong>Known issues</strong>' + issues.map(x => '<p>' + esc(x) + '</p>').join('') + '</div>' : '') +
-        fileList
-    const tries = steps.length ? '<section class="reviewBlock"><div class="row"><h3>What to try ' + infoTip('Tick each step that works. If you send changes, the agent sees your ticks.') + '</h3><div class="spacer"></div><span class="sub" id="tryCount"></span></div><p>' + esc(data.setup) + '</p>' + steps.map((x, i) => '<label class="tryStep"><input type="checkbox" ' + (draft.checked?.[i] ? 'checked' : '') + '><span>' + esc(x) + '</span></label>').join('') + '</section>' : ''
+    const testLine = tests ? '<p>' + (tests.passed ? '✓ ' + tests.success + ' automatic tests passed' : '✕ ' + tests.failed + ' automatic tests failed') + '</p>' : ''
+    const brief = t.brief || {},
+        playIt = (action, tip, words) => p.mobile ? '<p class="sub">Play it on your PC.</p>' : '<button class="playIt" data-a="' + action + '" data-tip="' + tip + '">' + sign('play') + words + '</button>',
+        build = data.ready ? playIt('playReview', data.direct ? 'Opens a new map in the level editor.' : 'Opens this version of the game in its own window.', 'Play this version') :
+        brief.play && s === 'Review' ? playIt('playNewest', 'Starts the newest version of the game.', 'Play the game') : ''
+    const tries = steps.length ? '<section><h3>What to try <span class="sub" id="tryCount"></span></h3><p>' + esc(data.setup) + '</p>' + steps.map((x, i) => '<label class="tryStep"><input type="checkbox" ' + (draft.checked?.[i] ? 'checked' : '') + '><span>' + esc(x) + '</span></label>').join('') + '</section>' : ''
     const history = [...(t.events || [])].reverse().map(e => '<li><span>' + esc(eventText(e)) + '</span> <span class="sub">' + esc(when(e.date)) + '</span>' + (e.note ? '<p>' + esc(e.note) + '</p>' : '') + '</li>').join('')
     const changes = (report.changes || []).map(x => '<a target="_blank" rel="noopener" href="' + esc(x.url) + '" data-tip="For developers: the exact code changes on GitHub.">Code change #' + Number(x.number || 0) + ' ↗</a>').join(' ') ||
         (data.pr && p.repository ? '<a target="_blank" rel="noopener" href="https://github.com/' + esc(p.repository) + '/pull/' + Number(data.pr) + '" data-tip="For developers: the exact code changes on GitHub.">Code change #' + Number(data.pr) + ' ↗</a>' : '')
@@ -256,48 +274,83 @@ async function reviews() {
         viaCoordinator = !!p.coordinator && p.coordinator !== t.link,
         mergeBox = decided && merge === 'coordinator' ? '<section class="reviewBlock mergeBox"><h3>' + esc(coordinatorName()) + ' is adding it to the game ' + infoTip('Your coordinator merges approved work into the main version. Studio Desk checks Git and marks it as in the game once the approved version arrives.') + '</h3><p>' + (coordinatorBusy() ? 'It is working right now.' : 'It isn’t working right now. If it hasn’t merged it, ask it, or send the request again.') + (p.mobile ? ' Ask it from your PC.' : '') + '</p><div class="tools"><button data-a="openCoord">Open the coordinator</button>' + (!p.mobile && !coordinatorBusy() && canSend ? '<button data-a="askAgain" data-tip="Sends the merge request to your coordinator again. Uses your AI account.">Send the request again</button>' : '') + '</div></section>' :
         decided && (missing || merge === 'pr') ? '<section class="reviewBlock mergeBox"><h3>Not in the game yet ' + infoTip('The normal launcher runs the project folder. This work is still only in the agent’s own copy.') + '</h3>' + (merge === 'pr' && t.merge.pr ? '<p>The agent opened a pull request. It’s in the game once that is merged.</p><div class="tools"><a class="btn" target="_blank" rel="noopener" href="' + esc(t.merge.pr) + '">Open the pull request ↗</a></div>' : canSend ? '<p>' + (viaCoordinator ? 'Your coordinator merges it into the main version, checks it and reports back.' : 'The agent commits its work, merges it into the main version, checks it and reports back.') + '</p><div class="tools"><button class="primary" data-a="addToGame" data-tip="Uses your AI account and can cost credits.">Add it to the game</button></div>' : '<p class="sub">' + (p.mobile ? 'Add it to the game from your PC.' : 'Its agent isn’t available here. Ask it in T3 to merge its work.') + '</p>') + '</section>' : ''
-    const drawn = shell(
-        '<section class="reviewBlock reviewTop">' + (code || t.area ? '<div class="row">' + (code ? '<span class="tag" style="--c:' + colors[cfg.lanes.indexOf(s)] + '">' + esc(code) + '</span>' : '') + '<span class="sub">' + esc(t.area || '') + '</span></div>' : '') + '<div class="row titleRow"><h2>' + esc(t.title) + '</h2><div class="spacer"></div>' + (t.link ? '<a target="_blank" rel="noopener" href="' + esc(t.link) + '" data-tip="Opens the full conversation with the agent in T3.">Open conversation ↗</a>' : '') + '<button data-a="edit" data-id="' + esc(t.id) + '">Edit task</button></div><p class="reviewState ' + (a === 'stopped' && s === 'Review' ? 'danger' : '') + '">' + esc(line) + '</p>' + (t.link ? '' : '<p class="sub">No agent is linked, so there’s no agent report.' + (agentPanel(t, true) ? ' If an agent did this, link it:' : '') + '</p>' + agentPanel(t, true)) + '</section>' +
-        (last?.note && !decided && !saved ? '<section class="reviewBlock lastTime"><h3>Last time you said ' + infoTip('Your earlier feedback. Check that it’s fixed.') + '</h3><p>' + esc(last.note) + '</p>' + (last.shots || []).map(x => '<a target="_blank" rel="noopener" href="' + url('/captures/' + x.id) + '"><img class="thumb" alt="Your screenshot" src="' + url('/captures/' + x.id) + '"></a>').join('') + '</section>' : '') +
-        liveNow + (report.media?.length && !following ? '<section class="stage">' + stageGrid(report.media, (m, i) => url('/report/' + t.id + '/image/' + i)) + stageBar(report.media.some(m => m.type === 'video')) + '</section>' : '') + (proof ? '<section class="reviewBlock"><h3>See it yourself</h3>' + proof + '</section>' : '') + tries +
-        (said && !following ? '<details class="reviewBlock said"' + (report.media?.length ? '' : ' open') + '><summary>What the agent wrote</summary>' + said + '</details>' : '') +
-        '<details class="reviewBlock asked"' + (said || proof ? '' : ' open') + '><summary>What you asked for</summary><div class="clamp" id="asked">' + esc(t.notes || 'No description.') + '</div><button class="plain more" id="askedMore" hidden>Show all</button>' +
-        (doneWhen(t).length ? '<div class="doneWhen"><h3>Done when ' + infoTip('The checks this task must pass. The agent’s report should prove each one.') + '</h3><ul>' + doneWhen(t).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') + '</details>' + mergeBox +
-        '<section class="reviewBlock decision" id="decision">' + (busy ? '<p class="sub">' + (t.launch ? 'Waiting for the agent to start.' : a === 'waiting' ? 'Answer the agent in T3 first. You can decide when it’s done.' : integrating ? 'The agent is adding its work to the game. This page updates when it’s done.' : 'The agent is still working. You can decide when it’s done.') + '</p>' + (a === 'waiting' && t.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(t.link) + '">Answer the agent ↗</a>' : '') :
+    const {
+        code: mark,
+        name
+    } = cardName(t), done = doneWhen(t),
+        media = following ? [] : report.media?.length ? report.media.map((m, i) => ({
+            title: m.label || '',
+            views: [{
+                m,
+                src: url('/report/' + t.id + '/image/' + i)
+            }]
+        })) : (data.captures || []).slice(0, 4).map(x => ({
+            title: x.label || '',
+            views: [{
+                m: {
+                    type: 'image',
+                    label: x.label
+                },
+                src: url('/captures/' + x.id)
+            }]
+        })),
+        // Notes full of commit ids and counts were written for agents, not for you.
+        inside = !t.link && /^coordinator\b|\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/i.test(t.notes || ''),
+        told = !!(brief.say || brief.play || brief.look?.length),
+        plain = s === 'Review' && merge !== 'failed' && a !== 'stopped' && a !== 'remote' && !last,
+        section = (title, body, css = '') => '<section' + (css ? ' class="' + css + '"' : '') + '><h3>' + title + '</h3>' + body + '</section>',
+        list = rows => '<ul>' + rows.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>',
+        text = x => '<p class="asWritten">' + esc(x) + '</p>'
+    const wish = 'The result “' + t.title + '” is on my review page, but its text is written for agents. Please add a short explanation for me with the card command of the director-review skill: what is new, how I get there in the game and what I should look for.'
+    const asked = !t.notes ? '' : section(inside ? 'Coordinator notes' : 'What you asked for', text(t.notes) + (inside && !p.mobile && p.coordinator ? '<button class="quiet ask" data-ask="' + esc(wish) + '">Ask for an explanation in plain words</button>' : ''), 'askedFor')
+    const story = [
+        last?.note && !decided && !saved && section('Last time you said', text(last.note) + (last.shots || []).map(x => '<a target="_blank" rel="noopener" href="' + url('/captures/' + x.id) + '"><img class="thumb" alt="Your screenshot" src="' + url('/captures/' + x.id) + '"></a>').join('')),
+        (brief.play || build) && '<section class="how"><div><h3>' + (brief.play ? 'How to play' : 'Try it yourself') + '</h3>' + (brief.play ? text(brief.play) : '') + '</div>' + build + '</section>',
+        brief.look?.length && section('What to look for', list(brief.look)),
+        tries,
+        said && !following && section('What the agent says', said),
+        issues.length && section('Not finished or not checked', issues.map(text).join('')),
+        tests && !tests.passed && section('Tests', testLine),
+        fileList && section('Files', fileList),
+        !told && !said && done.length && section('What should work now', list(done), 'doneWhen'),
+        !told && asked
+    ].filter(Boolean).join('')
+    const split = media.length === 1 && media[0].views[0].m.type !== 'video' && story
+    const tech = '<dialog id="techBox" aria-label="Technical details"><div class="row"><h2>Technical details</h2><div class="spacer"></div><button class="quiet" data-a="techClose">Close</button></div>' +
+        (told && t.notes ? section(inside ? 'Coordinator notes' : 'What you asked for', text(t.notes)) : '') + ((told || said) && done.length ? section('Done when', list(done), 'doneWhen') : '') + testLine +
+        '<div class="tools">' + (t.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(t.link) + '">Open conversation ↗</a>' : '') + '<button data-a="edit" data-id="' + esc(t.id) + '">Edit task</button><button data-a="engineering" data-tip="Independent code checks, test runs and release blockers.">Developer tools…</button>' + (feature ? btn('featureDocs', 'Related documents') + btn('featureShots', 'Related screenshots') : '') + (t.report ? btn('origin', 'Original report', '', t.report) : '') + '<span id="teamActions"></span></div>' +
+        (changes || data.revision ? '<p>' + changes + (data.revision ? ' <span class="sub" data-tip="' + esc(data.revision) + '">Version ' + esc(data.revision.slice(0, 8)) + '</span>' : '') + '</p>' : '') +
+        (t.link ? '' : agentPanel(t)) + (history ? '<h3>History</h3><ul class="history">' + history + '</ul>' : '') + '</dialog>'
+    const drawn = shell('<div class="rvTop"><p class="rvMeta"><span>' + esc([mark || code, t.area].filter(Boolean).join(' · ') || 'Task') + '</span><button class="quiet" data-a="tech">' + sign('tools') + 'Technical details</button></p><h2>' + esc(name) + '</h2>' +
+        (brief.say ? '<p class="rvIntro">' + esc(brief.say) + '</p>' : '') + (plain ? '' : '<p class="reviewState ' + (a === 'stopped' && s === 'Review' ? 'danger' : '') + '">' + esc(line) + '</p>') + '</div>' + liveNow +
+        '<div class="rvBody' + (split ? ' split' : '') + (media.length ? ' pictured' : '') + '">' + (media.length ? stageView(media) : '') + (story ? '<div class="story">' + story + '</div>' : '') + '</div>' + mergeBox + tech +
+        '<section class="rvDecision taskAnswer" id="decision">' + (busy ? '<p class="sub">' + (t.launch ? 'Waiting for the agent to start.' : a === 'waiting' ? 'Answer the agent in T3 first. You can decide when it’s done.' : integrating ? 'The agent is adding its work to the game. This page updates when it’s done.' : 'The agent is still working. You can decide when it’s done.') + '</p>' + (a === 'waiting' && t.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(t.link) + '">Answer the agent ↗</a>' : '') :
             '<div class="noPanel" hidden><p class="sub">Agents fix things faster when they know what you expected and what you saw.</p><label>What should happen?<textarea id="noExpected" rows="2" maxlength="1500" placeholder="For example: the squad walks over the bridge.">' + esc(draft.expected || '') + '</textarea></label><label>What happened instead?<textarea id="noSaw" rows="2" maxlength="1500" placeholder="For example: it stops at the river bank.">' + esc(draft.saw || '') + '</textarea></label><label>Anything else <span class="sub">(optional)</span><textarea id="decisionNote" rows="2" maxlength="900" placeholder="Where you saw it, how often, what you already tried.">' + esc(draft.note || (a === 'stopped' && s === 'Review' ? 'Please continue where you stopped and finish the task.' : '')) + '</textarea></label><div class="row"><label class="btn fileButton" data-tip="Add a picture of the problem. The agent gets the file.">＋ Add a screenshot<input type="file" id="decisionPhoto" accept="image/png,image/jpeg,image/webp"></label><span class="sub" id="photoName"></span></div><div id="cardMarks" class="marks" hidden></div><div class="tools">' +
             (canSend ? '<button class="primary" data-a="decideSend" data-tip="The same agent continues with your notes.">' + (saved ? 'Send saved feedback' : 'Send to the agent') + '</button>' : '') +
             (canStart ? '<button class="primary" data-a="decideStart" data-tip="Opens the start dialog with your notes. Nothing starts until you confirm.">Start an agent to fix it…</button>' : '') +
             '<button data-a="decideLater" data-tip="Saves your notes and moves the task to To do. Nothing is sent.">Save feedback without sending</button><button class="plain" data-a="decideCancel">Cancel</button></div>' + (canSend ? '<p class="sub">Sending uses your AI account and can cost credits.</p>' : p.mobile ? '<p class="sub">Send it to the agent from your PC.</p>' : agentStates[t.id]?.machine ? '<p class="sub">This agent runs on ' + esc(agentStates[t.id].machine) + '. Tell your coordinator in its chat what should change.</p>' : '') + '</div>' +
-            '<div class="choices"><h3>' + (decided ? 'Reopen this task?' : 'Does this do what you asked?') + '</h3><div class="spacer"></div>' + (s === 'Review' ? '<button class="plain" data-a="closeCard" data-id="' + esc(t.id) + '" data-tip="For results you already settled in the chat. Nothing is sent, merged or deleted.">Already settled</button>' : '') + '<button class="no" data-a="decideNo" data-tip="Write what should change. Nothing is sent yet.">' + (decided ? 'Reopen with notes' : '✕ No, needs changes') + '</button>' + (decided ? '' : addIt ? '<button class="yes primary" data-a="decideYes" data-tip="' + (viaCoordinator ? esc('Moves the task to Done and asks ' + coordinatorName() + ' to merge it into the main version. Uses your AI account.') : 'Your agent commits its work, merges it into the main version and checks it. Then the task is Done. Uses your AI account.') + '">' + (merge === 'failed' ? '↻ Yes, try adding it again' : '✓ Yes, add it to the game') + '</button>' : '<button class="yes primary" data-a="decideYes" data-tip="Moves the task to Done. Sends nothing and costs nothing.">✓ Yes, approve</button>') + '</div>') + '</section>' +
-        '<details class="reviewBlock reviewMore"><summary data-tip="Code version, files, history and tools for developers.">More options</summary><div class="tools">' + changes + (data.revision ? '<span class="sub" data-tip="' + esc(data.revision) + '">Version ' + esc(data.revision.slice(0, 8)) + '</span>' : '') + '</div><div class="tools"><span id="teamActions"></span><button data-a="engineering" data-tip="Independent code checks, test runs and release blockers.">Developer tools…</button>' + (feature ? btn('featureDocs', 'Related documents') + btn('featureShots', 'Related screenshots') : '') + (t.report ? btn('origin', 'Original report', '', t.report) : '') + '</div>' + (history ? '<h3>History</h3><ul class="history">' + history + '</ul>' : '') + '</details>')
+            '<div class="rvRow">' + (s === 'Review' ? '<button class="quiet" data-a="closeCard" data-id="' + esc(t.id) + '" data-tip="For results you already settled in the chat. Nothing is sent, merged or deleted.">Already settled</button>' : '') + '<div class="rvChoices"><button class="no" data-a="decideNo" data-tip="Write what should change. Nothing is sent yet.">' + (decided ? 'Reopen with notes' : sign('no') + 'No, needs changes') + '</button>' + (decided ? '' : addIt ? '<button class="yes primary" data-a="decideYes" data-tip="' + (viaCoordinator ? esc('Moves the task to Done and asks ' + coordinatorName() + ' to merge it into the main version. Uses your AI account.') : 'Your agent commits its work, merges it into the main version and checks it. Then the task is Done. Uses your AI account.') + '">' + (merge === 'failed' ? sign('replay') + 'Yes, try adding it again' : sign('yes') + 'Yes, add it to the game') + '</button>' : '<button class="yes primary" data-a="decideYes" data-tip="Moves the task to Done. Sends nothing and costs nothing.">' + sign('yes') + 'Yes, approve</button>') + '</div></div>') + '</section>')
     keepOpen(() => page.innerHTML = drawn)
     $('#mobileQueue').onchange = choose
+    const openNo = field => {
+        $('.noPanel').hidden = false
+        $('#decision').classList.add('open')
+        if (field) $(field).focus()
+        $('#decision').scrollIntoView({
+            block: 'nearest'
+        })
+    }
     const screen = $('.reviewMain .stage')
     const drawn1 = $('#cardMarks') && markList($('#cardMarks'), 1)
     if (screen) showStage = wireStage(screen, async what => {
         if (!drawn1) return warn('You can decide when the agent is done.')
-        if (!await drawn1.add(what, 240000)) return
-        $('.noPanel').hidden = false
-        $('#noExpected').focus()
+        if (await drawn1.add(what, 240000)) openNo('#noExpected')
     })
     // Old checklist reviews only count for the same build and criteria.
     teamControls(t, data, t.playReview?.key === data.key ? t.playReview : null)
     safeLinks(page)
-    const asked = $('#asked')
-    // The text has no height while its section is closed, so measure when it opens.
-    const long = () => {
-    if ($('#askedMore')?.hidden && asked.classList.contains('clamp') && asked.scrollHeight > asked.clientHeight + 4) {
-        $('#askedMore').hidden = false
-        $('#askedMore').onclick = () => {
-            asked.classList.remove('clamp');
-            $('#askedMore').remove()
-        }
-    }
-    }
-    long()
-    asked.closest('details').ontoggle = long
     const ticks = () => Array.from(document.querySelectorAll('.tryStep input'), x => x.checked)
-    const count = () => $('#tryCount') && ($('#tryCount').textContent = ticks().filter(Boolean).length + ' of ' + steps.length + ' work')
+    const count = () => $('#tryCount') && ($('#tryCount').textContent = '· ' + ticks().filter(Boolean).length + ' of ' + steps.length + ' work')
     count()
     const keep = () => sessionStorage.setItem(draftKey, JSON.stringify({
         note: $('#decisionNote')?.value || '',
@@ -313,8 +366,7 @@ async function reviews() {
     const photo = $('#decisionPhoto')
     if (photo) photo.onchange = () => $('#photoName').textContent = photo.files[0]?.name || ''
     if ((draft.note || draft.expected || draft.saw || reviewNo) && $('.noPanel')) {
-        $('.noPanel').hidden = false
-        if (reviewNo) $('#noExpected').focus()
+        openNo(reviewNo && '#noExpected')
     }
     reviewNo = false
 
@@ -369,6 +421,22 @@ async function reviews() {
         const b = e.target.closest('button')
         if (!b || b.disabled) return
         const action = b.dataset.a
+        if (action === 'tech') return $('#techBox').showModal()
+        if (b.closest('#techBox')) $('#techBox').close()
+        if (action === 'playNewest') {
+            b.disabled = true
+            try {
+                const d = todayData || await api(url('/today'))
+                if (!d.launchers.length) return warn('There is no Play file in the project folder yet. Ask your coordinator for one.')
+                await api(url('/play'), {
+                    file: d.launchers[0].id
+                })
+                toast('Starting the game on your PC, in its own window. The first start can take a few minutes.')
+            } finally {
+                b.disabled = false
+            }
+            return
+        }
         if (action === 'featureShots' || action === 'featureDocs') {
             const dest = action === 'featureShots' ? libraryState.shots : libraryState.docs
             dest.purpose = dest.q = dest.group = ''
@@ -377,11 +445,11 @@ async function reviews() {
         }
         if (action === 'engineering') return taskDelivery(t)
         if (action === 'decideNo') {
-            $('.noPanel').hidden = false
-            return $('#decisionNote').focus()
+            return openNo('#noExpected')
         }
         if (action === 'decideCancel') {
             $('.noPanel').hidden = true
+            $('#decision').classList.remove('open')
             return
         }
         if (action === 'playReview') {

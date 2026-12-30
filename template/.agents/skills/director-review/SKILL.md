@@ -58,6 +58,17 @@ A result has `media` instead of `options`. Progress needs a title and a picture,
 
 If Studio Desk isn't running, the script says so. Then ask in the chat with the pictures embedded, and send it again later.
 
+## Explain every card on the review page
+
+A card in Your review shows its title and an explanation for the director. Write it when the card gets there, also for work without pictures:
+
+`python scripts/show.py card CITY35 --project D:/Games/Harbour --say "Patrols outside are longer, with more enemies." --play "Start the game, choose Sky Deck, then Deploy." --look "Do you see the extra enemies early enough?" --look "Can you reach every fight outside?"`
+
+- `say`: what is new for the player, in one or two sentences.
+- `play`: how they get there from the start of the game. The page puts a Play button next to it, so the newest version has to contain the work.
+- `look`: up to five questions they can answer by playing. No checks you can do yourself.
+- Commit ids, file names, counts and test results stay in the card's notes. The page shows those under Technical details.
+
 ## Divide a big milestone
 
 A grey box, first playable or vertical slice is too much for one card. Divide it before anyone builds. Write a plan and run `python scripts/show.py plan stages.json`. The stages become cards in this order, and Today shows them as a path.

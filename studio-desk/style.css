@@ -1684,19 +1684,6 @@ button.chosen {
     color: #efa69c
 }
 
-#asked {
-    white-space: pre-wrap;
-    color: #c8d1da;
-    line-height: 1.55
-}
-
-#asked.clamp {
-    max-height: 7.8em;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(#000 55%, transparent);
-    mask-image: linear-gradient(#000 55%, transparent)
-}
-
 .reviewBlock .more {
     justify-self: start;
     color: var(--mint);
