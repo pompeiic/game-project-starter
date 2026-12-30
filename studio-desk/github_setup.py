@@ -30,7 +30,7 @@ def initial_files(module):
              ".github/PULL_REQUEST_TEMPLATE.md"]
     paths += [f"docs/{doc}.md" for doc in (
         "decisions", "gdd", "intent", "preproduction", "references", "requests",
-        "status", "verification", "ui-style-guide",
+        "director-rules", "foundation", "status", "verification", "ui-style-guide",
     )]
     from preproduction import skill_files
     paths += [f".{agent}/skills/{part}" for part in skill_files() for agent in ("agents", "claude")]

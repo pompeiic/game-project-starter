@@ -34,7 +34,7 @@ def run():
         assert (Path(p["path"]) / "FirstGame.uproject").is_file()
         assert client.get(route + "/unreal", base_url=origin).json["config"]["module"] == "FirstGame"
         assert p["milestones"] == ["M0 · Pre-production", "M1 · First encounter"]
-        assert len(p["tasks"]) == 10
+        assert len(p["tasks"]) == 11
         import preproduction
         assert preproduction.PLANS[:2] == ["Grey box", "First playable"]
         kit = Path(__file__).resolve().parents[1]

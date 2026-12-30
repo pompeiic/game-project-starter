@@ -7,6 +7,8 @@ description: Research best practices before implementing game features, fixes, r
 
 Start with the outcome the player or developer needs. Separate that outcome from a suggested implementation. Do this before choosing a solution, assigning implementation work or changing source, settings or assets.
 
+For the core mechanics of a new game or a system that starts from nothing, use [game-foundation](../game-foundation/SKILL.md) instead. It looks at other games and ready-made frameworks as well.
+
 ## Start with the project
 
 - Read the relevant design decision and trace the active path from input or data to the observed result. Check which build, platform and configuration the report concerns. Distinguish the shipped path from a prototype, test harness or fallback.

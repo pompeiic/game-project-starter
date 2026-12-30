@@ -5,7 +5,7 @@ description: Choose Unreal Content paths and names before importing or creating 
 
 # Unreal asset organization
 
-Choose ownership before opening the importer. Keep one stable project short name, such as the Unreal module created by Studio Desk.
+Choose ownership before opening the importer. Use the same feature names as the code ([unreal-code-structure](../unreal-code-structure/SKILL.md)). Keep one stable project short name, such as the Unreal module created by Studio Desk.
 
 - Put vendor originals in `Content/ThirdParty/<Pack>/`. Preserve supplier names and internal folders. Keep raw downloads, licences and backups outside Content. Leave plugins in their own mounts.
 - Save your own assets, retargets, overrides and material instances in `Content/<Project>/<Feature>/`. A studio-authored FBX stays studio work when imported. Group by feature first. Use optional subfolders like `Meshes`, `Materials`, `Textures`, `Animation`, `Effects`, `Audio` or `UI` as a feature grows. Use `Shared` only for reuse across features.

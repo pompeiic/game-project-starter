@@ -2,20 +2,42 @@
 
 ## Choose a specialist when needed
 
-Start with the player's symptom and choose the narrowest applicable skill. If the task spans a whole milestone or asks for an independent quality review, use [game-quality-audit](.agents/skills/game-quality-audit/SKILL.md) with the normal camera and HUD. Report findings before changes. A routine patch does not require a separate audit.
+The director speaks in wishes, not in skill names. Translate every wish into skills before you plan or edit, also when it is vague. Most wishes need more than one.
 
-- Missed input, delayed response or an unreadable hit call for game-controls, frame-pacing or game-feel respectively. Use game-audio for mix or sound sources.
-- Use encounter-design for attack pressure, level-design for routes and cover, and visual-readability for overlapping silhouettes and warnings.
-- Use onboarding for teaching, loading-recovery for startup and retry, and vertical-slice for scoping a prototype.
-- Use game-animation for pose and movement, game-vfx for production and game-vfx-reviewer for independent effect review.
+| They say something like | Use |
+|---|---|
+| Make a game like this, a new genre, a new big mechanic | game-foundation, then vertical-slice |
+| Add a car, weapon, ability or system | game-foundation when nothing carries it yet, unreal-code-structure, then game-controls, game-feel, game-animation, game-vfx and game-audio for the parts it has |
+| Upgrades, a shop, an inventory, a garage, progression | game-foundation, unreal-code-structure, game-ui-ux, game-feel |
+| Better enemies, a boss, too easy, too hard | encounter-design, visual-readability, game-animation |
+| A level, a city, more world | level-design, asset-pipeline, asset-organization |
+| It should look better | game-quality-audit names the weakest part first, then game-vfx, asset-pipeline, visual-readability or game-ui-ux |
+| A character, creature or movement | character-modeling, game-animation, animation-key-poses, character-motion-capture |
+| A menu, HUD or map | game-ui-ux, onboarding |
+| It feels wrong, dull or late | game-feel, game-controls, frame-pacing |
+| It stutters, loads long or crashes | frame-pacing, loading-recovery, playtest-triage |
+| Tidy up, it gets messy | unreal-code-structure, asset-organization, project-rules, disk-cleanup |
+| What can I test, show me | playtest-handoff, director-review |
+| Release, trailer, store page | release-readiness, game-marketing, dev-journal |
 
-For reusable assets or examples, use game-resource-index. For a move no clip covers, use animation-key-poses. For capture, compare the raw performance with character-motion-capture and animation-reference-matching. Use animation-prop-interaction for grips, animation-biomechanics for joints, animation-curve-polish for timing and animation-secondary-motion for cloth and equipment.
+Write the chosen skills into each assignment and read them before the first edit. The final report says which ones were used and what changed because of them. If no skill fits, say so and use research-before-implementation.
 
-Read only the relevant guidance. Reuse matching evidence. Keep implementation, approval and publication separate.
+For a symptom choose the narrowest one. If the task spans a whole milestone or asks for an independent quality review, use [game-quality-audit](.agents/skills/game-quality-audit/SKILL.md) with the normal camera and HUD. Report findings before changes. A routine patch does not require a separate audit.
+
+- Use game-audio for mix or sound sources and game-vfx-reviewer for independent effect review.
+- For reusable assets or examples, use game-resource-index. For a move no clip covers, use animation-key-poses. For capture, compare the raw performance with character-motion-capture and animation-reference-matching.
+- Use animation-prop-interaction for grips, animation-biomechanics for joints, animation-curve-polish for timing and animation-secondary-motion for cloth and equipment.
+- Before integration use change-review and verification-planner.
+
+Read only the relevant guidance, usually two to five skills per job. A coordinator splits a wish that needs more. Reuse matching evidence. Keep implementation, approval and publication separate.
 
 ## Research before implementation
 
 Before choosing an approach or editing files for any implementation, use [research-before-implementation](.agents/skills/research-before-implementation/SKILL.md) (Claude copy in .claude/skills). This applies to coordinators and leads, including fixes and follow-ups. Check local evidence even for small edits. For substantial, unfamiliar or recurring problems, research current primary sources and compare viable approaches before writing code. Share the recommendation and how you will verify it, then proceed within the approved scope.
+
+**Never start a system from nothing.** Before the first grey box, the first playable and every later mechanic that needs a new system, use [game-foundation](.agents/skills/game-foundation/SKILL.md): how good games solve it, what the engine, official samples, plugins and owned packs already do, one small trial. The result goes into docs/foundation.md. No gameplay code for a mechanic without its row there.
+
+In Unreal, decide module, folder, base class and data owner with [unreal-code-structure](.agents/skills/unreal-code-structure/SKILL.md) before the first class of a feature, and run its check before integration.
 
 In Unreal, put vendor packs in `Content/ThirdParty/<Pack>/` and your own assets in `Content/<Project>/<Feature>/`. Use [asset-organization](.agents/skills/asset-organization/SKILL.md) for naming and before-and-after import checks. Follow [asset-pipeline](.agents/skills/asset-pipeline/SKILL.md) before importing or moving existing assets.
 
@@ -63,7 +85,7 @@ Keep this file under 20 KB with the [project-rules](.agents/skills/project-rules
 
 Every card and brief has 2-4 Done when lines: concrete results a check can prove. Your final report proves each line with a test name, command result or screenshot path, or says "not proven" and why. Keep a short progress note on your branch (goal, Done when, decisions, dead ends, next step) and read it first after a chat reset or a move to another machine. For a fix or a new rule, add a check that fails on the current code before changing it. Never weaken, skip or rewrite a test to make it pass. After two attempts that end with the same failure, stop and report Expected / Saw / Already tried. Put new player-facing behaviour behind an on/off switch (a setting, console variable or data flag, on by default) so it can be turned off to isolate a problem.
 
-Build new gameplay as a rough playable version first (placeholder shapes and colours are fine) and check it works before art and polish. Stop and report only when a director's choice would change the rest of the work; otherwise finish and list your choices under "Decisions for you", each with your pick and the alternative. For look, sound or feel work, make 2-4 versions behind one debug switch so the director can flip between them in the running game, and keep every version until they pick. Every test or playtest report names the exact build it tested (branch and commit).
+Build new gameplay as a rough playable version first (placeholder shapes and colours are fine) and check it works before art and polish. Interface is the exception: test a new screen's function roughly yourself, but show it to the director only once it follows docs/ui-style-guide.md. Stop and report only when a director's choice would change the rest of the work; otherwise finish and list your choices under "Decisions for you", each with your pick and the alternative. For look, sound or feel work, make 2-4 versions behind one debug switch so the director can flip between them in the running game, and keep every version until they pick. Every test or playtest report names the exact build it tested (branch and commit).
 
 Write a short Journal paragraph with before and after screenshot paths in your final report when your work changes what players see; the coordinator turns it into a docs/journal entry (dev-journal skill).
 

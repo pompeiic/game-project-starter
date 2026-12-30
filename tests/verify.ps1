@@ -57,7 +57,7 @@ try {
     }
     foreach ($folder in '.agents','.claude') {
         if (!(Test-Path "$project\$folder\skills\game-resource-index\references\resources.md")) {throw "Missing resource table for $folder"}
-        foreach ($effectSkill in 'game-vfx','game-vfx-reviewer','asset-organization') {
+        foreach ($effectSkill in 'game-vfx','game-vfx-reviewer','asset-organization','game-foundation','unreal-code-structure') {
             $part="skills\$effectSkill\SKILL.md"
             $installed=Join-Path $project "$folder\$part"
             $source=Join-Path $kit "template\.agents\$part"
@@ -127,6 +127,8 @@ try {
     foreach ($folder in '.agents','.claude') {
         & $uv run --no-project --python 3.12 python -B (Join-Path $project "$folder\skills\asset-organization\scripts\test_import.py")
         if ($LASTEXITCODE) {throw "Import checks failed in $folder"}
+        & $uv run --no-project --python 3.12 python -B (Join-Path $project "$folder\skills\unreal-code-structure\scripts\test_structure.py")
+        if ($LASTEXITCODE) {throw "Structure checks failed in $folder"}
     }
     # Studio Desk reads a report written in the plugin's layout.
     $deskRoot=Join-Path $testRoot 'desk reports'

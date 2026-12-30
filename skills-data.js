@@ -8,6 +8,14 @@ window.starterSkills = [
     "check": "Starting from the default menu, can a player reach a meaningful decision, see what went wrong and try another approach?"
   },
   {
+    "name": "game-foundation",
+    "title": "Game foundation",
+    "category": "Direction",
+    "description": "Research how comparable games solve the core mechanics and which engine features, official samples, plugins and packs already do it, before a grey box, first playable, new genre or big new mechanic is built. Use for \"make a racing game\", \"add vehicles\", \"we need an inventory\" and any request that would start a system from nothing.",
+    "prompt": "We want to make an arcade racing game with drifting. What should we build on?",
+    "check": "For every core mechanic, can you name what already exists, why you use it or not, and the trial that would have proved you wrong?"
+  },
+  {
     "name": "vertical-slice",
     "title": "Concept and vertical slice",
     "category": "Direction",
@@ -262,6 +270,14 @@ window.starterSkills = [
     "description": "Select, run and verify fast Unreal Engine regression checks after changes to code, gameplay, tools or content. Use for local iteration and overnight coverage. Keep release qualification separate.",
     "prompt": "Plan the smallest regression check for this animation change. Show the selected jobs before building.",
     "check": "Did the intended path actually run and return a positive count on this revision?"
+  },
+  {
+    "name": "unreal-code-structure",
+    "title": "Unreal code structure",
+    "category": "Testing",
+    "description": "Decide where Unreal code belongs before the first class of a feature - modules, folders, plugins, engine base classes, data assets and dependencies - and check it with a script. Use when a project starts, a feature or system is added, files or build times grow, two features depend on each other, or someone asks for a refactor.",
+    "prompt": "Add a garage where players tune their cars. Where should the code and the data go?",
+    "check": "Can someone new find the code, the assets and the tuning numbers of one feature within a minute, and remove the feature without breaking another?"
   },
   {
     "name": "game-resource-index",

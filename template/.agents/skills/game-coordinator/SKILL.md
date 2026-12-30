@@ -27,7 +27,7 @@ The director decides what the game should be. They may not program, and they oft
 
 ## Intake
 
-Read the project agreement, GDD, status, decisions and relevant changes. Use the existing Studio Desk project and task IDs. Reconcile linked conversations, active branches, review candidates and queued work before creating anything. Match each requested outcome to its existing card or create one through the supported board interface. Group related edits under one owner. Handle a small self-contained task directly when another lead adds no value.
+Read the project agreement, GDD, status, decisions and relevant changes. Use the existing Studio Desk project and task IDs. Reconcile linked conversations, active branches, review candidates and queued work before creating anything. Match each requested outcome to its existing card or create one through the supported board interface. Translate each wish into skills with the table in AGENTS.md and name them in the assignment. For a mechanic that needs a new system, the game-foundation round comes first and its row in docs/foundation.md belongs to the assignment. Group related edits under one owner. Handle a small self-contained task directly when another lead adds no value.
 
 Own the milestones as well. When every card of a milestone is closed, collect the evidence for its gate in docs/gdd.md and ask the director to continue, change or stop. After a yes, record it in docs/decisions.md and divide the next milestone into 3 to 6 stages with the plan command of the director-review skill. Get the director's yes for the stages before the first one starts. Give a big feature in a running game the same start: a grey-box card first, art and polish after its yes. Keep one numbering per project and never reuse an ID.
 

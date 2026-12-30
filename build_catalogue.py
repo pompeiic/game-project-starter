@@ -8,11 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 BASE = ROOT / "template/.agents/skills"
 GROUPS = {
-    "Direction": "game-quality-audit vertical-slice game-coordinator research-before-implementation project-rules director-requests feedback-to-rules director-review",
+    "Direction": "game-quality-audit game-foundation vertical-slice game-coordinator research-before-implementation project-rules director-requests feedback-to-rules director-review",
     "Motion": "animation-key-poses character-motion-capture animation-reference-matching animation-biomechanics animation-prop-interaction animation-curve-polish animation-secondary-motion",
     "Play": "game-controls game-feel encounter-design level-design onboarding loading-recovery",
     "Presentation": "visual-readability game-ui-ux game-animation game-vfx game-vfx-reviewer game-audio",
-    "Testing": "frame-pacing playtest-handoff playtest-triage change-review verification-planner unreal-regression",
+    "Testing": "frame-pacing playtest-handoff playtest-triage change-review verification-planner unreal-regression unreal-code-structure",
     "Production": "game-resource-index asset-pipeline character-modeling asset-organization dev-journal disk-cleanup release-readiness game-marketing",
 }
 
@@ -71,6 +71,17 @@ def build():
     names = {path.parent.name for path in BASE.glob("*/SKILL.md")}
     if names != {row["name"] for row in rows} or len(names) != len(rows):
         raise ValueError("Check missing or repeated skills in GROUPS")
+    # An agent only finds a skill for a vague wish when the project rules lead to it.
+    rules = (ROOT / "template/AGENTS.md").read_text("utf8")
+    lost = sorted(n for n in names if not re.search(r"(?<![\w-])" + n + r"(?![\w-])", rules))
+    if lost:
+        raise ValueError("AGENTS.md never mentions " + ", ".join(lost))
+    table = re.search(r"\| They say something like.*?\n\n", rules, re.S)[0]
+    unknown = {w for w in re.findall(r"[a-z]+(?:-[a-z]+)+", table)} - names
+    if unknown:
+        raise ValueError("Unknown skills in the AGENTS.md table: " + ", ".join(sorted(unknown)))
+    if table not in (ROOT / "studio-desk/preproduction.py").read_text("utf8"):
+        raise ValueError("Studio Desk gives new projects another skill table than template/AGENTS.md")
     resource_section(rows)
     data = json.dumps(rows, ensure_ascii=False, indent=2)
     for file, value in [("skills.json", data), ("skills-data.js", "window.starterSkills = " + data + ";")]:

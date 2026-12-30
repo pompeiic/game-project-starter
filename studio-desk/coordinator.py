@@ -35,6 +35,10 @@ DIRECTOR_RULES = (
     "recommendation and keep other work moving."
 )
 WORK_RULES = (
+    "The director speaks in wishes, not in skill names: translate each wish into the project's "
+    "skills with the table in AGENTS.md, write them into every assignment and have the report say "
+    "what they changed. Never start a system from nothing: before a new mechanic use the "
+    "game-foundation skill and fill its row in docs/foundation.md. "
     "Briefs that finish: give every card 2-4 Done when lines (the card's Done when field) and "
     "require each lead's report to prove each line. Leads add a failing check before a fix, "
     "never weaken a test to pass, and stop after two identical failures with Expected / Saw / "

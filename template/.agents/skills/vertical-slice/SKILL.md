@@ -25,6 +25,7 @@ Before art, build the loop from plain shapes and let the director play it. Choos
 | Both | The rules in Three.js, the feel in the engine. Report them as two results |
 | Something the running game can already show | The game itself, behind a debug switch. Skip the separate prototype |
 
+- Read docs/foundation.md, or do the [game-foundation](../game-foundation/SKILL.md) round first. Test what is new in this game, not what other games have already solved.
 - Write the question and the result that would stop the idea before building.
 - Build one complete round: start, a decision, a consequence, losing and trying again. Boxes, flat colours and system text are enough. Leave out menus, story, progression and effects.
 - Put every tuning number in one data block with sliders or a JSON file. Give the page a restart key and a fixed seed, so two versions can be compared.
