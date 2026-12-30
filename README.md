@@ -2,19 +2,23 @@
 
 You describe what you want and play the results. Agents write the code, build the art and test it. This kit sets up a Windows PC, gives the agents 41 game development skills and comes with Studio Desk, a local app where you play, look and decide.
 
+The kit is free. Your agents run in the free app T3 Code and use your own Claude or ChatGPT subscription. The first start helps you set up both.
+
 ![Studio Desk: play the newest version, see what needs you, write what should happen next](docs/studio-desk-today.png)
 
 ## Start here
 
-1. [Download the kit](https://github.com/pompeiic/game-project-starter/archive/refs/heads/main.zip), unzip it and open **Start Studio Desk.cmd**. Windows may ask you to confirm a file from the internet. The first start downloads what it needs. Leave the window open.
+1. [Download the kit](https://github.com/pompeiic/game-project-starter/archive/refs/heads/main.zip), unzip it and open **Start Studio Desk.cmd**. Windows may ask you to confirm a file from the internet. The first start downloads what it needs, opens T3 Code and takes you to the sign-in for Claude or ChatGPT. Leave the window open.
 2. Choose **Add project** and answer four questions about your game. Rough answers are fine.
 3. Write what should happen first on **Today**. That starts your coordinator, the one agent you talk to. It leads all the others.
 
-Step 3 needs [T3 Code](https://github.com/pingdotgg/t3code) with your project folder open, and a Claude or ChatGPT subscription. Agents use that account. Planning, documents, notes and reviews work without it. A finished Unreal game also needs Unreal Engine from Epic and the tools under [Full development setup](#full-development-setup).
+[T3 Code](https://github.com/pingdotgg/t3code) is the app the agents run in. One subscription is enough. With both, one can check the other's work. Studio Desk uses the official sign-ins and never sees your password. A finished Unreal game also needs Unreal Engine from Epic and the tools under [Full development setup](#full-development-setup).
 
-**A normal day:** press Play. Write notes in the game when something bothers you. Tell the coordinator what comes next. Look at the results and say yes or no.
+**A normal day:** press Play. Write notes in the game when something bothers you. Tell the coordinator what comes next. Look at the results and say yes or no, or draw on the picture what should change. Your phone can tell you when an agent needs you.
 
-**From idea to release:** new projects start with these milestones on the board. Each ends with your decision to continue, change or stop.
+**Costs stay low:** the strong models plan, build and check. Small defined jobs go to the cheapest ones, and only when a test can prove the result.
+
+**From idea to release:** new projects start with these milestones on the board. Each ends with your decision to continue, change or stop. Agents divide a milestone into three to six stages first, the biggest risk at the start, and build them one by one after your yes.
 
 | Milestone | Move on when |
 |---|---|

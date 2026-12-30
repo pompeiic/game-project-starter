@@ -34,6 +34,17 @@ Before art, build the loop from plain shapes and let the director play it. Choos
 
 A good grey box proves that the decision is interesting. It proves nothing about combat feel, readability with real art, performance or production cost. Say so in the report.
 
+## Divide it into stages
+
+Before anyone builds, divide the milestone into three to six stages and get the director's yes. The director-review skill has the plan command and the format.
+
+1. The first stage answers the riskiest question with the least work. If the answer is no, everything after it was never built.
+2. Every stage ends with something to play or see, and builds on the one before. A stage of pure preparation belongs inside the one that needs it.
+3. Final art, sound and polish come after the stage that proved the moment, on one place first and never everywhere at once.
+4. The last stage joins everything into one uninterrupted play and measures what it cost.
+
+Finish one stage, show it, then open the next. When a stage teaches you something, change the ones that follow and say what changed.
+
 ## Close the milestone
 
 Show the evidence and ask the director for one decision: continue, change or stop. Record it with the date in docs/decisions.md. On change, name the one thing the next version tests. On stop, keep the finding and close the cards.

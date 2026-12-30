@@ -1,0 +1,21 @@
+{
+ "releases": [
+  {
+   "version": "2026.12.30.2",
+   "notes": [
+    "Studio Desk opens T3 Code by itself and helps you sign in to Claude or ChatGPT.",
+    "You see when there is a new version and install it with one click.",
+    "Notifications on your phone.",
+    "Draw on a picture or a video frame to show what you mean.",
+    "Big milestones are divided into stages, and you see the path."
+   ]
+  },
+  {
+   "version": "2026.12.30.1",
+   "notes": [
+    "Questions and results with pictures and videos next to each other.",
+    "Automatic mode works through a milestone and stops when it needs you."
+   ]
+  }
+ ]
+}

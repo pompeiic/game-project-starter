@@ -131,6 +131,33 @@ def read_up_to(root):
         return None
 
 
+def outbox(p):
+    """Messages sent from here that the coordinator hasn't put on the list yet, newest first."""
+    since = read_up_to(p["path"]) or 0
+    rows = [
+        x
+        for x in p.get("outbox", [])
+        # The list keeps minutes, so a message from the same minute is in it.
+        if _when(x["at"]) >= since + 60 and time.time() - _when(x["at"]) < 7 * 86400
+    ]
+    return rows[::-1]
+
+
+def note_key(root):
+    """The key that writes a note in the game, as the project set it. Empty without the feedback plugin."""
+    root = Path(root)
+    try:
+        text = (root / "Config/DefaultGame.ini").read_text("utf-8-sig", errors="replace")
+    except OSError:
+        text = ""
+    for name in ("BookmarkChord", "OpenChord"):
+        found = re.search(rf"^{name}=\(Key=(\w+)([^)]*)\)", text, re.M)
+        if found and found[1] != "None":
+            held = [k for k, flag in (("Ctrl", "bCtrl"), ("Shift", "bShift"), ("Alt", "bAlt")) if re.search(flag + "=True", found[2], re.I)]
+            return "+".join([*held, found[1]])
+    return "F6" if (root / "Plugins/PlaytestFeedback").is_dir() else ""
+
+
 def _when(iso):
     try:
         return datetime.fromisoformat(str(iso).replace("Z", "+00:00")).timestamp()
@@ -250,6 +277,8 @@ def attach(app, get, check, field, lock, save):
             version=version(p["path"], played.get("sha", "")),
             health=health(p["path"]) + missing_list(p),
             wishes=wishes(p["path"]),
+            outbox=outbox(p),
+            noteKey=note_key(p["path"]),
         )
 
     @app.get("/api/<pid>/unread")

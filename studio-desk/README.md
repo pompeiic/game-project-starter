@@ -2,6 +2,12 @@
 
 Run **Start Studio Desk.cmd** from the starter folder. The workspace runs on loopback. Keep the server console open. Only use trusted project files and trusted tools on this single-user PC.
 
+## First start
+
+Studio Desk works together with T3 Code and opens it by itself. If something is missing, the start page shows it with a button: install T3 Code, install Claude Code or Codex, sign in. The sign-ins are the official ones from Anthropic and OpenAI and open in your browser. Studio Desk never sees a password or key. **AI accounts** at the bottom of Today shows the state later and lets you sign in again.
+
+**Updates:** Today tells you when there is a new version and what changed. **Update now** closes Studio Desk for about a minute and opens it again. If the new version doesn't start, the previous one comes back. Your projects and answers are in a different folder and stay as they are. A copy with changed files isn't updated.
+
 ## Your everyday pages
 
 You talk to one agent, the coordinator, here or in T3. It is the same conversation in both places. Studio Desk is where you play, look and decide.
@@ -9,10 +15,11 @@ You talk to one agent, the coordinator, here or in T3. It is the same conversati
 - **Today** starts with what needs you, with pictures. Below it you see what each agent is doing right now, the newest picture of its work and how far the milestone is. Next to it: the Play button for the newest version, what changed since you last played, and your newest playtest notes. Write what should happen next in your own words. The small buttons write common messages for you, and nothing is sent until you press Send.
 - **Your list** on Today shows every wish from your chats that isn't finished, from docs/requests.md in the project. Agents keep it with the director-requests skill. What you can try comes first, then what you asked twice, then what waits longest.
 - **Missed messages:** Today warns you when a message you wrote more than an hour ago is newer than the list. It reads the chats on this PC. Messages you send to an agent on another computer aren't seen, so the lead there has to pass them on.
-- **Reviews** shows one thing at a time, large. A question comes with its choices side by side: videos run in step, at normal, half or quarter speed or frame by frame. Choose one with a click, or write why none fits. **About this moment** stops the video and sends the time and that frame with your note. Your answer goes to the agent that asked, or to your coordinator. It is kept under **Your answers**, and if T3 couldn't be reached you can send it again from there.
+- **Reviews** shows one thing at a time, large. A question comes with its choices side by side: videos run in step, at normal, half or quarter speed or frame by frame. Choose one with a click, or write why none fits. **Draw** on any picture or stopped video frame marks the spot you mean, and the agent gets that picture with your note. On the phone, A and B switch in the same place at the same moment. Your answer goes to the agent that asked, or to your coordinator. It is kept under **Your answers**, and if T3 couldn't be reached you can send it again from there.
 - **Results of tasks** are in the same queue: yes, or no and what should change. With more than five, results nobody decided on for three days fold under **Older results**. **Close all** clears them. That sends, merges and deletes nothing, and Undo brings them back. **Already settled** does the same for one result.
+- **Stages:** a milestone is divided into three to six steps with something to play or see at each. Today shows the path and where you are. Your coordinator proposes the stages, and work starts after your yes.
 - **Automatic mode** (Today, **Start…**) lets your coordinator go through one milestone on its own, for at most the time you choose. It pauses when a question holds up the work and goes on after your answer. It stops when the milestone is done, when the coordinator hits an error or a usage limit, after two rounds without progress, or when you press Stop. It uses your AI account the whole time and gives agents no new rights: spending, publishing and changes to approved designs still need your yes. The PC has to stay awake with Studio Desk and T3 open.
-- **Notifications:** Windows tells you when an agent asks or shows something and when automatic mode pauses or stops. A click opens it. Turn them off with `"notify": false` in sources.json.
+- **Notifications:** Windows tells you when an agent asks or shows something and when automatic mode pauses or stops. A click opens it. Turn them off with `"notify": false` in sources.json. The phone gets them too, once you tap **Turn on** there. They are encrypted on your PC and go through the push service of the phone's browser.
 - **Task board** shows the whole plan. Your coordinator keeps it current. Work that belongs to a bigger result is a step: it stays inside the main card and never asks you for a yes or no.
 - **Playtest notes** lists what you and your testers wrote in the game, with screenshots.
 - **Library** has the design, the story of the project and pictures.
@@ -36,7 +43,7 @@ Everything else is under **More**: design documents, agents, playtest data and t
 
 ## Optional adapters
 
-The local board, documents and screenshots work independently. Agents need an authenticated T3 CLI. Missing services can show Offline. Live playtest data (reports, sessions, performance) shows on Studio Desk's own pages when the project has a "playtest" block in %LOCALAPPDATA%\StudioDesk\sources.json under its absolute path: the backend url, its publishable key, the adminCheck function and optionally a crashes link and replayHint. setup.ps1 with -Project and -DashboardRepo writes it from a compatible dashboard checkout. Sign in once under Playtesting; Studio Desk keeps only an encrypted refresh token. Never put a secret or service key there. Set repository to the owner/repo for PR links. Keep integrations disabled for untrusted projects.
+The board and documents stay readable while T3 is closed. Missing services can show Offline. Live playtest data (reports, sessions, performance) shows on Studio Desk's own pages when the project has a "playtest" block in %LOCALAPPDATA%\StudioDesk\sources.json under its absolute path: the backend url, its publishable key, the adminCheck function and optionally a crashes link and replayHint. setup.ps1 with -Project and -DashboardRepo writes it from a compatible dashboard checkout. Sign in once under Playtesting; Studio Desk keeps only an encrypted refresh token. Never put a secret or service key there. Set repository to the owner/repo for PR links. Keep integrations disabled for untrusted projects.
 
 Use register_preview.py --help for a compiled Unreal preview with a matching editor module. Project-specific test scripts, packaged executable checks and automation filters require compatible build contracts. A configured build directory uses the executable setting for the game filename. The starter does not include any game content, test credentials or hosted backend.
 
@@ -45,12 +52,12 @@ Use register_preview.py --help for a compiled Unreal preview with a matching edi
 Use a trusted PC. Keep the desktop server on loopback. Install Tailscale on the PC and phone and sign in as the same owner. With the project already registered, run the following from the Desk folder and restart Desk.
 
 ~~~powershell
-uv run python phone_setup.py "D:\Games\MyProject"
+uv run python phone_setup.py "D:\Games\MyProject" "D:\Games\SecondProject"
 ~~~
 
-The setup uses the Tailscale CLI, records the owner and selected project in the local phone.json file and adds tailnet HTTPS port 8443 for Desk. Keep this file private. Use a personal untagged machine, restrictive tailnet access rules and no Funnel. Do not put an alternative proxy in front of these listeners. They trust Tailscale identity headers from loopback. Other local processes on this single-user PC are trusted. These routes persist across reboots. Reserve the loopback port 45833 for Desk.
+The setup uses the Tailscale CLI, records the owner and selected projects in the local phone.json file and adds tailnet HTTPS port 8443 for Desk. Keep this file private. Use a personal untagged machine, restrictive tailnet access rules and no Funnel. Do not put an alternative proxy in front of these listeners. They trust Tailscale identity headers from loopback. Other local processes on this single-user PC are trusted. These routes persist across reboots. Reserve the loopback port 45833 for Desk.
 
-Open the printed HTTPS address on the phone with Tailscale active. Use Safari → Share → Add to Home Screen or Chrome → Install app. Keep the PC awake. Live playtest data appears once you are signed in on the PC. The companion may edit the selected board, record verdicts and read the coordinator chat. It can also answer questions agents put on the review page, which sends your answer to that agent, and stop automatic mode. Starting it is a desktop action. Build, launch, agent dispatch, publishing, project creation and task deletion are desktop actions. The T3 shortcut assumes you already operate authenticated T3 at the same host on HTTPS port 443. This setup leaves that service alone.
+Open the printed HTTPS address on the phone with Tailscale active. Use Safari → Share → Add to Home Screen or Chrome → Install app. Then tap **Turn on** under notifications. On an iPhone this works only from the home screen icon. Keep the PC awake. Live playtest data appears once you are signed in on the PC. The companion may edit the selected board, record verdicts and read the coordinator chat. It can also answer questions agents put on the review page, which sends your answer to that agent, and stop automatic mode. Starting it is a desktop action. Build, launch, agent dispatch, publishing, project creation and task deletion are desktop actions. The T3 shortcut assumes you already operate authenticated T3 at the same host on HTTPS port 443. This setup leaves that service alone.
 
 To disable, check `tailscale serve status` and turn off only the ports still pointing to this installation with `tailscale serve --https=8443 off` and, if configured, `tailscale serve --https=8444 off`. Rename phone.json in the Desk data folder and restart Desk. Other services need no changes.
 

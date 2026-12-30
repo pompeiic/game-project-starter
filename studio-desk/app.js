@@ -249,6 +249,7 @@ function applyAgents(r) {
     if (r.load) showLoad(r.load)
     agents = r.rows || []
     online = r.online
+    online ? t3Back() : t3Closed()
     agentStates = r.states || {}
     auto = r.auto || null
     if (r.waiting) showsChanged(r.waiting).catch(() => {})
@@ -298,7 +299,13 @@ async function poll() {
         const r = await api(url('/agents?rev=' + p.rev))
         if (epoch !== agentEpoch || project !== p) return
         applyAgents(r)
-    } catch {} finally {
+    } catch {
+        // No answer is not the same as nobody working.
+        if (epoch === agentEpoch && project === p) {
+            online = false
+            if (tab === 13) updateCounts()
+        }
+    } finally {
         if (epoch === agentEpoch) {
             // Every few seconds while an agent works, so its latest message stays current.
             const busy = agents.some(x => ['working', 'waiting'].includes(x.state))
@@ -454,7 +461,7 @@ function card(t) {
         s = agentStates[t.id],
         // What a busy agent last said, so you don't have to open T3.
         live = stage(t) === 'In progress' && s && ['working', 'waiting'].includes(s.state) ? '<p class="liveLine" data-live="' + esc(t.id) + '">' + esc(s.activity || (s.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p>' : ''
-    return '<button class="card" draggable="true" data-a="edit" data-id="' + t.id + '">' + (cover && !live ? '<img loading="lazy" draggable="false" alt="" src="' + pic(cover) + '">' : '') + '<span class="tag" style="--c:' + colors[cfg.lanes.indexOf(stage(t))] + '">' + esc(code || t.ms || 'Task') + '</span><h3>' + esc(t.title) + '</h3>' + live + '<div class="meta"><span class="truncate">' + icon(5) + esc(t.owner || t.area || (t.report ? 'Playtest' : 'Unassigned')) + '</span>' + (flag ? badge(flag) : files ? '<span data-tip="' + files + (files > 1 ? ' attached files' : ' attached file') + '">' + icon(3) + files + '</span>' : t.source ? '<span data-tip="From ' + esc(t.source) + '">' + icon(3) + '</span>' : '') + '</div></button>'
+    return '<button class="card" draggable="true" data-a="edit" data-id="' + t.id + '">' + (cover && !live ? '<img loading="lazy" draggable="false" alt="" src="' + pic(cover) + '">' : '') + '<span class="tag" style="--c:' + colors[cfg.lanes.indexOf(stage(t))] + '">' + esc(code || t.ms || 'Task') + '</span><h3>' + esc(t.title) + '</h3>' + live + '<div class="meta"><span class="truncate">' + icon(5) + esc(live ? s.title || 'Agent' : t.owner || t.area || (t.report ? 'Playtest' : 'Nobody yet')) + '</span>' + (flag ? badge(flag) : files ? '<span data-tip="' + files + (files > 1 ? ' attached files' : ' attached file') + '">' + icon(3) + files + '</span>' : t.source ? '<span data-tip="From ' + esc(t.source) + '">' + icon(3) + '</span>' : '') + '</div></button>'
 }
 
 // Extra action under a card, only when the agent waits for you in T3.
@@ -484,7 +491,8 @@ function board() {
     const plan = p.docs.includes('docs/production.md') ? '<button data-a="evidence" data-id="docs/production.md" data-tip="This board comes from docs/production.md. Changes made here stay in Studio Desk.">Plan file</button>' : ''
     page.innerHTML = head('Task board', p.name + ' · ' + tasks.length + ' tasks', '<div class="row">' + plan + btn('add', '＋ New task', 'primary') + '</div>') +
         (p.warning ? '<p class="note">' + esc(p.warning) + '</p>' : '') +
-        '<div class="tools"><select id="ms" aria-label="Milestone filter"><option value="">All milestones</option>' + opts(p.milestones, filter) + '</select><select id="who" aria-label="Owner filter"><option value="">All owners</option>' + opts([...new Set(p.tasks.map(t => t.owner).filter(Boolean))], owner) + '</select><div class="spacer"></div><span class="sub">' + done + ' of ' + tasks.length + ' done</span><div class="progress"><i style="width:' + 100 * done / (tasks.length || 1) + '%"></i></div></div>' +
+        '<div class="tools"><select id="ms" aria-label="Milestone filter"><option value="">All milestones</option>' + opts(p.milestones, filter) + '</select><select id="who" aria-label="Owner filter"><option value="">All owners</option>' + opts([...new Set(p.tasks.map(t => t.owner).filter(Boolean))], owner) + '</select><div class="spacer"></div><span class="sub">' + (filter ? '' : 'All milestones · ') + done + ' of ' + tasks.length + ' tasks done</span><div class="progress"><i style="width:' + 100 * done / (tasks.length || 1) + '%"></i></div></div>' +
+        (coordCard() ? '<div class="boss">' + coordCard() + '</div>' : '') +
         '<div class="board">' + cfg.lanes.map((lane, i) => {
             // Cards that need attention (a question, a stop, missing agent) go first.
             const flagged = t => ['warn', 'bad', ''].includes(status(t)?.[1]) ? 1 : 0
@@ -496,7 +504,7 @@ function board() {
             // Running agents without a task explain why the sidebar shows activity.
             const boss = lane === 'In progress' ? coordCard() : ''
             const loose = lane === 'In progress' && !all.length && !boss ? agents.filter(x => ['working', 'waiting'].includes(x.state) && x.link !== p.coordinator && !p.tasks.some(t => t.link === x.link)).length : 0
-            return '<section class="lane" data-lane="' + i + '"><div class="lanehead"><span class="lanename" data-tip="' + esc(laneTips[lane]) + '"><i class="dot" style="--c:' + colors[i] + '"></i>' + laneNames[lane] + '</span><span class="badge">' + all.length + '</span><div class="spacer"></div>' + (lane === 'Backlog' ? '<button class="plain" data-a="add" data-id="' + i + '" aria-label="New task" data-tip="New task">＋</button>' : '') + '</div>' + boss + shown.map(t => card(t) + cardAction(t, lane)).join('') + (folded ? '<button class="moreDone" data-a="go" data-id="12" data-tip="Nobody decided on these for a while. Close them together under Reviews.">' + folded + ' older results</button>' : '') + (all.length || boss || folded ? '' : '<p class="laneEmpty">' + emptyLane[lane] + (loose ? ' <button class="plain" data-a="agents" data-tip="See every agent conversation in this project.">' + loose + (loose > 1 ? ' agents are' : ' agent is') + ' working without a task</button>' : '') + '</p>') + (hidden ? '<button class="moreDone" data-a="moreDone">Show ' + hidden + ' more</button>' : '') + '</section>'
+            return '<section class="lane" data-lane="' + i + '"><div class="lanehead"><span class="lanename" data-tip="' + esc(laneTips[lane]) + '"><i class="dot" style="--c:' + colors[i] + '"></i>' + laneNames[lane] + '</span><span class="badge">' + all.length + '</span><div class="spacer"></div>' + (lane === 'Backlog' ? '<button class="plain" data-a="add" data-id="' + i + '" aria-label="New task" data-tip="New task">＋</button>' : '') + '</div>' + shown.map(t => card(t) + cardAction(t, lane)).join('') + (folded ? '<button class="moreDone" data-a="go" data-id="12" data-tip="Nobody decided on these for a while. Close them together under Reviews.">' + folded + ' older results</button>' : '') + (all.length || boss || folded ? '' : '<p class="laneEmpty">' + emptyLane[lane] + (loose ? ' <button class="plain" data-a="agents" data-tip="See every agent conversation in this project.">' + loose + (loose > 1 ? ' agents are' : ' agent is') + ' working without a task</button>' : '') + '</p>') + (hidden ? '<button class="moreDone" data-a="moreDone">Show ' + hidden + ' more</button>' : '') + '</section>'
         }).join('') + '</div>'
     $('#ms').onchange = e => {
         filter = e.target.value;
@@ -769,7 +777,7 @@ function edit(id, lane, seed = {}) {
     modal.scrollTop = 0
 }
 function milestones() {
-    page.innerHTML = head('Milestones', 'Select a milestone to open its board. Refresh reconciles reviewed rows and keeps local edits.', btn('milestone', '＋ Milestone', 'primary')) + '<div class="list">' + p.milestones.map(m => {
+    page.innerHTML = head('Milestones', 'Open one to see its tasks.', btn('milestone', '＋ Milestone', 'primary')) + '<div class="list">' + p.milestones.map(m => {
         let a = p.tasks.filter(t => t.ms === m),
             done = a.filter(t => t.lane === 'Done').length
         return btn('filter', icon(1) + '<div><h3>' + esc(m) + '</h3><p>' + done + ' / ' + a.length + ' tasks complete</p></div><div class="progress"><i style="width:' + 100 * done / (a.length || 1) + '%"></i></div>', 'item', m)
@@ -810,7 +818,7 @@ async function read(name, term = '', line = 0) {
     page.innerHTML = head(name, 'Reading document…')
     const r = await api(url('/doc?file=' + encodeURIComponent(name)))
     if (token !== run) return
-    page.innerHTML = head(name.split('/').pop(), name + (p.review && ['docs/gdd.md', 'docs/design.md', 'docs/production.md'].includes(name) ? ' · Review copy · unmerged' : ''), btn('consult', 'Ask about this')) + '<div class="reader"><div class="toc"></div><article>' + r.html + '</article></div>'
+    page.innerHTML = head(name === 'docs/requests.md' ? 'All requests' : name.split('/').pop(), name === 'docs/requests.md' ? 'Everything you asked for, kept by your coordinator.' : name + (p.review && ['docs/gdd.md', 'docs/design.md', 'docs/production.md'].includes(name) ? ' · Review copy · unmerged' : ''), btn('consult', 'Ask about this')) + '<div class="reader"><div class="toc"></div><article>' + r.html + '</article></div>'
     enhanceDoc(name)
     for (const a of document.querySelectorAll('article a')) {
         const href = a.getAttribute('href') || ''
@@ -1214,7 +1222,7 @@ document.onkeydown = e => {
     }
     if (e.key === 'Escape' && !modal.open && search.value) go(tab)
 }
-window.addEventListener("DOMContentLoaded", () => init())
+window.addEventListener("DOMContentLoaded", () => start())
 async function openUnrealSetup() {
     const endpoint = url('/unreal'), project = p
     const state = await api(endpoint)

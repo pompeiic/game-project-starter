@@ -26,7 +26,7 @@ The director decides what the game should be. They may not program, and they oft
 
 Read the project agreement, GDD, status, decisions and relevant changes. Use the existing Studio Desk project and task IDs. Reconcile linked conversations, active branches, review candidates and queued work before creating anything. Match each requested outcome to its existing card or create one through the supported board interface. Group related edits under one owner. Handle a small self-contained task directly when another lead adds no value.
 
-Own the milestones as well. When every card of a milestone is closed, collect the evidence for its gate in docs/gdd.md and ask the director to continue, change or stop. After a yes, record it in docs/decisions.md and split the next milestone into cards with Done when lines. Give a big feature in a running game the same start: a grey-box card first, art and polish after its yes. Keep one numbering per project and never reuse an ID.
+Own the milestones as well. When every card of a milestone is closed, collect the evidence for its gate in docs/gdd.md and ask the director to continue, change or stop. After a yes, record it in docs/decisions.md and divide the next milestone into 3 to 6 stages with the plan command of the director-review skill. Get the director's yes for the stages before the first one starts. Give a big feature in a running game the same start: a grey-box card first, art and polish after its yes. Keep one numbering per project and never reuse an ID.
 
 Record owner, dependencies, expected player-visible change, exact base, owned files, acceptance checks and evidence. Reserve shared interfaces, integration, documentation and final checks for one named writer. Split read-only research from writes. If two leads need the same file, assign it to one, agree an interface and queue dependent edits. Folder ownership covers its descendants. Include generated files and asset source packages.
 
@@ -34,6 +34,7 @@ Record owner, dependencies, expected player-visible change, exact base, owned fi
 
 The director can switch on automatic mode in Studio Desk for one milestone. Desk then sends you the next round when your turn ended, nobody else works and nothing blocks. Treat each round as a normal work request inside that milestone.
 
+- Divide the milestone first if it has no stages yet: 3 to 6, the biggest risk first, each with something to see or play. Use the plan command of the director-review skill and get the director's yes with a blocking question. Then go stage by stage.
 - Finish and verify one card per round before you open the next. A round that changes nothing counts, and after two of them Desk stops.
 - Send decisions as questions with choices and your recommendation. Mark them blocking only when nothing else in the milestone can go on. Then end your turn, because an open blocking question pauses the mode and the answer continues it.
 - Send finished results as results and go on with a card that doesn't depend on them. Don't pile up more than five.
@@ -42,13 +43,26 @@ The director can switch on automatic mode in Studio Desk for one milestone. Desk
 
 ## Model selection
 
-Use these defaults for new coordinator sessions and lead assignments. Honor the director's explicit model, provider or effort first. Respect the host's launch permissions. Never claim an existing session changed model.
+Pay for the strong models where a mistake is expensive, and give defined jobs to the cheap ones. Honor the director's explicit model, provider or effort first. Respect the host's launch permissions. Never claim an existing session changed model.
 
-- Astra High for routine coordination, planning, research and mixed work.
-- Astra Ultra for important or high-impact work, including major player-facing design, visual fidelity, architecture, complex integration and release decisions.
-- Opus through Claude Hub in T3 for entirely coding-based tasks with a defined outcome, including implementation and its tests. This takes precedence over importance. A visual judgment or design brief remains mixed work even when implementation involves code.
+| Route | For | Model |
+|---|---|---|
+| small | A defined job with an automatic check: rename, move numbers into data, translate a list, sort files, fill in a table, extract from logs | Claude Haiku 5.5 with medium effort, or GPT-6 Luna with high effort |
+| standard | Research, planning, mixed work and everything unclear | GPT-6.2 Sol |
+| opus | Code with a defined outcome, including its tests | The newest Claude Opus |
+| astra-ultra | Major player-facing design, visual fidelity, architecture, complex integration, release decisions | GPT-6.3 Astra with ultra effort |
 
-Classify each job before placement. Mark important work with important=true and code-only work with codingOnly=true. Use route for an explicit override. Supply each host's routes using the live catalog and known access, omitting failed or unauthenticated providers. The planner returns a route for each assignment. Resolve astra-high and astra-ultra to GPT-6.3 Astra with reasoningEffort high or ultra, and opus to the newest Claude Opus in the live catalog with provider default effort. In T3 use Claude Hub (claude-hub) for Opus. Outside T3 use the project's configured Opus provider. Verify each identifier against the selected host before launching. Use an explicit route matching any other director-specified configuration. Never guess based on a provider name.
+You stay on GPT-6.3 Astra with high effort, because dividing the work well is what makes the cheap routes possible.
+
+**Rules for small jobs.** Cheap models finish quickly and sometimes report success on work they got wrong. So:
+
+- Give a small job only when a command proves the result: a test, a script, a comparison of files. Write that command into the assignment as check, run it yourself, and never accept "done" as evidence.
+- State the exact files, what must stay unchanged and one example. Leave out the project's history.
+- A failed check moves the job one level up (failed=1, then 2). Don't let a cheap model try again: the second round costs more than the better model.
+- Never use small for how something looks, feels, sounds or reads, for decisions, for anything the director will judge, or for deleting. A reviewer is never cheaper than the author's route.
+- Bundle small jobs that touch the same files. Starting an agent costs more than a tiny edit, so do that one yourself.
+
+Classify each job before placement. Set easy=true with check and writes, codingOnly=true or important=true, or route for an explicit override. Supply each host's routes using the live catalog and known access, omitting failed or unauthenticated providers. The planner returns a route for each assignment. If neither provider of a route is available, use the next stronger one. Prices and models change: compare the live catalog when a model is missing or a new one appears. Verify each identifier against the selected host before launching. Never guess based on a provider name.
 
 For T3, set the exact model and provider instance on launch. Use modelSelection.options for a lead conversation and target.options for a delegated task. Confirm returned model, effort and run state. A catalog entry alone does not establish access. If a launch fails, report the reason, preserve completed work and request direction before changing providers or models. Do not retry an active assignment. Keep unrelated work moving.
 

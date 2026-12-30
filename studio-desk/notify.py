@@ -24,6 +24,8 @@ REPEAT = 300
 _recent = {}
 _lock = threading.Lock()
 enabled = lambda: True  # noqa: E731 - studio.py replaces it with the setting
+# Sends the same text to the phone, when one is set up.
+phone = lambda title, text, url: None  # noqa: E731
 
 
 def toast_xml(title, text, url):
@@ -64,10 +66,13 @@ def send(title, text, url):
     """Show it in the background. Returns False when it was left out."""
     key, now = (title, text), time.monotonic()
     with _lock:
-        if os.name != "nt" or not enabled() or now - _recent.get(key, -REPEAT) < REPEAT:
+        if not enabled() or now - _recent.get(key, -REPEAT) < REPEAT:
             return False
         _recent[key] = now
         if len(_recent) > 200:
             _recent.clear()
+    phone(title, text, url)
+    if os.name != "nt":
+        return True
     threading.Thread(target=_quiet, args=(toast_xml(title, text, url),), daemon=True).start()
     return True

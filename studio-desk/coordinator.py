@@ -16,6 +16,7 @@ from flask import abort, jsonify, request, send_file
 
 import board
 import desk_tools as desk
+import quality
 from coord_t3 import NativeError, catalog, dispatch, file_info, projection, respond
 
 # Messages shown in the panel, newest last.
@@ -461,6 +462,12 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
                 400,
                 description="Couldn't reach the coordinator. Check that T3 is running.",
             )
+        if message and not message.startswith("/"):
+            # A receipt: Today shows it until the coordinator has put it on the list.
+            with lock:
+                kept = [*p.get("outbox", []), {"text": message[:300], "at": quality.now()}]
+                p["outbox"] = kept[-12:]
+                save()
         return jsonify(sent=True)
 
     @app.post("/api/<pid>/coordinator/answer")

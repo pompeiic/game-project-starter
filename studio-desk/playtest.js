@@ -639,12 +639,12 @@ async function inbox() {
     }
     const token = ++inboxEpoch,
         current = p
-    if (!$('#inbox')) page.innerHTML = head('Reports', 'Reading reports…')
+    if (!$('#inbox')) page.innerHTML = head('Playtest notes', 'Reading reports…')
     let res
     try {
         res = await loadReports(true)
     } catch (e) {
-        if (current === p && tab === 7 && token === inboxEpoch) page.innerHTML = head('Reports', e.message, btn('go', 'Try again', '', 7))
+        if (current === p && tab === 7 && token === inboxEpoch) page.innerHTML = head('Playtest notes', e.message, btn('go', 'Try again', '', 7))
         return
     }
     if (current !== p || tab !== 7 || token !== inboxEpoch || search.value) return
@@ -654,7 +654,13 @@ async function inbox() {
     const banner = p.playtestMoved ? '<p class="note">Live playtest data now shows inside Studio Desk. Add the playtest backend settings to sources.json to see uploaded reports here (see the README).</p>' : !p.playtest ? '' :
         d && d.signedIn === false ? '<div class="liveHint"><p>' + esc(d.problem || 'Only reports from this PC are shown. Sign in to add the ones playtesters uploaded.') + '</p>' + (p.mobile ? '<span class="sub">Sign in on your PC.</span>' : btn('ptSignIn', 'Sign in…', 'primary')) + '</div>' :
         d?.problem ? '<p class="note">' + esc(d.problem) + '</p>' : ''
-    page.innerHTML = head('Reports', reports.length + (reports.length === 1 ? ' report' : ' reports') + (uploaded ? ' · ' + uploaded + ' uploaded by playtesters' : '') + (res.skipped ? ' · ' + res.skipped + ' files couldn’t be read' : '')) + banner +
+    if (!reports.length && !res.skipped) {
+        const key = todayData?.noteKey ?? (await api(url('/today')).catch(() => ({}))).noteKey
+        if (current !== p || tab !== 7) return
+        page.innerHTML = head('Playtest notes', 'What bothers you while you play, with a screenshot.') + banner + '<section class="todayBox emptyNotes"><h2>No notes yet</h2><p>' + (key ? 'While playing, press <kbd>' + esc(key) + '</kbd> to save a note with a screenshot.' : 'This game has no note key yet. Your coordinator can build it in.') + '</p>' + (p.mobile ? '' : '<div class="tools"><button class="primary" data-ask="Playtest note. I was doing: \nWhat happened: \nWhat I expected: ">Write a note here</button>' + (key ? '' : '<button data-ask="Please add the PlaytestFeedback plugin from our starter to the game, so I can press a key while playing and save a note with a screenshot. Tell me the key.">Ask for the key</button>') + '</div>') + '</section>'
+        return
+    }
+    page.innerHTML = head('Playtest notes', reports.length + (reports.length === 1 ? ' report' : ' reports') + (uploaded ? ' · ' + uploaded + ' uploaded by playtesters' : '') + (res.skipped ? ' · ' + res.skipped + ' files couldn’t be read' : '')) + banner +
         '<div class="triageBar">' + ['', ...triageStates].map(x => btn('stateFilter', (x || 'All') + ' <b>' + reports.filter(r => !x || reportStatus(r) === x).length + '</b>', x === inboxState ? 'chosen' : '', x)).join('') + '</div>' +
         '<div class="tools inboxFilters"><input type="search" id="reportQuery" placeholder="Search messages, maps, builds" aria-label="Search reports" value="' + esc(reportFilter) + '"><select id="category" aria-label="Category"><option value="">All categories</option>' + opts([...new Set(reports.map(x => x.category))], inboxCategory) + '</select>' +
         (places.length > 1 ? '<select id="reportPlace" aria-label="Where it came from"><option value="">From anywhere</option>' + places.map(x => '<option value="' + esc(x) + '" ' + (x === inboxPlace ? 'selected' : '') + '>' + esc(own(placeNames, x) || x) + '</option>').join('') + '</select>' : '') +

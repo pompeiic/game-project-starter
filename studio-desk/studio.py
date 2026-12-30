@@ -18,6 +18,7 @@ from PIL import Image, ImageOps
 from waitress import serve
 
 import autopilot
+import basis
 import board
 import cleanup
 import shelf
@@ -32,12 +33,14 @@ import playtest
 import preproduction
 import github_setup
 import production
+import push
 import quality
 import reviews
 import sharing
 import showcase
 import today
 import unreal_setup
+import updates
 
 BASE = Path(__file__).parent.resolve()
 HOME = Path(
@@ -159,6 +162,9 @@ def guard():
         if request.endpoint == "coordinator_send" and request.mimetype == "multipart/form-data":
             request.max_content_length = (50 << 20) + 300_000
             request.max_form_parts = 24
+        elif request.endpoint == "answer_show" and request.is_json:
+            # Up to four marked pictures.
+            request.max_content_length = 2_400_000
         elif not request.is_json:
             abort(403)
 
@@ -166,7 +172,7 @@ def guard():
 @app.after_request
 def headers(r):
     r.headers["Content-Security-Policy"] = (
-        "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
     )
     r.headers["X-Content-Type-Options"] = "nosniff"
     # A submission never changes and live pictures carry their time, so pages keep them.
@@ -208,6 +214,9 @@ def asset(file):
         "today.js",
         "stage.js",
         "show.js",
+        "draw.js",
+        "gate.js",
+        "sw.js",
     ]:
         abort(404)
     return send_file(BASE / file)
@@ -403,7 +412,7 @@ def projects():
             projects=[
                 {k: p[k] for k in ("id", "name", "path")}
                 for p in state["projects"].values()
-                if not request.environ.get("desk.mobile") or p["id"] == phone["project"]
+                if not request.environ.get("desk.mobile") or p["id"] in companion.projects(phone)
             ],
             roles=roles,
             lanes=lanes,
@@ -425,7 +434,13 @@ def create():
                 Path(path).is_absolute() and not path.startswith(("\\\\", "//")),
                 "Use an absolute local path.",
             )
-            return register(Path(path), name)
+            project = register(Path(path), name)
+        else:
+            project = None
+    if project:
+        basis.add_project(project["path"])
+        return project
+    with lock:
         check(
             name and re.fullmatch(r"[\w -]+", name) and not Path(name).is_reserved(),
             "Enter a project name using letters, numbers, spaces or hyphens.",
@@ -470,6 +485,9 @@ def create():
         setup += "\n" + result
     with lock:
         project = register(base, name, plans, setup)
+    # Agents can only work in folders T3 knows. Outside the lock, because it starts a program.
+    basis.add_project(base)
+    with lock:
         return {**project, "githubResult": result} if publish else project
 
 
@@ -543,7 +561,7 @@ def project(pid):
             review=reviewed(p) != Path(p["path"]),
             mobile=bool(request.environ.get("desk.mobile")),
             deviceUrl="https://" + phone["dns"] + ":8443"
-            if phone.get("project") == pid
+            if pid in companion.projects(phone)
             else "",
             previews=list(opts.get("previews", {})),
             profile=opts.get("guides", ""),
@@ -1381,8 +1399,19 @@ board.attach(
 coordinator.attach(app, HOME, get, settings, reviewed, check, field, lock, save)
 leads.attach(app, lambda: state["projects"], task, check, field, lock, save)
 notify.enabled = lambda: config.get("notify") is not False
+notify.phone = push.attach(app, HOME, check, field, lambda pid: pid in companion.projects(phone))
+basis.attach(app, check, field)
+
+
+def leave():
+    """Close for an update. Open requests get a moment, unfinished writes are never cut off."""
+    lock.acquire()
+    os._exit(0)
+
+
+updates.attach(app, BASE, HOME, PORT, check, leave)
 showcase.attach(
-    app, HOME, lambda: state["projects"], get, reviewed, check, field, lock, save, ORIGIN
+    app, HOME, lambda: state["projects"], task, get, reviewed, check, field, lock, save, ORIGIN
 )
 auto_tick, auto_start = autopilot.attach(
     app, HOME, lambda: state["projects"], get, check, field, lock, save, lambda: config, ORIGIN
@@ -1411,6 +1440,7 @@ if __name__ == "__main__":
     threading.Thread(target=housekeeper, daemon=True).start()
     load.start(lambda: config)
     auto_start()
+    threading.Thread(target=basis.at_start, daemon=True).start()
     if not os.getenv("STUDIO_NO_OPEN"):
         threading.Timer(1, lambda: webbrowser.open(ORIGIN)).start()
     if phone:

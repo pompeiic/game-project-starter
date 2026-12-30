@@ -340,7 +340,7 @@ async function drawCoord() {
         coordFor = key
         coordSign = ''
         coordFiles = []
-        coordPanel.innerHTML = '<div class="coordHead"><div><h2>Coordinator</h2><p class="sub" id="coordTitle"></p></div><a id="coordT3" target="_blank" rel="noopener" data-tip="Opens this conversation in T3." hidden>T3 ↗</a><button class="plain" data-c="close" aria-label="Close" data-tip="Close (Esc)">✕</button></div>' +
+        coordPanel.innerHTML = '<div class="coordHead"><div><h2>' + esc(p.name) + ' · Coordinator</h2><p class="sub" id="coordTitle"></p></div><a id="coordT3" target="_blank" rel="noopener" data-tip="Opens this conversation in T3." hidden>T3 ↗</a><button class="plain" data-c="close" aria-label="Close" data-tip="Close (Esc)">✕</button></div>' +
             (mode === 'chat' ? '<details id="coordGoal" hidden><summary></summary><p></p></details><div class="coordList" aria-live="polite"></div><div id="coordQuestions" aria-live="polite" hidden></div><p class="coordStatus"></p>' + (p.mobile ? '<p class="sub">Send messages from your PC.</p>' : coordForm) :
                 '<div class="coordChoose"><div id="coordChoices"></div>' + (p.mobile ? '' : '<h3>Or start a new coordinator</h3>' + coordAgent + '<textarea id="coordFirst" rows="3" maxlength="20000" aria-label="First message" placeholder="What should it work on first?"></textarea><div class="tools"><button class="primary" data-c="start">Start a coordinator</button></div><p class="sub">It works in the project folder and follows the project’s rules. Starting uses your AI account.</p>') + '</div>')
         if (mode === 'chat') coordCompose(d)

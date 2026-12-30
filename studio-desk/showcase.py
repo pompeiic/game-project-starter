@@ -48,6 +48,7 @@ ANSWERED_DAYS = 14
 STORE_MAX = 1_000_000_000
 # A picture older than this says nothing about what the agent does now.
 LIVE_SECONDS = 3 * 3600
+MARKS = 4
 
 _lock = threading.RLock()
 _live = {}
@@ -151,7 +152,7 @@ def waiting_ids(home, pid):
     return [r["id"] for r in waiting(home, pid)]
 
 
-def answer_message(row, answer, photo):
+def answer_message(row, answer, folder):
     """The director's answer as the agent gets it. Plain facts, no interpretation."""
     lines = ["The creative director answered in Studio Desk.", "", "About: " + row["title"]]
     if row["question"]:
@@ -171,10 +172,10 @@ def answer_message(row, answer, photo):
         lines.append("Answer: " + ("none of the choices fits." if names else "no, not approved yet."))
     if answer["note"]:
         lines += ["", "In the director's words:", answer["note"]]
-    if answer.get("moment"):
-        lines += ["", "The note is about this moment: " + answer["moment"]]
-    if photo:
-        lines.append("The frame the director stopped at: " + str(photo))
+    marks = answer.get("marks") or []
+    if marks:
+        lines += ["", "The director marked these pictures. Open them: the drawing shows the spot."]
+        lines += [f"- {m['text'] or 'Picture'}: {folder / m['file']}" for m in marks]
     lines += [
         "",
         f"Studio Desk id: {row['id']}. Record the answer where the project keeps decisions and requests, "
@@ -192,6 +193,21 @@ def public(row):
         **{k: row.get(k) for k in keys},
         "media": [{"type": m["type"], "label": m["label"]} for m in row["media"]],
     }
+
+
+def marked(check, field, m):
+    """One picture the director drew on, as a clean JPEG."""
+    check(isinstance(m, dict), "Invalid picture.")
+    text = field(m, "text", 120)
+    try:
+        blob = base64.b64decode(field(m, "photo", 540_000), validate=True)
+        with Image.open(io.BytesIO(blob)) as img:
+            check(img.width * img.height <= 4_000_000, "Use a smaller image.")
+            out = io.BytesIO()
+            ImageOps.exif_transpose(img).convert("RGB").save(out, "JPEG", quality=90)
+    except (ValueError, OSError, Image.DecompressionBombError):
+        abort(400, description="Invalid picture.")
+    return text, out.getvalue()
 
 
 def live_picture(p, home, reviewed, row):
@@ -224,7 +240,7 @@ def live_picture(p, home, reviewed, row):
     return None
 
 
-def attach(app, home, projects, get, reviewed, check, field, lock, save, origin):
+def attach(app, home, projects, task, get, reviewed, check, field, lock, save, origin):
     def roots(p):
         t3 = Path.home() / ".t3"
         return [
@@ -362,6 +378,46 @@ def attach(app, home, projects, get, reviewed, check, field, lock, save, origin)
             )
         return jsonify(ok=True, id=sid, url=f"{origin}/?project={p['id']}&show={sid}")
 
+    @app.post("/api/agents/plan")
+    def submit_plan():
+        """Divide a milestone into stages: cards in order, each with something the director can see."""
+        d = request.get_json()
+        check(isinstance(d, dict), "Send JSON.")
+        folder = field(d, "project", 1000)
+        p = next(
+            (x for x in projects().values() if folder and Path(x["path"]).resolve() == Path(folder).resolve()),
+            None,
+        )
+        check(p, "No Studio Desk project for that folder.")
+        ms, stages = field(d, "milestone", 200), d.get("stages")
+        check(isinstance(stages, list) and 2 <= len(stages) <= 8, "Use 2 to 8 stages.")
+        rows = []
+        for n, x in enumerate(stages, 1):
+            check(isinstance(x, dict), "Each stage needs a title and a result.")
+            title, result = field(x, "title", 100), field(x, "result", 400)
+            done = x.get("done") or []
+            check(title and result, "Each stage needs a title and what the director can see or play then.")
+            check(isinstance(done, list) and done and all(isinstance(y, str) and y.strip() for y in done), "Each stage needs Done when lines.")
+            rows.append((n, title, result, done[:6]))
+        with lock:
+            check(ms in p["milestones"], "Unknown milestone.")
+            old = [t for t in p["tasks"] if t.get("ms") == ms and t.get("stage")]
+            started = [t for t in old if t["lane"] != "Backlog" or t.get("link") or t.get("events")]
+            check(not old or d.get("replace") is True, "This milestone already has stages. Send replace: true to plan the open ones again.")
+            check(not started or len(started) == len([t for t in started if t["lane"] == "Done"]), "A stage is being worked on. Finish or close it first.")
+            p["tasks"] = [t for t in p["tasks"] if t not in old or t in started]
+            # Before the other cards of the milestone: its own card is the final decision.
+            at = next((i for i, t in enumerate(p["tasks"]) if t.get("ms") == ms and t not in started), len(p["tasks"]))
+            new = []
+            for n, title, result, done in rows:
+                t = task(title, "Backlog", ms, "You can then: " + result)
+                t.update(stage=len(started) + n, done="\n".join(y.strip()[:300] for y in done))
+                new.append(t)
+            p["tasks"][at:at] = new
+            p["rev"] += 1
+            save()
+        return jsonify(ok=True, stages=[{"id": t["id"], "title": t["title"]} for t in new])
+
     @app.get("/api/agents/show/<sid>")
     def show_state(sid):
         _, row = find(sid)
@@ -426,7 +482,6 @@ def attach(app, home, projects, get, reviewed, check, field, lock, save, origin)
         note = field(d, "note", 4000)
         again = d.get("again") is True
         store = Store(home, pid)
-        photo = None
         with _lock:
             rows = store.read()
             row = next((r for r in rows if r["id"] == sid), None)
@@ -434,8 +489,6 @@ def attach(app, home, projects, get, reviewed, check, field, lock, save, origin)
             if again:
                 check(row["state"] == "answered" and not row.get("sent"), "This answer was already sent.")
                 answer = row["answer"]
-                photo = store.root / sid / "moment.jpg"
-                photo = photo if photo.is_file() else None
             else:
                 check(row["state"] == "open", "You already answered this, or a newer version replaced it.")
                 pick = d.get("pick")
@@ -450,19 +503,16 @@ def attach(app, home, projects, get, reviewed, check, field, lock, save, origin)
                 else:
                     check(say in ("yes", "no"), "Say yes or no.")
                 check(say != "no" or note, "Say what should be different.")
-                answer = {"say": say, "note": note, "date": quality.now(), "moment": field(d, "moment", 120)}
+                marks = d.get("marks") or []
+                check(isinstance(marks, list) and len(marks) <= MARKS, f"At most {MARKS} marked pictures.")
+                pictures = [marked(check, field, m) for m in marks]
+                answer = {"say": say, "note": note, "date": quality.now(), "marks": []}
                 if say == "pick":
                     answer["pick"] = pick
-                if d.get("photo"):
-                    try:
-                        blob = base64.b64decode(field(d, "photo", 245000), validate=True)
-                        with Image.open(io.BytesIO(blob)) as img:
-                            check(img.width * img.height <= 4_000_000, "Use a smaller image.")
-                            (store.root / sid).mkdir(parents=True, exist_ok=True)
-                            photo = store.root / sid / "moment.jpg"
-                            ImageOps.exif_transpose(img).convert("RGB").save(photo, "JPEG", quality=90)
-                    except (ValueError, OSError, Image.DecompressionBombError):
-                        abort(400, description="Invalid picture.")
+                (store.root / sid).mkdir(parents=True, exist_ok=True)
+                for n, (text, blob) in enumerate(pictures, 1):
+                    (store.root / sid / f"mark-{n}.jpg").write_bytes(blob)
+                    answer["marks"].append({"text": text, "file": f"mark-{n}.jpg"})
                 row.update(state="answered", answer=answer, closed=quality.now(), sent="")
                 store.write(rows)
         # The card this belongs to follows a plain yes or no.
@@ -481,7 +531,7 @@ def attach(app, home, projects, get, reviewed, check, field, lock, save, origin)
                     p["rev"] += 1
                     save()
                     extra = {"tasks": p["tasks"], "rev": p["rev"]}
-        sent = deliver(p, row, answer_message(row, answer, photo))
+        sent = deliver(p, row, answer_message(row, answer, store.root / sid))
         with _lock:
             rows = store.read()
             for r in rows:

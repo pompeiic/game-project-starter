@@ -8,6 +8,7 @@ dependencies = [
     "markdown-it-py>=4",
     "waitress>=3.0.2",
     "websockets>=15,<17",
+    "cryptography>=44",
 ]
 [dependency-groups]
 dev = ["playwright>=1.50","pytest>=8.4"]

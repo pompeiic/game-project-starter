@@ -58,9 +58,31 @@ A result has `media` instead of `options`. Progress needs a title and a picture,
 
 If Studio Desk isn't running, the script says so. Then ask in the chat with the pictures embedded, and send it again later.
 
+## Divide a big milestone
+
+A grey box, first playable or vertical slice is too much for one card. Divide it before anyone builds. Write a plan and run `python scripts/show.py plan stages.json`. The stages become cards in this order, and Today shows them as a path.
+
+```json
+{
+  "project": "D:/Games/Harbour",
+  "milestone": "M3 · Vertical slice",
+  "stages": [
+    {"title": "One wave breaks the pier", "result": "Play the moment the storm hits, with plain shapes", "done": ["The pier breaks at the marked spot", "It runs at 60 fps on the target PC"]},
+    {"title": "Repair it in the storm", "result": "Play one full night", "done": ["A night can be won and lost"]}
+  ]
+}
+```
+
+- Three to six stages. Each one ends with something the director can see or play. "Set up the systems" isn't a stage.
+- The biggest risk comes first, so a wrong idea costs one stage and not the milestone.
+- Then ask with a blocking question whether this is the right way. Begin after the yes, and finish one stage before the next.
+- When something learned changes the way, send the plan again with `"replace": true`. Finished stages stay.
+
 ## While you wait
 
 Say in the chat in one sentence what you sent and what you do meanwhile. Work on something that doesn't depend on it. Never ask the same thing in both places, and never decide it yourself because no answer came.
+
+An answer can come with marked pictures: the message lists their files. Open every one before you change anything. The drawing shows the spot, and your next version answers exactly that spot.
 
 When the answer arrives, it counts for what was shown and nothing else. Record a decision in docs/decisions.md, a wish with director-requests, and turn criticism into a rule with feedback-to-rules. Then show the next version beside the one they rejected.
 

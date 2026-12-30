@@ -66,13 +66,23 @@ def instruction(p, a):
         "",
         f"Keep working on the milestone \"{a['milestone']}\" until it is done or you need the director.",
         "",
-        "Open cards:",
+        *(
+            []
+            if any(t.get("stage") for t in cards(p, a["milestone"])) or len(left) > 3
+            else [
+                "This milestone isn't divided yet. Do that first and nothing else in this round: 3 to 6 stages, the biggest "
+                "risk first, each ending with something the director can see or play. Send them with the plan command of the "
+                "director-review skill, then ask with a blocking question whether that is the right way, and end your turn.",
+                "",
+            ]
+        ),
+        "Open cards, in order:",
         *(f"- {t['title']} ({'waits for the director' if t['lane'] == 'Review' else t['lane'].lower()}) [{t['id']}]" for t in left[:15]),
         *([f"- and {len(left) - 15} more on the board"] if len(left) > 15 else []),
         "",
         "How to work:",
         "1. Bring the board up to date first. Close cards the director settled in a chat and steps that are finished.",
-        "2. Take the next card that doesn't wait for anything. Finish it: built, checked in the running game, pushed.",
+        "2. Take the first card that doesn't wait for anything, stage by stage. Finish it: built, checked in the running game, pushed.",
         "3. Show pictures or a short video of running work in Studio Desk while you go (director-review skill, kind progress).",
         "4. When something is ready to judge, send it as kind result with media. Then take a card that doesn't depend on it.",
         "5. When you need a decision, send it as kind question with choices, pictures and your recommendation. Set blocking "

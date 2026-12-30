@@ -34,8 +34,11 @@ async function showsChanged(ids) {
     if (tab === 13) updateCounts()
     // Never pull the page away from under an answer you are writing.
     if (tab === 12 && (!showId || !shows.open.some(x => x.id === showId)) && !document.querySelector('#showNote')?.value) reviews()
-    else if (tab === 12 && $('.reviewQueue')) keepOpen(() => $('.reviewQueue').innerHTML = queueList(reviewQueue(), p.tasks.find(t => !showId && t.id === reviewId)))
-    if (!first && shows.open.some(x => !known.has(x.id))) toast('An agent has something to show you.', 'Look', () => openShow(shows.open.find(x => !known.has(x.id)).id))
+    else if (tab === 12 && $('.reviewQueue')) {
+        keepOpen(() => $('.reviewQueue').innerHTML = queueList(reviewQueue(), p.tasks.find(t => !showId && t.id === reviewId)))
+        if ($('.reviewMain')) $('.heading p').textContent = waitText(reviewQueue().length + shows.open.length)
+    }
+    if (!first && !(tab === 12 && showId) && shows.open.some(x => !known.has(x.id))) toast('An agent has something to show you.', 'Look', () => openShow(shows.open.find(x => !known.has(x.id)).id))
 }
 
 function openShow(id) {
@@ -80,33 +83,29 @@ function drawShow(x, shell) {
         written = x.kind === 'question' && !x.options.length
     page.innerHTML = shell('<section class="showTop"><p class="showMeta">' + (x.blocking ? '<span class="urgentTag">Work waits for this</span>' : '') + esc([x.who, ago(x.at)].filter(Boolean).join(' · ')) + '</p>' +
         '<h2>' + esc(x.question || x.title) + '</h2>' + (x.question ? '<p class="showTitle">' + esc(x.title) + '</p>' : '') + (x.say ? '<p class="showSay">' + esc(x.say) + '</p>' : '') + '</section>' +
-        '<section class="stage">' + (own.length ? stageGrid(own, m => showSrc(x, m.n)) : '') + (x.options.length && own.length ? '<h3 class="choicesHead">Your choices</h3>' : '') + choices + stageBar(videos) + '</section>' +
         (x.weak ? '<p class="weak"><b>The agent isn’t happy with:</b> ' + esc(x.weak) + '</p>' : '') +
+        '<section class="stage">' + (own.length ? stageGrid(own, m => showSrc(x, m.n)) : '') + stageBar(videos) + (x.options.length && own.length ? '<h3 class="choicesHead">Your choices</h3>' : '') +
+        (pictured ? '<div class="choiceTabs" role="tablist">' + x.options.map((o, i) => '<button role="tab" data-tab="' + i + '">' + letter(i) + ' · ' + esc(o.name) + '</button>').join('') + '</div>' : '') + choices + '</section>' +
         '<section class="answerBar' + (x.options.length ? ' flow' : '') + '" id="decision"><label>' + (written ? 'Your answer' : result ? 'What should be different? <span>Needed for a no</span>' : 'Anything to add? <span>Optional. Needed if none fits</span>') +
-        '<textarea id="showNote" rows="2" maxlength="4000" placeholder="' + (result ? 'For example: the impact is too weak, more dust near the ground.' : written ? '' : 'For example: B, but with the colours of A.') + '"></textarea></label>' +
-        '<div class="row">' + (videos ? '<button data-a="showMoment" data-tip="Stops the video and adds the time and this frame to your note.">📍 About this moment</button><span id="momentTag" class="momentTag" hidden></span>' : '') + '<div class="spacer"></div>' +
-        (result ? '<button class="no" data-a="showNo">✕ Not yet</button><button class="yes primary" data-a="showYes">✓ Yes, that’s it</button>' : written ? '<button class="primary" data-a="showWrite">Send answer</button>' : '<button data-a="showNo">None of these</button>') + '</div></section>')
+        '<textarea id="showNote" rows="2" maxlength="4000" placeholder="' + (result ? 'For example: the impact is too weak, more dust near the ground.' : written ? '' : 'For example: B, but with the colours of A.') + '"></textarea></label><div id="marks" class="marks" hidden></div>' +
+        '<div class="row">' + '<span class="sub">Tip: ✏ Draw on a picture shows the spot better than words.</span>' + '<div class="spacer"></div>' +
+        (result ? '<button class="no" data-a="showNo">✕ Not yet</button><button class="yes primary" data-a="showYes">✓ Yes, that’s it</button>' : written ? '<button class="primary" data-a="showWrite">Send answer</button>' : '<button data-a="showNo">None of these</button>') + '</div><div id="showFail" class="showFail" role="alert" hidden></div></section>')
     const main = $('.reviewMain'),
         note = $('#showNote'),
         kept = JSON.parse(sessionStorage.getItem(draftKey) || '{}')
     note.value = kept.note || ''
-    let moment = null
+    const marks = markList($('#marks'), 4)
     note.oninput = () => sessionStorage.setItem(draftKey, JSON.stringify({
         note: note.value
     }))
-    showStage = wireStage(main)
+    showStage = wireStage(main, async what => await marks.add(what) && note.focus())
+    phoneCompare(main, best)
+    let again = null
     main.onclick = async e => {
-        const b = e.target.closest('button[data-a]')
+        let b = e.target.closest('button[data-a]')
         if (!b || b.disabled) return
+        if (b.dataset.a === 'showRetry') b = again
         const a = b.dataset.a
-        if (a === 'showMoment') {
-            moment = showStage.moment()
-            if (moment) {
-                $('#momentTag').hidden = false
-                $('#momentTag').textContent = moment.text
-            }
-            return note.focus()
-        }
         const say = {
             showPick: 'pick',
             showYes: 'yes',
@@ -129,12 +128,7 @@ function drawShow(x, shell) {
                 ...(say === 'pick' ? {
                     pick: +b.dataset.id
                 } : {}),
-                ...(moment ? {
-                    moment: moment.text,
-                    ...(moment.photo ? {
-                        photo: moment.photo
-                    } : {})
-                } : {})
+                marks: marks.marks
             })
             sessionStorage.removeItem(draftKey)
             if (project !== p) return
@@ -145,12 +139,53 @@ function drawShow(x, shell) {
             await loadShows()
             showId = shows.open[0]?.id || ''
             if (tab === 12) reviews()
-            r.sent ? toast(r.sent === 'coordinator' ? 'Sent to your coordinator.' : 'Sent to the agent.') : warn('Saved, but it couldn’t be sent. You find it under Your answers.')
+            const what = say === 'pick' ? ' · ' + letter(+b.dataset.id) + ' — ' + x.options[+b.dataset.id].name : say === 'yes' ? ' · Yes' : say === 'no' ? ' · No' : ''
+            r.sent ? toast('Sent' + what) : warn('Saved, but it isn’t sent yet. Today shows it until it is.')
             poll()
+        } catch (error) {
+            // Stays until it worked: a message that disappears looks like a decision.
+            again = b
+            const box = $('#showFail')
+            if (!box) throw error
+            box.hidden = false
+            box.innerHTML = '<p><b>Your answer hasn’t been sent.</b> Your comment is saved. ' + esc(/fetch|network/i.test(error.message) ? 'Studio Desk doesn’t answer.' : error.message) + '</p><button class="primary" data-a="showRetry">Try again</button>'
+            box.scrollIntoView({
+                block: 'nearest'
+            })
         } finally {
             all.forEach(y => y.disabled = false)
         }
     }
+}
+
+// On a phone one picture area switches between the choices, at the same moment of the video.
+function phoneCompare(main, best) {
+    const cards = Array.from(main.querySelectorAll('.choicesGrid.pictured .choice'))
+    if (!cards.length) return
+    const tabs = main.querySelectorAll('[data-tab]')
+    for (const card of cards) {
+        const tiles = Array.from(card.querySelectorAll('.shotTile'))
+        if (tiles.length < 2) continue
+        const views = document.createElement('div')
+        views.className = 'viewTabs'
+        views.innerHTML = tiles.map((t, i) => '<button data-view="' + i + '">' + esc(t.dataset.label || 'View ' + (i + 1)) + '</button>').join('')
+        card.querySelector('.stageGrid').after(views)
+        const look = n => {
+            tiles.forEach((t, i) => t.classList.toggle('front', i === n))
+            views.querySelectorAll('button').forEach((b, i) => b.classList.toggle('chosen', i === n))
+        }
+        views.onclick = e => e.target.dataset.view && look(+e.target.dataset.view)
+        look(0)
+    }
+    const show = n => {
+        cards.forEach((c, i) => c.classList.toggle('front', i === n))
+        tabs.forEach((b, i) => {
+            b.classList.toggle('chosen', i === n)
+            b.setAttribute('aria-selected', i === n)
+        })
+    }
+    tabs.forEach(b => b.onclick = () => show(+b.dataset.tab))
+    show(0)
 }
 
 document.addEventListener('keydown', e => {
@@ -165,12 +200,18 @@ document.addEventListener('keydown', e => {
 // --- Running work and automatic mode, on Today ------------------------------------------------
 const firstOpenMilestone = () => auto?.next || ''
 
+// The way through a milestone: what is done, what is on now, what comes next.
 function milestoneLine() {
     const ms = auto?.on ? auto.milestone : firstOpenMilestone()
     if (!ms) return ''
-    const rows = p.tasks.filter(t => t.ms === ms && !isStep(t)),
-        done = rows.filter(t => t.lane === 'Done').length
-    return '<div class="goalLine"><span>' + esc(ms) + '</span><span class="sub">' + done + ' of ' + rows.length + ' done</span><div class="progress"><i style="width:' + 100 * done / (rows.length || 1) + '%"></i></div></div>'
+    const all = p.tasks.filter(t => t.ms === ms && !isStep(t)),
+        stages = all.filter(t => t.stage).sort((a, b) => a.stage - b.stage),
+        done = all.filter(t => t.lane === 'Done').length,
+        now = stages.find(t => t.lane !== 'Done')
+    const head = '<div class="goalLine"><button class="plain" data-a="filter" data-id="' + esc(ms) + '" data-tip="Shows its tasks on the board"><b>' + esc(ms) + '</b></button><span class="sub">' + (stages.length ? 'Stage ' + (now ? stages.indexOf(now) + 1 : stages.length) + ' of ' + stages.length : done + ' of ' + all.length + ' done') + '</span>' + (stages.length ? '' : '<div class="progress"><i style="width:' + 100 * done / (all.length || 1) + '%"></i></div>') + '</div>'
+    if (stages.length) return head + '<ol class="path">' + stages.map(t => '<li class="' + (t.lane === 'Done' ? 'done' : t === now ? 'now' : '') + '"><button class="plain" data-a="edit" data-id="' + esc(t.id) + '"><i>' + (t.lane === 'Done' ? '✓' : t.stage) + '</i><span>' + esc(t.title) + (t === now ? '<small>' + (stage(t) === 'In progress' ? 'being built' : stage(t) === 'Review' ? 'waits for you' : 'next') + '</small>' : '') + '</span></button></li>').join('') + '</ol>'
+    const ask = 'Please divide the milestone “' + ms + '” into 3 to 6 stages before anyone goes on: the biggest risk first, and each stage ends with something I can see or play. Show me the stages first and wait for my yes. Use the plan command of the director-review skill.'
+    return head + (p.mobile || !p.coordinator || all.length - done > 3 ? '' : '<p class="noPath">No stages yet. <button class="plain" data-ask="' + esc(ask) + '">Divide this milestone into stages</button></p>')
 }
 
 function autoCard() {
@@ -188,11 +229,14 @@ function autoCard() {
 
 function askAuto() {
     const list = p.milestones.filter(m => p.tasks.some(t => t.ms === m && t.lane !== 'Done' && !isStep(t)))
-    pop('Automatic mode', '<p>Your coordinator keeps working through one milestone. You get a Windows notification when it needs a decision, when it’s done or when it’s stuck.</p>' +
+    pop('Automatic mode', '<p>Your coordinator keeps working through one milestone. You get a notification when it needs a decision, when it’s done or when it’s stuck.</p>' +
         '<label>Milestone<select id="autoMs">' + opts(list, firstOpenMilestone()) + '</select></label>' +
-        '<label>For at most<select id="autoHours">' + [1, 2, 4, 8, 12].map(h => '<option value="' + h + '"' + (h === 4 ? ' selected' : '') + '>' + h + (h > 1 ? ' hours' : ' hour') + '</option>').join('') + '</select></label>' +
-        '<ul class="autoRules"><li>It uses your AI account the whole time.</li><li>It may not spend money, publish or change approved designs without your yes.</li><li>It stops after two rounds without progress.</li><li>This PC has to stay awake, with Studio Desk and T3 open.</li></ul>' +
-        '<div class="row"><div class="spacer"></div><button class="primary" id="autoGo">Start</button></div>')
+        '<label>For at most<select id="autoHours">' + [1, 2, 4, 8, 12].map(h => '<option value="' + h + '"' + (h === 1 ? ' selected' : '') + '>' + h + (h > 1 ? ' hours' : ' hour') + '</option>').join('') + '</select></label>' +
+        '<ul class="autoRules"><li><b>It uses your AI plan’s allowance.</b> The time limit doesn’t limit how much. Your provider may charge for use beyond your plan.</li><li>Purchases, publishing and changes to approved designs still need your yes.</li><li>It stops at the end of the milestone, after two rounds without progress, or when you press Stop on Today, also on your phone.</li><li>This PC has to stay awake.</li></ul>' +
+        '<div class="row"><div class="spacer"></div><button class="primary" id="autoGo"></button></div>')
+    const name = () => $('#autoGo').textContent = 'Start for ' + $('#autoHours').value + ($('#autoHours').value === '1' ? ' hour' : ' hours')
+    $('#autoHours').onchange = name
+    name()
     $('#autoGo').onclick = async e => {
         e.currentTarget.disabled = true
         try {

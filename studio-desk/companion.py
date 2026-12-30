@@ -10,6 +10,12 @@ from waitress import create_server
 from werkzeug.wrappers import Request, Response
 
 
+def projects(config):
+    """Projects the owner opens on the phone. Older setups name one."""
+    many = config.get("projects")
+    return set(many) if isinstance(many, list) else {config.get("project")} - {None, ""}
+
+
 def gateway(application, config, port):
     expected = config["dns"] + ":8443"
     local = "127.0.0.1:" + str(port)
@@ -40,7 +46,7 @@ def gateway(application, config, port):
 
 def allowed(req, config):
     args = req.view_args or {}
-    if "pid" in args and args["pid"] != config["project"]:
+    if "pid" in args and args["pid"] not in projects(config):
         return False
     if req.method in ("GET", "HEAD"):
         return req.endpoint in {
@@ -77,6 +83,9 @@ def allowed(req, config):
             "shows",
             "show_file",
             "live_file",
+            "setup_state",
+            "update_state",
+            "push_state",
         }
     if req.method != "POST" or not req.is_json:
         return False
@@ -101,6 +110,8 @@ def allowed(req, config):
     if req.endpoint == "decide":
         # Sending feedback starts agent work, which stays a desktop action.
         return d.get("send") is not True
+    if req.endpoint == "push_change":
+        return True
     if req.endpoint == "auto":
         # The phone can stop automatic mode, never start it.
         return d.get("on") is False
@@ -130,7 +141,7 @@ def start(app, config, port):
     if (
         not re.fullmatch(r"[a-z0-9.-]+\.ts\.net", config["dns"])
         or not config["owner"]
-        or not config["project"]
+        or not projects(config)
     ):
         raise ValueError("Check phone configuration.")
     server = create_server(

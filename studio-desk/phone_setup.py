@@ -1,4 +1,4 @@
-"""Opt one registered Desk project into owner-only Tailscale Serve access."""
+"""Opt registered Desk projects into owner-only Tailscale Serve access."""
 
 import argparse
 import json
@@ -12,12 +12,11 @@ def ts(*args):
     return subprocess.check_output(["tailscale", *args], text=True, encoding="utf8")
 
 
-def setup(project):
-    pid = next(
-        p["id"]
-        for p in state["projects"].values()
-        if Path(p["path"]).resolve() == Path(project).resolve()
-    )
+def setup(folders):
+    pids = [
+        next(p["id"] for p in state["projects"].values() if Path(p["path"]).resolve() == Path(folder).resolve())
+        for folder in folders
+    ]
     status = json.loads(ts("status", "--json"))
     me = status["Self"]
     dns = me["DNSName"].rstrip(".")
@@ -50,12 +49,12 @@ def setup(project):
     for port, dest in routes.items():
         ts("serve", "--bg", "--https=" + port, dest)
     (HOME / "phone.json").write_text(
-        json.dumps({"owner": owner, "dns": dns, "project": pid}), encoding="utf8"
+        json.dumps({"owner": owner, "dns": dns, "project": pids[0], "projects": pids}), encoding="utf8"
     )
     print("Restart Desk. Private URL https://" + dns + ":8443/")
 
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
-    args.add_argument("project")
+    args.add_argument("project", nargs="+", help="One or more project folders")
     setup(args.parse_args().project)

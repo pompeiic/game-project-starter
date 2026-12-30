@@ -5,8 +5,11 @@ Example:
  "active":["Source/HUD"],"done":["brief"],
  "jobs":[{"id":"ui","needs":["code"],"writes":["Source/HUD/Menu.cpp"],"after":["brief"]}]}
 
-Hosts may list available routes, e.g. ["astra-high", "astra-ultra", "opus"].
-Jobs can set important, codingOnly or an explicit route. Missing host routes require a live check.
+Hosts may list available routes, e.g. ["small", "standard", "opus", "astra-ultra"].
+Routes from cheap to expensive: small, standard, opus (code) or astra-ultra (important).
+Jobs can set easy, important, codingOnly or an explicit route. easy also needs check: the
+command that proves the result without a person or a model judging it, and its own writes.
+failed counts attempts whose check failed: every one moves the job one level up. Missing host routes require a live check.
 Slots are available concurrency including busy workers. Exclude unreachable or unauthorized
 hosts. Use pressure "none", "elevated" or "severe" for the worst observed pressure.
 """
@@ -37,14 +40,20 @@ def paths(items):
 
 
 def model_route(job):
-    require(all(type(job.get(k, False)) is bool for k in ("codingOnly", "important")))
+    require(all(type(job.get(k, False)) is bool for k in ("codingOnly", "important", "easy")))
+    failed = job.get("failed", 0)
+    require(type(failed) is int and failed >= 0)
     if "route" in job:
         route = job["route"]
         require(isinstance(route, str) and route and route.strip() == route)
         return route
-    if job.get("codingOnly"):
-        return "opus"
-    return "astra-ultra" if job.get("important") else "astra-high"
+    top = "opus" if job.get("codingOnly") else "astra-ultra"
+    if job.get("easy"):
+        # Cheap models report success on work they got wrong. Only a real check makes them usable.
+        check = job.get("check")
+        require(not job.get("important") and isinstance(check, str) and check.strip() and job.get("writes"))
+        return ("small", "standard", top)[min(failed, 2)]
+    return top if job.get("important") or job.get("codingOnly") or failed else "standard"
 
 
 def plan(data):

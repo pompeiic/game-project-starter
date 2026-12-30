@@ -2,6 +2,7 @@
 
     python show.py question.json
     python show.py progress --project D:/Games/Harbour --title "Slam" --say "First dust ring" clip.mp4
+    python show.py plan stages.json
     python show.py withdraw <id> --project D:/Games/Harbour
     python show.py state <id>
     python show.py --self-test
@@ -49,6 +50,19 @@ def problems(d):
     return out
 
 
+def plan_problems(d):
+    """A stage without something to see is a chore, not a stage."""
+    stages = d.get("stages") or []
+    out = [] if 2 <= len(stages) <= 8 else ["use 2 to 8 stages, usually 3 to 6"]
+    if not d.get("milestone", "").strip():
+        out.append("the plan needs the field milestone, spelled like on the board")
+    for n, s in enumerate(stages, 1):
+        for key, why in (("title", "a short title"), ("result", "what the director can see or play then"), ("done", "a list of Done when lines")):
+            if not s.get(key):
+                out.append(f"stage {n} needs {key}: {why}")
+    return out
+
+
 def call(path, data=None):
     port = os.environ.get("STUDIO_PORT", "45831")
     origin = f"http://127.0.0.1:{port}"
@@ -85,6 +99,15 @@ def main():
         call("/api/agents/show", {"project": str(Path(q.project).resolve()), "withdraw": q.files[0]})
         print("Withdrawn.")
         return
+    if q.what == "plan":
+        source = Path(q.files[0])
+        d = absolute(json.loads(source.read_text("utf-8-sig")), source.resolve().parent)
+        found = plan_problems(d)
+        if found:
+            sys.exit("\n".join("FIX " + x for x in found))
+        for s in call("/api/agents/plan", d)["stages"]:
+            print(s["id"], s["title"])
+        return
     if q.what == "progress":
         d = {"project": q.project, "kind": "progress", "title": q.title, "say": q.say, "link": q.link,
              "media": [{"path": f} for f in q.files]}
@@ -106,6 +129,9 @@ def self_test():
     assert problems({"kind": "result"}) and not problems({"kind": "progress", "say": "x"})
     d = absolute({"project": "game", "media": [{"path": "x/a.mp4"}]}, Path.cwd())
     assert Path(d["media"][0]["path"]).is_absolute() and Path(d["project"]).is_absolute()
+    good = {"title": "Dock", "result": "Land a boat", "done": ["It lands"]}
+    assert not plan_problems({"milestone": "M1", "stages": [good, good]})
+    assert len(plan_problems({"stages": [{"title": "Refactor"}]})) == 4
     print("PASS")
 
 

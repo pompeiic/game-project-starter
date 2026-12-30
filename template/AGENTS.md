@@ -37,7 +37,7 @@ The director authorizes automatic lead assignment, load balancing, conflict queu
 
 Start with docs/preproduction.md. Read docs/gdd.md and docs/status.md before planning. Ask one focused design question at a time. Record proposals separately from approved decisions. Keep private reference material local.
 
-Work through the milestones in docs/gdd.md in order. Prove the loop in a grey box before art, polish or final UI. The vertical-slice skill says when a Three.js page is enough and when the test belongs in the target engine. At the end of a milestone show the director the evidence for its gate and ask for one decision: continue, change or stop. Record it in docs/decisions.md. After a yes, split the next milestone into cards with Done when lines. Never start it on your own judgment.
+Work through the milestones in docs/gdd.md in order. Prove the loop in a grey box before art, polish or final UI. The vertical-slice skill says when a Three.js page is enough and when the test belongs in the target engine. At the end of a milestone show the director the evidence for its gate and ask for one decision: continue, change or stop. Record it in docs/decisions.md. After a yes, divide the next milestone into 3 to 6 stages, the biggest risk first, each with something to see or play (director-review skill, plan command). Build them one by one after the director agreed to the stages. Never start it on your own judgment.
 
 For each card, name an owner, dependencies, expected player-visible result and verification steps. Review evidence before marking Done. End each session with current status, blockers and the next decision. Keep gameplay work out of pre-production until the director approves the prototype scope.
 

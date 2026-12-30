@@ -11,6 +11,10 @@ def run():
         os.environ["STUDIO_HOME"] = folder
         import studio, reviews
 
+        # A test must never add its folders to the real T3 or look for updates.
+        studio.basis.add_project = lambda path: True
+        studio.updates.look = lambda base: {"available": False}
+
         client = studio.app.test_client()
         origin = studio.ORIGIN
         assert client.get("/api/projects", base_url=origin).json["projects"] == []

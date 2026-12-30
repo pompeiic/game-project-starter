@@ -5,7 +5,7 @@ const mediaTag = (m, src, big = true) => m.type === 'video' ?
 
 // One tile: the picture or video, its label and a button for the full screen.
 const stageTile = (m, src) => '<figure class="shotTile" data-label="' + esc(m.label) + '">' + mediaTag(m, src) +
-    (m.type === 'video' ? '<button class="tileFull" data-stage="full" aria-label="Full screen" data-tip="Full screen">⛶</button>' : '') +
+    '<span class="tileTools"><button data-stage="mark" data-tip="Draw on it to show what you mean">✏ Draw</button>' + (m.type === 'video' ? '<button data-stage="full" aria-label="Full screen" data-tip="Full screen">⛶</button>' : '') + '</span>' +
     (m.label ? '<figcaption>' + esc(m.label) + '</figcaption>' : '') + '</figure>'
 
 const stageGrid = (media, src) => '<div class="stageGrid n' + Math.min(media.length, 4) + '">' + media.map((m, i) => stageTile(m, src(m, i))).join('') + '</div>'
@@ -20,8 +20,8 @@ const stageBar = some => some ? '<div class="stageBar" role="group" aria-label="
 
 const clock = s => Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0')
 
-// Connects the bar with every video on the stage. Returns what a note needs: the moment and its frame.
-function wireStage(root) {
+// Connects the bar with every video on the stage. onMark gets the picture or frame to draw on.
+function wireStage(root, onMark) {
     const videos = Array.from(root.querySelectorAll('.shotTile video')),
         bar = root.querySelector('.stageBar'),
         still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -31,23 +31,32 @@ function wireStage(root) {
         p.textContent = 'This browser can’t play the file. Ask the agent for an H.264 mp4.'
         v.replaceWith(p)
     }
-    if (!bar || !videos.length) return {
-        moment: () => null
-    }
+    let stop = () => {}
+    root.addEventListener('click', e => {
+        const b = e.target.closest('[data-stage=mark]')
+        if (!b) return
+        e.preventDefault()
+        e.stopPropagation()
+        const tile = b.closest('.shotTile'),
+            source = tile.querySelector('video,img'),
+            label = tile.dataset.label
+        stop()
+        if (!source || !(source.videoWidth || source.naturalWidth)) return warn('Wait until the picture is loaded.')
+        onMark?.({
+            source,
+            text: [source.videoWidth && clock(source.currentTime), label && '“' + label + '”'].filter(Boolean).join(' in ')
+        })
+    })
+    if (!bar || !videos.length) return {}
     const slider = bar.querySelector('input'),
         out = bar.querySelector('output'),
         play = bar.querySelector('[data-stage=play]')
     // The longest one sets the clock. Shorter ones wait on their last frame, then all start again.
     const lead = () => videos.reduce((a, b) => (b.duration || 0) > (a.duration || 0) ? b : a)
-    let running = !still,
-        last = videos[0]
+    let running = !still
     for (const v of videos) {
         v.loop = videos.length === 1
-        v.onclick = () => {
-            last = v
-            toggle()
-        }
-        v.onpointerenter = () => last = v
+        v.onclick = () => toggle()
     }
 
     function show() {
@@ -88,13 +97,14 @@ function wireStage(root) {
         if (running) show()
         frame = requestAnimationFrame(step)
     }
+    stop = () => toggle(false)
     slider.oninput = () => {
         toggle(false)
         seek(slider.value / 1000 * (lead().duration || 0))
     }
     root.addEventListener('click', e => {
         const b = e.target.closest('[data-stage]')
-        if (!b) return
+        if (!b || b.dataset.stage === 'mark') return
         e.stopPropagation()
         const what = b.dataset.stage
         if (what === 'play') toggle()
@@ -127,28 +137,6 @@ function wireStage(root) {
             const t = lead().currentTime
             toggle(false)
             seek(t + n / 30)
-        },
-        // Stops there and hands over the time in words and the picture.
-        moment() {
-            toggle(false)
-            const v = last.isConnected ? last : videos[0],
-                label = v.closest('.shotTile').dataset.label
-            let photo = null
-            if (v.videoWidth) {
-                const canvas = document.createElement('canvas')
-                for (const w of [1280, 960, 640]) {
-                    canvas.width = Math.min(w, v.videoWidth)
-                    canvas.height = Math.round(canvas.width * v.videoHeight / v.videoWidth)
-                    canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height)
-                    photo = canvas.toDataURL('image/jpeg', .82).split(',')[1]
-                    if (photo.length < 240000) break
-                    photo = null
-                }
-            }
-            return {
-                text: clock(v.currentTime) + (label ? ' in “' + label + '”' : ''),
-                photo
-            }
         }
     }
 }
