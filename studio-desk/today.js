@@ -152,7 +152,7 @@ function playCard(d) {
         (list.length ? '<details class="news"' + (v.new ? ' open' : '') + '><summary>' + esc(news) + '</summary><ul>' + list.map(x => '<li>' + esc(x.title) + '</li>').join('') + (v.new > list.length ? '<li class="sub">and ' + (v.new - list.length) + ' more</li>' : '') + '</ul></details>' : '')
 }
 
-const healthList = rows => rows.map(x => '<div class="health"><p>' + esc(x.text) + '</p>' + (p.mobile ? '' : '<button data-ask="' + esc(x.ask) + '">Ask to fix it</button>') + '</div>').join('')
+const healthList = rows => rows.map(x => '<div class="health"><p>' + esc(x.text) + '</p>' + '<button data-ask="' + esc(x.ask) + '">Ask to fix it</button>' + '</div>').join('')
 
 // Everything you asked for that isn't finished, from docs/requests.md.
 function wishList(w, sent = []) {
@@ -167,7 +167,7 @@ function wishList(w, sent = []) {
 function missedList(d) {
     if (!d.count) return ''
     const ask = 'Some of my messages are not in docs/requests.md yet, the oldest from ' + when(d.rows[0].at) + ' in "' + d.rows[0].chat + '". Use the director-requests skill: read my own messages in all chats since then, add every wish, update "Chats read up to" and tell me what you added.'
-    return '<div class="health"><p>' + (d.count > 1 ? d.count + ' of your messages aren’t' : 'One of your messages isn’t') + ' on the list yet:</p><ul>' + d.rows.map(x => '<li>' + esc(x.text) + '</li>').join('') + '</ul>' + (p.mobile ? '' : '<button data-ask="' + esc(ask) + '">Ask to add them</button>') + '</div>'
+    return '<div class="health"><p>' + (d.count > 1 ? d.count + ' of your messages aren’t' : 'One of your messages isn’t') + ' on the list yet:</p><ul>' + d.rows.map(x => '<li>' + esc(x.text) + '</li>').join('') + '</ul>' + '<button data-ask="' + esc(ask) + '">Ask to add them</button>' + '</div>'
 }
 
 // The newest pictures from work in progress, also when nobody works right now.
@@ -203,7 +203,7 @@ async function home() {
         project = p
     todayData = null
     const t3 = p.coordinator ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(p.coordinator) + '" data-tip="Opens your coordinator’s conversation in T3. Both places show the same chat.">Continue in T3 ↗</a>' : ''
-    const compose = p.mobile ? '' : '<section class="todayBox ask"><h2>What should happen next?</h2><p>' + (p.coordinator ? 'Your coordinator plans it, starts the agents and tells you when you can try it.' : 'Describe it in your own words. Your first message starts a coordinator: the one agent you talk to, who leads all the others.') + '</p>' +
+    const compose = '<section class="todayBox ask"><h2>What should happen next?</h2><p>' + (p.coordinator ? 'Your coordinator plans it, starts the agents and tells you when you can try it.' : 'Describe it in your own words. Your first message starts a coordinator: the one agent you talk to, who leads all the others.') + '</p>' +
         '<textarea id="askText" rows="4" maxlength="20000" aria-label="Message to your coordinator" placeholder="For example: the archers feel too weak, and I’d like snow on the second map."></textarea>' +
         '<div class="asks" id="asks">' + (p.coordinator ? ASKS.map(([name, text]) => '<button data-ask="' + esc(text) + '">' + esc(name) + '</button>').join('') : '') + '</div>' +
         '<div class="row"><small id="modelLine">Uses your AI account</small><div class="spacer"></div><button class="primary" id="askSend">' + (p.coordinator ? 'Send' : 'Start') + '</button></div></section>'
@@ -213,14 +213,14 @@ async function home() {
         '<section><h2>Needs you</h2><div id="pushBox"></div><div class="queue" id="needsYou"></div></section>' +
         '<section><h2>Happening now</h2><div id="autoBox"></div><div class="queue" id="workingNow"></div></section>' +
         '<section id="lastShown"></section><div id="away"></div><div id="missed"></div><section id="wishes"></section></div>' +
-        '<div>' + (p.mobile ? '<section class="todayBox play" id="playCard">' + playCard(null) + '</section>' : '') + compose + '<section class="todayBox" id="latest" aria-live="polite"><h2>Playtest notes</h2><p>Checking…</p></section><div id="health"></div></div></div>' +
+        '<div>' + compose + (p.mobile ? '<section class="todayBox play" id="playCard">' + playCard(null) + '</section>' : '') + '<section class="todayBox" id="latest" aria-live="polite"><h2>Playtest notes</h2><p>Checking…</p></section><div id="health"></div></div></div>' +
         '<div class="todayFoot"><button class="plain" id="startGuide">Show me around</button>' + '</div></div>'
     $('.today .heading p').id = 'goalNow'
     updateCounts()
     if (showFor !== p.id) loadShows().then(() => tab === 13 && updateCounts()).catch(() => {})
     if (!p.mobile) modelLine()
     $('#startGuide').onclick = $('#tour').onclick
-    if (!p.mobile) wireCompose()
+    wireCompose()
     const here = () => token === run && project === p && $('#playCard')
     const readToday = wireCompose.read = () => api(url('/today')).then(d => {
         if (!here()) return
@@ -257,7 +257,7 @@ async function home() {
         if (!here()) return
         const fresh = reports.filter(r => reportStatus(r) === 'New' && !p.tasks.some(t => t.report === r.id)),
             r = fresh[0] || reports[0]
-        $('#latest').innerHTML = '<h2>Playtest notes</h2>' + (r ? '<div class="note1">' + (shotUrl(r) ? '<img alt="" src="' + shotUrl(r) + '">' : '') + '<div><p>' + esc(fresh.length ? fresh.length + ' new · ' + when(r.date + 'Z') : 'Nothing new · last ' + when(r.date + 'Z')) + '</p><strong>' + esc(r.message.slice(0, 110) || r.category) + '</strong></div></div><div class="tools">' + btn('go', 'Read them', '', 7) + (fresh.length && !p.mobile ? '<button data-ask="' + esc(ASKS[2][1]) + '">Have them fixed</button>' : '') + '</div>' :
+        $('#latest').innerHTML = '<h2>Playtest notes</h2>' + (r ? '<div class="note1">' + (shotUrl(r) ? '<img alt="" src="' + shotUrl(r) + '">' : '') + '<div><p>' + esc(fresh.length ? fresh.length + ' new · ' + when(r.date + 'Z') : 'Nothing new · last ' + when(r.date + 'Z')) + '</p><strong>' + esc(r.message.slice(0, 110) || r.category) + '</strong></div></div><div class="tools">' + btn('go', 'Read them', '', 7) + (fresh.length ? '<button data-ask="' + esc(ASKS[2][1]) + '">Have them fixed</button>' : '') + '</div>' :
             '<p>Notes you write while playing show up here with their screenshot. New Unreal projects come with the feedback key built in.</p>')
     } catch {
         if (here()) $('#latest').innerHTML = '<h2>Playtest notes</h2><p>They can’t be read right now.</p>' + btn('go', 'Try again', '', 13)

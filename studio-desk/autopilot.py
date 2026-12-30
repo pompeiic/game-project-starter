@@ -247,12 +247,11 @@ def attach(app, home, projects, get, check, field, lock, save, config, origin):
         p = get(pid)
         check(isinstance(d.get("on"), bool), "Switch it on or off.")
         if not d["on"]:
-            # Stopping works from the phone too. The coordinator finishes the turn it is in.
+            # The coordinator finishes the turn it is in.
             with lock:
                 if (p.get("auto") or {}).get("on"):
                     finish(p, "You switched it off.")
                 return jsonify(auto=view(p))
-        check(not request.environ.get("desk.mobile"), "Start it on your PC.")
         ms, hours = field(d, "milestone", 200), d.get("hours")
         check(hours in HOURS and not isinstance(hours, bool), "Choose how long it may run.")
         with lock:

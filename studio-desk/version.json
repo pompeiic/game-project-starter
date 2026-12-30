@@ -1,6 +1,13 @@
 {
  "releases": [
   {
+   "version": "2026.12.30.8",
+   "notes": [
+    "Your phone and your other computers can write to the coordinator, send feedback to agents and start automatic mode.",
+    "Studio Desk opens on another computer too: Settings, then Phone and other computers."
+   ]
+  },
+  {
    "version": "2026.12.30.7",
    "notes": [
     "Studio Desk opens like an app: its own window and icon, no console.",

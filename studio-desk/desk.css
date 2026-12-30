@@ -14,7 +14,7 @@ nav{flex-shrink:0}
 @media(max-width:730px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{grid-template-columns:minmax(0,1fr)}.tools,.heading{flex-wrap:wrap}.metrics button,.lesson,.tiles section{padding:12px}nav button{flex:none;min-height:44px}.phone #projects{width:100%}#page,.row span{overflow-wrap:anywhere;min-width:0}.row{flex-wrap:wrap}.lesson .tools{gap:4px}#channel{min-height:68dvh}}
 
 #jumpSection{display:none}
-.phone [data-a=delete]{display:none}
+.phone :is([data-a=delete],.coordSwitch,.coordFoot select){display:none}
 @media(max-width:730px){
 #jumpSection{display:block;width:100%;margin-top:6px;color:#ade3bd;font-weight:600}
 #nav{display:none}

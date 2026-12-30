@@ -230,7 +230,7 @@ function milestoneLine() {
     const head = '<div class="goalLine"><button class="plain" data-a="filter" data-id="' + esc(ms) + '" data-tip="Shows its tasks on the board"><b>' + esc(ms) + '</b></button><span class="sub">' + (stages.length ? 'Stage ' + (now ? stages.indexOf(now) + 1 : stages.length) + ' of ' + stages.length : done + ' of ' + all.length + ' done') + '</span>' + (stages.length ? '' : '<div class="progress"><i style="width:' + 100 * done / (all.length || 1) + '%"></i></div>') + '</div>'
     if (stages.length) return head + '<ol class="path">' + stages.map(t => '<li class="' + (t.lane === 'Done' ? 'done' : t === now ? 'now' : '') + '"><button class="plain" data-a="edit" data-id="' + esc(t.id) + '"><i>' + (t.lane === 'Done' ? '✓' : t.stage) + '</i><span>' + esc(t.title) + (t === now ? '<small>' + (stage(t) === 'In progress' ? 'being built' : stage(t) === 'Review' ? 'waits for you' : 'next') + '</small>' : '') + '</span></button></li>').join('') + '</ol>'
     const ask = 'Please divide the milestone “' + ms + '” into 3 to 6 stages before anyone goes on: the biggest risk first, and each stage ends with something I can see or play. Show me the stages first and wait for my yes. Use the plan command of the director-review skill.'
-    return head + (p.mobile || !p.coordinator || all.length - done > 3 ? '' : '<p class="noPath">No stages yet. <button class="plain" data-ask="' + esc(ask) + '">Divide this milestone into stages</button></p>')
+    return head + (!p.coordinator || all.length - done > 3 ? '' : '<p class="noPath">No stages yet. <button class="plain" data-ask="' + esc(ask) + '">Divide this milestone into stages</button></p>')
 }
 
 function autoCard() {
@@ -241,7 +241,6 @@ function autoCard() {
     })
     if (auto.on) return '<div class="autoRow on"><div><b><i class="dot live"></i>' + (auto.state === 'paused' ? 'Automatic mode waits for you' : 'Automatic mode is on') + '</b><p>' + esc(auto.why) + ' Until ' + esc(until) + ', ' + auto.rounds + (auto.rounds === 1 ? ' round' : ' rounds') + ' so far.</p></div><button data-a="autoStop" data-tip="The coordinator finishes what it is doing now. Nothing new starts.">Stop</button></div>'
     const last = auto.why && auto.state === 'stopped' ? '<p class="sub">Last time: ' + esc(auto.why) + '</p>' : ''
-    if (p.mobile) return last
     const ready = p.coordinator && p.milestones.some(m => p.tasks.some(t => t.ms === m && t.lane !== 'Done' && !isStep(t)))
     return '<div class="autoRow"><div><b>Let it work on its own</b><p>It goes through a milestone and stops when it needs you.</p>' + last + '</div><button data-a="autoAsk"' + (ready ? '' : ' disabled data-tip="Needs a coordinator and a milestone with open tasks."') + '>Start…</button></div>'
 }

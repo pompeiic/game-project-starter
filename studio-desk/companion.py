@@ -80,6 +80,7 @@ def allowed(req, config):
             "playtest_match",
             "playtest_state",
             "coordinator",
+            "coordinator_pending",
             "coordinator_image",
             "shows",
             "show_file",
@@ -88,6 +89,9 @@ def allowed(req, config):
             "update_state",
             "push_state",
         }
+    if req.method == "POST" and req.endpoint == "coordinator_send":
+        # May carry files. The general guard checks type and size.
+        return True
     if req.method != "POST" or not req.is_json:
         return False
     d = req.get_json()
@@ -108,16 +112,21 @@ def allowed(req, config):
         )
     if req.endpoint == "edit":
         return action != "delete"
-    if req.endpoint == "decide":
-        # Sending feedback starts agent work, which stays a desktop action.
-        return d.get("send") is not True
-    if req.endpoint == "push_change":
-        return True
-    if req.endpoint == "auto":
-        # The phone can stop automatic mode, never start it.
-        return d.get("on") is False
-    # Answering what an agent asked is what the phone is for. The text goes to that agent only.
-    return req.endpoint in ("triage", "brief", "link_agent", "tidy", "answer_show")
+    # The owner's other devices talk to the agents and set them to work, like the PC does.
+    # Programs, builds, settings, models, accounts, new projects and deleting stay on the PC.
+    return req.endpoint in (
+        "triage",
+        "brief",
+        "link_agent",
+        "tidy",
+        "answer_show",
+        "decide",
+        "integrate",
+        "push_change",
+        "auto",
+        "coordinator_answer",
+        "coordinator_start",
+    )
 
 
 def picture(size):

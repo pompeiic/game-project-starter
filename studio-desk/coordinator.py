@@ -225,6 +225,7 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
     def selection(p, data):
         model = data.get("model")
         if model is not None:
+            check(not request.environ.get("desk.mobile"), "Choose the model on your PC.")
             known = [[a["id"], m[0]] for a in available_agents() for m in a["models"]]
             check(
                 model in (known or desk.models(thread_rows(p) or [])),
@@ -274,7 +275,7 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
             )
         info = data["thread"]
         agents = available_agents()
-        models = [] if agents else desk.models(thread_rows(p) or [])
+        models = [] if agents or request.environ.get("desk.mobile") else desk.models(thread_rows(p) or [])
         current = desk.models([info])
         pending, available, other = [], False, False
         goal = None
@@ -403,10 +404,6 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
     @app.post("/api/<pid>/coordinator/send")
     def coordinator_send(pid):
         p = get(pid)
-        check(
-            not request.environ.get("desk.mobile"),
-            "Send it from your PC.",
-        )
         files = []
         if request.is_json:
             data = request.get_json()
@@ -477,7 +474,6 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
 
     @app.post("/api/<pid>/coordinator/answer")
     def coordinator_answer(pid):
-        check(not request.environ.get("desk.mobile"), "Answer from your PC.")
         p = get(pid)
         data = request.get_json()
         check(isinstance(data, dict), "Check your answer.")
@@ -510,7 +506,6 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
     @app.post("/api/<pid>/coordinator/start")
     def coordinator_start(pid):
         p = get(pid)
-        check(not request.environ.get("desk.mobile"), "Start it from your PC.")
         data = request.get_json()
         check(isinstance(data, dict), "Check the first message.")
         message = field(data, "message", 20000)

@@ -1174,10 +1174,6 @@ def attach(
                 return jsonify(tasks=p["tasks"], rev=p["rev"])
         check(answer in ("yes", "no"), "Choose yes or no.")
         check(answer == "yes" or note, "Say what should change.")
-        check(
-            not (send_it or integrate) or not request.environ.get("desk.mobile"),
-            "Send it from your PC.",
-        )
         checked = d.get("checked", [])
         check(
             isinstance(checked, list) and all(isinstance(x, bool) for x in checked),
@@ -1315,7 +1311,6 @@ def attach(
     def integrate(pid, tid):
         """Add an approved task's work to the game, or try again after a failed attempt."""
         p = get(pid)
-        check(not request.environ.get("desk.mobile"), "Do this on your PC.")
         with lock:
             t = lookup(p, tid)
             check(not t.get("launch"), "Wait for the current agent start.")

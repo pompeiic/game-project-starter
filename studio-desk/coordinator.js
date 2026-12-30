@@ -56,7 +56,7 @@ function markCoord() {
         row = agents.find(x => x.link === p.coordinator)
     if (coordPending.link !== p.coordinator) coordPending = { link: p.coordinator, count: null, checked: 0 }
     const now = Date.now()
-    if (!coordOpen && !p.mobile && p.coordinator && now - coordPending.checked > 10000) {
+    if (!coordOpen && p.coordinator && now - coordPending.checked > 10000) {
         const previous = coordPending
         previous.checked = now
         api(url('/coordinator/pending')).then(d => {
@@ -81,7 +81,7 @@ function markCoord() {
 function coordStatus(d) {
     if (d.problem) return '<span class="note">' + esc(d.problem) + '</span>'
     if (d.needsT3 || (d.state === 'waiting' && !d.questions?.length)) return '<span>Open T3 above to review a pending request.</span>'
-    if (d.questions?.length) return '<span>' + (p.mobile ? 'Answer from your PC.' : 'Use the reply above to answer the question.') + '</span>'
+    if (d.questions?.length) return '<span>' + 'Use the reply above to answer the question.' + '</span>'
     if (d.native === false) return '<span>Text chat only. Open T3 to check for questions.</span>'
     if (d.state === 'working') return '<i class="dot live"></i><span>' + esc(d.activity || 'Working…') + '</span>'
     return '<span>' + (d.state === 'stopped' ? 'It stopped early. Send a message to continue.' : 'Waiting for your message.') + '</span>'
@@ -102,7 +102,7 @@ function coordQuestions(d) {
         form.requestId = id
         form.innerHTML = '<strong>Needs your answer</strong>' + questions.map((q, i) => {
             const type = q.multi ? 'checkbox' : 'radio'
-            return '<fieldset' + (p.mobile ? ' disabled' : '') + '><legend>' + esc(q.question) +
+            return '<fieldset><legend>' + esc(q.question) +
                 (q.required ? '' : ' (optional)') + '</legend>' +
                 (q.multi ? '<small>Choose ' + (q.minimum > 1 ? 'at least ' + q.minimum : 'all that apply') + '.</small>' : '') +
                 q.options.map((o, j) => '<label><input type="' + type + '" name="option' + i + '" value="' + j + '"><span>' + esc(o.label) +
@@ -111,7 +111,7 @@ function coordQuestions(d) {
                 (q.custom ? '<textarea rows="2" maxlength="20000" aria-label="Your answer ' + (i + 1) + '" placeholder="' + (q.options.length ? 'Or write your own answer' : 'Write your answer') + '"></textarea>' : '') +
                 '</fieldset>'
         }).join('') + '<div class="coordError" role="alert"></div>' +
-            (p.mobile ? '' : '<button class="primary">Send answer</button>')
+            '<button class="primary">Send answer</button>'
         const groups = Array.from(form.querySelectorAll('fieldset'))
         groups.forEach((g, i) => {
             const text = g.querySelector('textarea')
@@ -236,7 +236,6 @@ function addFiles(files) {
 }
 
 function coordCompose(d) {
-    if (p.mobile) return
     const text = $('#coordText'), form = coordPanel.querySelector('.coordForm')
     const key = 'coord-draft-' + p.id + '-' + d.link
     try {
@@ -341,8 +340,8 @@ async function drawCoord() {
         coordSign = ''
         coordFiles = []
         coordPanel.innerHTML = '<div class="coordHead"><div><h2>' + esc(p.name) + ' · Coordinator</h2><p class="sub" id="coordTitle"></p></div><a id="coordT3" target="_blank" rel="noopener" data-tip="Opens this conversation in T3." hidden>T3 ↗</a><button class="plain" data-c="close" aria-label="Close" data-tip="Close (Esc)">✕</button></div>' +
-            (mode === 'chat' ? '<details id="coordGoal" hidden><summary></summary><p></p></details><div class="coordList" aria-live="polite"></div><div id="coordQuestions" aria-live="polite" hidden></div><p class="coordStatus"></p>' + (p.mobile ? '<p class="sub">Send messages from your PC.</p>' : coordForm) :
-                '<div class="coordChoose"><div id="coordChoices"></div>' + (p.mobile ? '' : '<h3>Or start a new coordinator</h3>' + coordAgent + '<textarea id="coordFirst" rows="3" maxlength="20000" aria-label="First message" placeholder="What should it work on first?"></textarea><div class="tools"><button class="primary" data-c="start">Start a coordinator</button></div><p class="sub">It works in the project folder and follows the project’s rules. Starting uses your AI account.</p>') + '</div>')
+            (mode === 'chat' ? '<details id="coordGoal" hidden><summary></summary><p></p></details><div class="coordList" aria-live="polite"></div><div id="coordQuestions" aria-live="polite" hidden></div><p class="coordStatus"></p>' + coordForm :
+                '<div class="coordChoose"><div id="coordChoices"></div>' + ('<h3>' + (p.mobile ? 'Start' : 'Or start') + ' a new coordinator</h3>' + coordAgent + '<textarea id="coordFirst" rows="3" maxlength="20000" aria-label="First message" placeholder="What should it work on first?"></textarea><div class="tools"><button class="primary" data-c="start">Start a coordinator</button></div><p class="sub">It works in the project folder and follows the project’s rules. Starting uses your AI account.</p>') + '</div>')
         if (mode === 'chat') coordCompose(d)
     }
     coordModels(d)
@@ -355,7 +354,7 @@ async function drawCoord() {
         const sign = JSON.stringify([d.online, d.choices || []])
         if (sign !== coordSign) {
             coordSign = sign
-            box.innerHTML = !d.online ? '<p class="note">T3 isn’t reachable for this folder, so Studio Desk can’t see its conversations.</p>' : p.mobile ? '<p>Choose your coordinator on your PC. Then you can read its messages here.</p>' :
+            box.innerHTML = !d.online ? '<p class="note">T3 isn’t reachable for this folder, so Studio Desk can’t see its conversations.</p>' : p.mobile ? '<p>An existing conversation is chosen on your PC. You can start a new one here.</p>' :
                 '<p>Which conversation is your coordinator? It’s the agent you talk to about the whole project.</p><div class="list">' + (d.choices || []).map(c => '<button class="item" data-c="pick" data-id="' + esc(c.link) + '"><div><h3>' + esc(c.title) + '</h3><p>' + esc([agentBadges[c.state]?.[0], c.updatedAt && 'last active ' + ago(c.updatedAt)].filter(Boolean).join(' · ')) + '</p></div></button>').join('') + '</div>'
         }
     } else {
