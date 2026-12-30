@@ -438,3 +438,24 @@ header{padding:6px 10px}
 .rvRow>.quiet:first-child{min-height:38px;margin-left:-8px;font-size:14px}
 .rvDecision textarea{font-size:16px}
 }
+
+/* Settings, desktop app and phone */
+#settings{display:flex;align-items:center;gap:10px;justify-content:flex-start;width:100%;padding:11px 14px;color:var(--sub);font-weight:600}
+#settings:hover{color:var(--ink);background:#202832}
+#settings[hidden]{display:none}
+.settingList{display:grid;gap:8px}
+.settingList button{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;text-align:left}
+.settingList span{flex:1}
+.settingList small{display:block;margin:3px 0 0;color:var(--sub);font-weight:400;font-size:13px;letter-spacing:0;text-transform:none}
+.settingList i{font-style:normal;font-size:20px;color:var(--sub)}
+.phoneSteps{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.phoneSteps h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:17px}
+.phoneSteps p{margin:10px 0 0;line-height:1.5}
+.qr{width:min(100%,260px);background:#fff;border-radius:12px;overflow:hidden}
+.qr svg{display:block;width:100%;height:auto}
+.phoneLink{margin:18px 0;overflow-wrap:anywhere}
+.phoneProjects{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px}
+.phoneProjects legend{padding:0 6px;color:var(--sub);font-size:13px}
+.phoneProjects label{display:flex;align-items:center;gap:9px;margin:0}
+.phoneProjects input{width:19px;height:19px;margin:0;accent-color:var(--mint)}
+@media(max-width:730px){#settings{display:none}.phoneSteps{grid-template-columns:minmax(0,1fr)}}

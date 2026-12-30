@@ -120,21 +120,26 @@ def allowed(req, config):
     return req.endpoint in ("triage", "brief", "link_agent", "tidy", "answer_show")
 
 
+def picture(size):
+    """The app icon, drawn: the same for the phone, the desktop and notifications."""
+    im = Image.new("RGB", (512, 512), "#121b22")
+    draw = ImageDraw.Draw(im)
+    for points, colour in [
+        ([(256, 78), (428, 168), (256, 257), (84, 168)], "#b2f3cc"),
+        ([(84, 193), (244, 278), (244, 440), (84, 350)], "#81c7a6"),
+        ([(428, 193), (268, 278), (268, 440), (428, 350)], "#458678"),
+    ]:
+        draw.polygon(points, colour)
+    return im.resize((size, size), Image.Resampling.LANCZOS)
+
+
 def attach(app):
     @app.get("/desk-icon/<int:size>.png")
     def icon_file(size):
         if size not in (180, 192, 512):
             abort(404)
-        im = Image.new("RGB", (512, 512), "#121b22")
-        draw = ImageDraw.Draw(im)
-        for points, colour in [
-            ([(256, 78), (428, 168), (256, 257), (84, 168)], "#b2f3cc"),
-            ([(84, 193), (244, 278), (244, 440), (84, 350)], "#81c7a6"),
-            ([(428, 193), (268, 278), (268, 440), (428, 350)], "#458678"),
-        ]:
-            draw.polygon(points, colour)
         buf = io.BytesIO()
-        im.resize((size, size), Image.Resampling.LANCZOS).save(buf, "PNG")
+        picture(size).save(buf, "PNG")
         return send_file(io.BytesIO(buf.getvalue()), mimetype="image/png")
 
 

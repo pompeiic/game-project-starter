@@ -5,8 +5,15 @@ where uv.exe >nul 2>nul || (
  pause
  exit /b 1
 )
-powershell -NoProfile -Command "try { $r=Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:45831/; if ($r.Content.Contains('<title>Studio Desk</title>')) {Start-Process 'http://127.0.0.1:45831/';exit 0} } catch {}; exit 1"
-if not errorlevel 1 exit /b 0
-echo Studio Desk is available at http://127.0.0.1:45831/ while this window is open.
-uv run --locked --no-dev python studio.py
-if errorlevel 1 pause
+echo Studio Desk is starting. The first start downloads what it needs.
+echo Later you can open it with its icon on the desktop or in the Start menu.
+uv sync --locked --no-dev --inexact --quiet
+if errorlevel 1 (
+ pause
+ exit /b 1
+)
+where uvw.exe >nul 2>nul || (
+ uv run --locked --no-dev python studio.py
+ exit /b
+)
+start "" /d "%TEMP%" uvw.exe run --no-project --python 3.12 "%~dp0open_desk.py"

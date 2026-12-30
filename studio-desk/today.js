@@ -214,13 +214,10 @@ async function home() {
         '<section><h2>Happening now</h2><div id="autoBox"></div><div class="queue" id="workingNow"></div></section>' +
         '<section id="lastShown"></section><div id="away"></div><div id="missed"></div><section id="wishes"></section></div>' +
         '<div>' + (p.mobile ? '<section class="todayBox play" id="playCard">' + playCard(null) + '</section>' : '') + compose + '<section class="todayBox" id="latest" aria-live="polite"><h2>Playtest notes</h2><p>Checking…</p></section><div id="health"></div></div></div>' +
-        '<div class="todayFoot"><button class="plain" id="startGuide">Show me around</button>' + (p.mobile ? '' : '<button class="plain" id="aiAccounts">AI accounts</button><button class="plain" id="unrealSetup">Unreal setup</button>') +
-        '<details><summary>Use it on your phone</summary><p>' + (p.deviceUrl ? 'Connect Tailscale with the PC owner’s account, open <a href="' + esc(p.deviceUrl) + '">' + esc(p.deviceUrl) + '</a> and add it to your home screen.' : 'See “Optional private phone companion” in the Studio Desk guide.') + '</p></details></div></div>'
+        '<div class="todayFoot"><button class="plain" id="startGuide">Show me around</button>' + '</div></div>'
     $('.today .heading p').id = 'goalNow'
     updateCounts()
     if (showFor !== p.id) loadShows().then(() => tab === 13 && updateCounts()).catch(() => {})
-    if ($('#unrealSetup')) $('#unrealSetup').onclick = openUnrealSetup
-    if ($('#aiAccounts')) $('#aiAccounts').onclick = showAccounts
     if (!p.mobile) modelLine()
     $('#startGuide').onclick = $('#tour').onclick
     if (!p.mobile) wireCompose()

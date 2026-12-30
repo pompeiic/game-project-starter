@@ -604,9 +604,6 @@ form .row label {
     border-radius: 9px
 }
 
-#local {
-    letter-spacing: 1px
-}
 
 .note {
     margin: 10px 0;
@@ -660,7 +657,7 @@ mark {
     .brand,
     #activity,
     small,
-    #local,
+    #settings,
     nav small {
         display: none
     }

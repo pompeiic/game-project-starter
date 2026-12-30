@@ -199,7 +199,7 @@ async function load(id, refresh = false) {
     online = null;
     $('#projects').title = p.path
     document.body.classList.toggle('phone', p.mobile)
-    $('#local').textContent = p.mobile ? 'PRIVATE COMPANION' : 'LOCAL WORKSPACE'
+    $('#settings').hidden = !!p.mobile
     if (!refresh) stopTour()
     const query = new URLSearchParams(firstLoad ? location.search : ''),
         requested = query.get('review')

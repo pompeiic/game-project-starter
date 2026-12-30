@@ -85,7 +85,7 @@ async function runUpdate(b) {
         // The helper leaves its result once the new version answers.
         const u = await fetch('/api/update').then(r => r.json()).catch(() => null)
         if (u?.result) return location.replace('/')
-        if (Date.now() - begun > 6e5) return page.innerHTML = '<div class="gate"><h1>That took too long</h1><p>Close the Studio Desk window on your PC and open “Start Studio Desk” again. Your projects are safe.</p></div>'
+        if (Date.now() - begun > 6e5) return page.innerHTML = '<div class="gate"><h1>That took too long</h1><p>Close this window and open Studio Desk again with its icon. Your projects are safe.</p></div>'
         if (Date.now() - begun > 75000 && !$('#slow')) page.querySelector('.gate').insertAdjacentHTML('beforeend', '<p id="slow" class="sub">This takes longer than usual. If the new version doesn’t start, the old one comes back within five minutes.</p>')
         setTimeout(wait, 2000)
     }
@@ -98,6 +98,8 @@ const keyBytes = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/
 
 function pushRow() {
     if (!p.mobile) return ''
+    const install = installRow()
+    if (install) return install
     if (!pushAble()) return '<div class="autoRow"><div><b>Notifications</b><p>On an iPhone, add this page to your home screen first and open it from there.</p></div></div>'
     if (Notification.permission === 'granted' && localStorage.push) return ''
     if (Notification.permission === 'denied') return '<div class="autoRow"><div><b>Notifications are blocked</b><p>Allow them for this page in your browser’s site settings.</p></div></div>'

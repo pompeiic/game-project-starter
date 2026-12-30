@@ -8,13 +8,13 @@ The kit is free. Your agents run in the free app T3 Code and use your own Claude
 
 ## Start here
 
-1. [Download the kit](https://github.com/pompeiic/game-project-starter/archive/refs/heads/main.zip), unzip it and open **Start Studio Desk.cmd**. Windows may ask you to confirm a file from the internet. The first start downloads what it needs, opens T3 Code and takes you to the sign-in for Claude or ChatGPT. Leave the window open.
+1. [Download the kit](https://github.com/pompeiic/game-project-starter/archive/refs/heads/main.zip), unzip it and open **Start Studio Desk.cmd**. Windows may ask you to confirm a file from the internet. The first start downloads what it needs, opens T3 Code and takes you to the sign-in for Claude or ChatGPT. After that you open Studio Desk with its icon.
 2. Choose **Add project** and answer four questions about your game. Rough answers are fine.
 3. Write what should happen first on **Today**. That starts your coordinator, the one agent you talk to. It leads all the others.
 
 [T3 Code](https://github.com/pingdotgg/t3code) is the app the agents run in. One subscription is enough. With both, one can check the other's work. Studio Desk uses the official sign-ins and never sees your password. A finished Unreal game also needs Unreal Engine from Epic and the tools under [Full development setup](#full-development-setup).
 
-**A normal day:** press Play. Write notes in the game when something bothers you. Tell the coordinator what comes next. Look at the results and say yes or no, or draw on the picture what should change. Your phone can tell you when an agent needs you.
+**A normal day:** press Play. Write notes in the game when something bothers you. Tell the coordinator what comes next. Look at the results and say yes or no, or draw on the picture what should change. Scan a code to get Studio Desk on your phone. It can tell you when an agent needs you.
 
 **Costs stay low:** the strong models plan, build and check. Small defined jobs go to the cheapest ones, and only when a test can prove the result. You choose per project which model does planning, code, everyday work and small jobs, with the recommended, best, cheapest and fastest one marked.
 

@@ -1,12 +1,18 @@
 # Studio Desk
 
-Run **Start Studio Desk.cmd** from the starter folder. The workspace runs on loopback. Keep the server console open. Only use trusted project files and trusted tools on this single-user PC.
+Run **Start Studio Desk.cmd** from the starter folder. The workspace runs on loopback. Only use trusted project files and trusted tools on this single-user PC.
 
 ## First start
 
-Studio Desk works together with T3 Code and opens it by itself. If something is missing, the start page shows it with a button: install T3 Code, install Claude Code or Codex, sign in. The sign-ins are the official ones from Anthropic and OpenAI and open in your browser. Studio Desk never sees a password or key. **AI accounts** at the bottom of Today shows the state later and lets you sign in again.
+Studio Desk works together with T3 Code and opens it by itself. If something is missing, the start page shows it with a button: install T3 Code, install Claude Code or Codex, sign in. The sign-ins are the official ones from Anthropic and OpenAI and open in your browser. Studio Desk never sees a password or key. **Settings → AI accounts** shows the state later and lets you sign in again.
 
 **Updates:** Today tells you when there is a new version and what changed. **Update now** closes Studio Desk for about a minute and opens it again. If the new version doesn't start, the previous one comes back. Your projects and answers are in a different folder and stay as they are. A copy with changed files isn't updated.
+
+**Settings** at the bottom left holds the AI models and accounts, the phone, the desktop app and the Unreal setup.
+
+**Desktop app:** the first start puts an icon on the desktop and in the Start menu. It opens Studio Desk in its own window, using Chrome or Edge. Closing the window keeps Studio Desk running for your phone and notifications. **Settings → Desktop app** starts it with Windows or really quits it. If it doesn't start, `%LOCALAPPDATA%\StudioDesk\desk.log` says why.
+
+**On your phone:** open **Settings → Studio Desk on your phone**. One click sets up a private address through Tailscale. Then scan two codes: the first gets the Tailscale app, the second Studio Desk, which you install like an app. Only your own Tailscale account can open it.
 
 ## Your everyday pages
 
@@ -18,7 +24,7 @@ You talk to one agent, the coordinator, here or in T3. It is the same conversati
 - **Reviews** shows one thing at a time: what it is, the pictures or how to play it, and one row of buttons for your answer. Videos wait until you press Play and run in step. Drag the bar to any moment, go frame by frame, choose half or quarter speed, or open the comparison in full screen. Keys: Space plays, comma and period step one frame, R starts again, F is full screen. **Draw** marks the spot you mean on a picture or a stopped video, and the agent gets that picture with your note. On the phone, A and B switch in the same place at the same moment. Your answer goes to the agent that asked, or to your coordinator. It is kept under **Your answers**, and if T3 couldn't be reached you can send it again from there. **Technical details** holds everything for developers.
 - **Results of tasks** are in the same queue: yes, or no and what should change. With more than five, results nobody decided on for three days fold under **Older results**. **Close all** clears them. That sends, merges and deletes nothing, and Undo brings them back. **Already settled** does the same for one result.
 - **Stages:** a milestone is divided into three to six steps with something to play or see at each. Today shows the path and where you are. Your coordinator proposes the stages once. After your yes it goes through them without asking at each one. The board shows only the next stage.
-- **AI models** (below the message box) sets which model does which work on this project: planning and design, code, everyday work and small jobs. Every list marks the recommended, the best, the cheapest and the fastest one. **Recommended**, **Only the best** and **Low cost** fill in all four at once. A model normally moves to its newest version by itself. Under **Stay on one version** you pick an exact one. Your coordinator gets the choice as a message.
+- **AI models** (**Settings**, or below the message box) sets which model does which work on this project: planning and design, code, everyday work and small jobs. Every list marks the recommended, the best, the cheapest and the fastest one. **Recommended**, **Only the best** and **Low cost** fill in all four at once. A model normally moves to its newest version by itself. Under **Stay on one version** you pick an exact one. Your coordinator gets the choice as a message.
 - **Messages and answers** reach a working agent right away. It reads them between two steps, so you don't wait until it is finished. If a computer your agents used in the last week is offline, Today says so.
 - **Automatic mode** (Today, **Start…**) lets your coordinator go through one milestone on its own, for at most the time you choose. It pauses when a question holds up the work and goes on after your answer. It stops when the milestone is done, when the coordinator hits an error or a usage limit, after two rounds without progress, or when you press Stop. It uses your AI account the whole time and gives agents no new rights: spending, publishing and changes to approved designs still need your yes. The PC has to stay awake with Studio Desk and T3 open.
 - **Notifications:** Windows tells you when an agent asks or shows something and when automatic mode pauses or stops. A click opens it. Turn them off with `"notify": false` in sources.json. The phone gets them too, once you tap **Turn on** there. They are encrypted on your PC and go through the push service of the phone's browser.

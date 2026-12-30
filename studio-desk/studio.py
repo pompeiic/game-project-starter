@@ -27,10 +27,12 @@ import companion
 import coord_t3
 import coordinator
 import delivery
+import desk_app
 import desk_tools as desk
 import leads
 import load
 import notify
+import phone_setup
 import playtest
 import preproduction
 import github_setup
@@ -219,6 +221,7 @@ def asset(file):
         "draw.js",
         "gate.js",
         "models.js",
+        "settings.js",
         "sw.js",
     ]:
         abort(404)
@@ -1416,6 +1419,18 @@ def leave():
 
 
 updates.attach(app, BASE, HOME, PORT, check, leave)
+desk_app.attach(app, BASE, HOME, check, leave)
+phone_on = threading.Event()
+
+
+def phone_begin():
+    """Listen for the phone, once. Later changes reach the running listener by themselves."""
+    if not phone_on.is_set():
+        companion.start(app, phone, PORT)
+        phone_on.set()
+
+
+phone_setup.attach(app, HOME, PORT, state, phone, check, phone_begin)
 showcase.attach(
     app, HOME, lambda: state["projects"], task, get, reviewed, check, field, lock, save, ORIGIN
 )
@@ -1449,6 +1464,7 @@ if __name__ == "__main__":
     threading.Thread(target=basis.at_start, daemon=True).start()
     if not os.getenv("STUDIO_NO_OPEN"):
         threading.Timer(1, lambda: webbrowser.open(ORIGIN)).start()
+    threading.Thread(target=desk_app.first_start, args=(BASE, HOME), daemon=True).start()
     if phone:
-        companion.start(app, phone, PORT)
+        phone_begin()
     serve(app, host="127.0.0.1", port=PORT, threads=6)

@@ -1,6 +1,14 @@
 {
  "releases": [
   {
+   "version": "2026.12.30.7",
+   "notes": [
+    "Studio Desk opens like an app: its own window and icon, no console.",
+    "Scan a code to get Studio Desk on your phone.",
+    "All settings in one place, at the bottom left."
+   ]
+  },
+  {
    "version": "2026.12.30.6",
    "notes": [
     "Choose the exact version of an AI model for each kind of work, or always the newest."
