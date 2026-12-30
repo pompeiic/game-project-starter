@@ -194,7 +194,7 @@ async function load(id, refresh = false) {
     localStorage.project = p.id;
     agents = [];
     agentStates = {};
-    doneOpen = false;
+    doneOpen = laterOpen = false;
     owner = filter = selectedDoc = '';
     online = null;
     $('#projects').title = p.path
@@ -484,6 +484,8 @@ function coordCard() {
     return '<button class="card coordCard" data-a="openCoord" data-tip="Your coordinator plans the work, starts agents and merges approved work. Click to open its chat."><span class="tag" style="--c:#ade3bd">Coordinator</span><h3>' + esc(x.title) + '</h3><p class="liveLine" data-live-coord>' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p>' + (merging.length ? '<p class="sub">Merging ' + esc(merging.map(t => t.title).join(', ')) + '</p>' : '') + '<div class="meta"><span>' + (x.helpers ? x.helpers + (x.helpers > 1 ? ' helpers working' : ' helper working') : '') + '</span>' + badge(x.state === 'waiting' ? ['Needs your answer', 'warn', 'Your coordinator asked you something. Open the chat to answer.'] : ['', 'live', 'Your coordinator is working right now.']) + '</div></button>'
 }
 
+let laterOpen = false
+
 function board() {
     const tasks = p.tasks.filter(t => !isStep(t) && (!filter || t.ms === filter) && (!owner || t.owner === owner)),
         old = new Set(reviewSplit().older)
@@ -496,7 +498,10 @@ function board() {
         '<div class="board">' + cfg.lanes.map((lane, i) => {
             // Cards that need attention (a question, a stop, missing agent) go first.
             const flagged = t => ['warn', 'bad', ''].includes(status(t)?.[1]) ? 1 : 0
-            const inLane = tasks.filter(t => stage(t) === lane),
+            const later = t => lane === 'Backlog' && !laterOpen && t.stage && tasks.some(x => x.ms === t.ms && x.stage && x.stage < t.stage && x.lane !== 'Done')
+            const everything = tasks.filter(t => stage(t) === lane),
+                waiting = everything.filter(later).length,
+                inLane = everything.filter(t => !later(t)),
                 folded = inLane.filter(t => old.has(t)).length,
                 all = inLane.filter(t => !old.has(t)).sort((a, b) => flagged(b) - flagged(a)),
                 hidden = lane === 'Done' && !doneOpen && all.length > 6 ? all.length - 6 : 0,
@@ -504,7 +509,7 @@ function board() {
             // Running agents without a task explain why the sidebar shows activity.
             const boss = lane === 'In progress' ? coordCard() : ''
             const loose = lane === 'In progress' && !all.length && !boss ? agents.filter(x => ['working', 'waiting'].includes(x.state) && x.link !== p.coordinator && !p.tasks.some(t => t.link === x.link)).length : 0
-            return '<section class="lane" data-lane="' + i + '"><div class="lanehead"><span class="lanename" data-tip="' + esc(laneTips[lane]) + '"><i class="dot" style="--c:' + colors[i] + '"></i>' + laneNames[lane] + '</span><span class="badge">' + all.length + '</span><div class="spacer"></div>' + (lane === 'Backlog' ? '<button class="plain" data-a="add" data-id="' + i + '" aria-label="New task" data-tip="New task">＋</button>' : '') + '</div>' + shown.map(t => card(t) + cardAction(t, lane)).join('') + (folded ? '<button class="moreDone" data-a="go" data-id="12" data-tip="Nobody decided on these for a while. Close them together under Reviews.">' + folded + ' older results</button>' : '') + (all.length || boss || folded ? '' : '<p class="laneEmpty">' + emptyLane[lane] + (loose ? ' <button class="plain" data-a="agents" data-tip="See every agent conversation in this project.">' + loose + (loose > 1 ? ' agents are' : ' agent is') + ' working without a task</button>' : '') + '</p>') + (hidden ? '<button class="moreDone" data-a="moreDone">Show ' + hidden + ' more</button>' : '') + '</section>'
+            return '<section class="lane" data-lane="' + i + '"><div class="lanehead"><span class="lanename" data-tip="' + esc(laneTips[lane]) + '"><i class="dot" style="--c:' + colors[i] + '"></i>' + laneNames[lane] + '</span><span class="badge">' + (all.length + waiting) + '</span><div class="spacer"></div>' + (lane === 'Backlog' ? '<button class="plain" data-a="add" data-id="' + i + '" aria-label="New task" data-tip="New task">＋</button>' : '') + '</div>' + shown.map(t => card(t) + cardAction(t, lane)).join('') + (waiting ? '<button class="moreDone" data-a="laterStages" data-tip="They start by themselves, one after the other.">' + waiting + (waiting > 1 ? ' later stages' : ' later stage') + '</button>' : '') + (folded ? '<button class="moreDone" data-a="go" data-id="12" data-tip="Nobody decided on these for a while. Close them together under Reviews.">' + folded + ' older results</button>' : '') + (all.length || boss || folded || waiting ? '' : '<p class="laneEmpty">' + emptyLane[lane] + (loose ? ' <button class="plain" data-a="agents" data-tip="See every agent conversation in this project.">' + loose + (loose > 1 ? ' agents are' : ' agent is') + ' working without a task</button>' : '') + '</p>') + (hidden ? '<button class="moreDone" data-a="moreDone">Show ' + hidden + ' more</button>' : '') + '</section>'
         }).join('') + '</div>'
     $('#ms').onchange = e => {
         filter = e.target.value;
@@ -1056,6 +1061,10 @@ document.addEventListener('click', async e => {
         case 'linkFor':
             edit(id)
             modal.querySelector('details.linkAgent')?.setAttribute('open', '')
+            break
+        case 'laterStages':
+            laterOpen = true
+            board()
             break
         case 'moreDone':
             doneOpen = true

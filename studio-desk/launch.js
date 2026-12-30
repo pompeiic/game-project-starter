@@ -34,7 +34,7 @@ function launchBrief(t) {
 async function previewLaunch(t, stage = 'implementation', candidate = '', handoff = false) {
     const current = p
     pop('Start an agent', '<p>Checking T3…</p>')
-    const [status, devices] = await Promise.all([api(url('/agents?rev=' + p.rev)), api(url('/machines'))])
+    const [status, devices, ai] = await Promise.all([api(url('/agents?rev=' + p.rev)), api(url('/machines')), api(url('/models')).catch(() => ({}))])
     if (current !== p) return
     // This answer may have moved cards; keep the board version current before starting.
     applyAgents(status)
@@ -54,12 +54,16 @@ async function previewLaunch(t, stage = 'implementation', candidate = '', handof
     const waitFor = stage === 'implementation' && !candidate ? p.tasks.filter(x => x.id !== t.id && (['In progress', 'Review'].includes(globalThis.stage(x)) || (x.lane === 'Done' && ['integrating', 'coordinator', 'waiting', 'pr'].includes(x.merge?.state)))) : []
     const brief = [instruction, previous ? 'Previous findings for context\n' + previous : '', candidate ? 'Candidate commit ' + candidate : '', launchBrief(t), parallel, lead].filter(Boolean).join('\n\n')
 
-    const models = status.models || []
-    const choices = models.map(([provider, model], i) => '<option value="' + i + '">' + esc(model + ' · ' + provider) + '</option>').join('')
+    // Your chosen models first, the one for this kind of work on top. Then what was used here before.
+    const best = (stage === 'implementation' ? ai.routes?.opus : ai.routes?.coordinator) || {},
+        mine = (ai.list || []).filter(x => x.on && x.pair).sort((a, b) => (b.key === best.key) - (a.key === best.key))
+    const same = (a, b) => a[0] === b[0] && a[1] === b[1]
+    const models = [...mine.map(x => x.pair), ...(status.models || []).filter(x => !mine.some(y => same(y.pair, x)))]
+    const choices = models.map(([provider, model], i) => '<option value="' + i + '">' + esc(mine[i] ? mine[i].name + ' ' + mine[i].version + (i ? '' : ' · your choice for this') : model + ' · ' + provider) + '</option>').join('')
     const location = base ? '<option value="' + base.sha + '">A separate copy of the project (recommended)</option>' : ''
     pop('Start an agent', '<div class="launch"><h3>' + esc(t.title) + '</h3>' +
         '<label>Instructions for the agent ' + infoTip('The agent reads exactly this. You can edit it.') + '<textarea rows="9" id="launchPrompt" maxlength="18000">' + esc(brief) + '</textarea></label>' +
-        (status.online ? '<details class="advanced"><summary data-tip="Computer, AI model and where the agent works. The defaults are safe.">Advanced settings</summary><label>Computer<select id="machine"><option value="">This PC</option>' + deviceOptions + '</select></label><p class="sub" id="routeInfo"></p><label>AI model · recently used here<select id="provider">' + choices + '<option value="">Default model</option></select></label>' +
+        (status.online ? '<details class="advanced"><summary data-tip="Computer, AI model and where the agent works. The defaults are safe.">Advanced settings</summary><label>Computer<select id="machine"><option value="">This PC</option>' + deviceOptions + '</select></label><p class="sub" id="routeInfo"></p><label>AI model<select id="provider">' + choices + '<option value="">Default model</option></select></label>' +
             '<label>Where it works<select id="checkout">' + location + '<option value="">Directly in your project folder</option></select></label><p class="note" id="rootWarning"></p><p class="sub">' + esc(p.path) + '</p></details>' :
             '<p class="note">T3 isn’t reachable. Open this project in the T3 app, or copy the instructions.</p>') +
         // Big overlapping work can wait: it starts by itself from the main version that has the other task's work.
@@ -71,6 +75,7 @@ async function previewLaunch(t, stage = 'implementation', candidate = '', handof
     if (!status.online) return
     launchOptions = {
         ...status,
+        models,
         stage,
         candidate,
         handoff

@@ -73,9 +73,9 @@ A grey box, first playable or vertical slice is too much for one card. Divide it
 }
 ```
 
-- Three to six stages. Each one ends with something the director can see or play. "Set up the systems" isn't a stage.
+- Three to six stages, and only for work that is too big for one go. Smaller steps stay in your own notes and never become cards. Each one ends with something the director can see or play. "Set up the systems" isn't a stage.
 - The biggest risk comes first, so a wrong idea costs one stage and not the milestone.
-- Then ask with a blocking question whether this is the right way. Begin after the yes, and finish one stage before the next.
+- Then ask once with a blocking question whether this is the right way. After the yes go through the stages without asking again at each one. Show a finished stage as progress. Ask only when a choice would change what follows, and send a result when the milestone can be played.
 - When something learned changes the way, send the plan again with `"replace": true`. Finished stages stay.
 
 ## While you wait

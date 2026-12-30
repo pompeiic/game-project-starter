@@ -43,7 +43,7 @@ Before anyone builds, divide the milestone into three to six stages and get the 
 3. Final art, sound and polish come after the stage that proved the moment, on one place first and never everywhere at once.
 4. The last stage joins everything into one uninterrupted play and measures what it cost.
 
-Finish one stage, show it, then open the next. When a stage teaches you something, change the ones that follow and say what changed.
+The director agrees to the plan once. Finish one stage, show it as progress, then open the next without waiting for a yes. When a stage teaches you something, change the ones that follow and say what changed.
 
 ## Close the milestone
 

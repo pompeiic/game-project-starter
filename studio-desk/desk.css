@@ -319,3 +319,21 @@ aside #new,header #tour,header #refresh,header #searchBox{display:none}
 }
 #phoneMenu{display:none}
 
+
+/* AI models */
+#modelLine button{padding:0;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.presets button{display:grid;gap:5px;align-content:start;justify-content:start;text-align:left;white-space:normal;padding:14px 16px}
+.presets span{font-weight:400;font-size:13px;color:var(--sub);line-height:1.4}
+.presets [aria-pressed=true]{border:2px solid var(--mint);padding:13px 15px;background:#1d322d}
+.modelList{border:1px solid var(--line);border-radius:12px;margin:8px 0 12px}
+.modelRow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 16px;margin:0;max-width:none;cursor:pointer}
+.modelRow+.modelRow{border-top:1px solid var(--line)}
+.modelRow input{width:20px;height:20px;margin:0;accent-color:var(--mint)}
+.modelRow small{display:block;margin:2px 0 0;color:var(--sub);font-size:13px;letter-spacing:0;text-transform:none}
+.modelRow em{font-style:normal;text-align:right;font-size:13.5px}
+.modelTag{display:inline-block;font-style:normal;font-size:12px;font-weight:700;margin-left:8px;padding:2px 9px;border-radius:99px;background:#2c3a45;color:var(--ink)}
+.jobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.jobs dt{font-size:13px;color:var(--sub)}
+.jobs dd{margin:2px 0 0;font-weight:700}
+@media(max-width:730px){.presets,.jobs{grid-template-columns:minmax(0,1fr)}.jobs div{display:flex;justify-content:space-between}}

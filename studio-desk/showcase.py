@@ -390,7 +390,7 @@ def attach(app, home, projects, task, get, reviewed, check, field, lock, save, o
         )
         check(p, "No Studio Desk project for that folder.")
         ms, stages = field(d, "milestone", 200), d.get("stages")
-        check(isinstance(stages, list) and 2 <= len(stages) <= 8, "Use 2 to 8 stages.")
+        check(isinstance(stages, list) and 2 <= len(stages) <= 6, "Use 2 to 6 stages. Put smaller steps inside them.")
         rows = []
         for n, x in enumerate(stages, 1):
             check(isinstance(x, dict), "Each stage needs a title and a result.")

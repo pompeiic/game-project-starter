@@ -206,7 +206,7 @@ async function home() {
     const compose = p.mobile ? '' : '<section class="todayBox ask"><h2>What should happen next?</h2><p>' + (p.coordinator ? 'Your coordinator plans it, starts the agents and tells you when you can try it.' : 'Describe it in your own words. Your first message starts a coordinator: the one agent you talk to, who leads all the others.') + '</p>' +
         '<textarea id="askText" rows="4" maxlength="20000" aria-label="Message to your coordinator" placeholder="For example: the archers feel too weak, and I’d like snow on the second map."></textarea>' +
         '<div class="asks" id="asks">' + (p.coordinator ? ASKS.map(([name, text]) => '<button data-ask="' + esc(text) + '">' + esc(name) + '</button>').join('') : '') + '</div>' +
-        '<div class="row"><small>Uses your AI account</small><div class="spacer"></div><button class="primary" id="askSend">' + (p.coordinator ? 'Send' : 'Start') + '</button></div></section>'
+        '<div class="row"><small id="modelLine">Uses your AI account</small><div class="spacer"></div><button class="primary" id="askSend">' + (p.coordinator ? 'Send' : 'Start') + '</button></div></section>'
     page.innerHTML = '<div class="overview today">' + head(p.name, '', t3) +
         '<div class="todayGrid"><div>' +
         (p.mobile ? '' : '<section class="todayBox play" id="playCard">' + playCard(null) + '</section>') +
@@ -221,6 +221,7 @@ async function home() {
     if (showFor !== p.id) loadShows().then(() => tab === 13 && updateCounts()).catch(() => {})
     if ($('#unrealSetup')) $('#unrealSetup').onclick = openUnrealSetup
     if ($('#aiAccounts')) $('#aiAccounts').onclick = showAccounts
+    if (!p.mobile) modelLine()
     $('#startGuide').onclick = $('#tour').onclick
     if (!p.mobile) wireCompose()
     const here = () => token === run && project === p && $('#playCard')

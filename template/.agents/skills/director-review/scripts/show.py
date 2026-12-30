@@ -53,7 +53,7 @@ def problems(d):
 def plan_problems(d):
     """A stage without something to see is a chore, not a stage."""
     stages = d.get("stages") or []
-    out = [] if 2 <= len(stages) <= 8 else ["use 2 to 8 stages, usually 3 to 6"]
+    out = [] if 2 <= len(stages) <= 6 else ["use 2 to 6 stages and put smaller steps inside them"]
     if not d.get("milestone", "").strip():
         out.append("the plan needs the field milestone, spelled like on the board")
     for n, s in enumerate(stages, 1):

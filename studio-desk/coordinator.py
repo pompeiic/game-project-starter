@@ -195,6 +195,11 @@ def valid_answers(fields, answers):
     return True
 
 
+def default_model(_):
+    """Set by studio.py: the model the director chose for planning."""
+    return None
+
+
 def attach(app, home, get, settings, reviewed, check, field, lock, save):
     images = {}
     answering = threading.Lock()
@@ -514,7 +519,7 @@ def attach(app, home, get, settings, reviewed, check, field, lock, save):
             not re.match(r"^/(goal|compact)(\s|$)", message),
             "Start with a short introduction, then send the command in the chat.",
         )
-        model = selection(p, data)
+        model = selection(p, data) or default_model(p)
         label = "Desk-Coordinator-" + secrets.token_hex(6)
         try:
             # The coordinator works in the project folder, like before Studio Desk.

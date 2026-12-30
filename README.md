@@ -16,7 +16,7 @@ The kit is free. Your agents run in the free app T3 Code and use your own Claude
 
 **A normal day:** press Play. Write notes in the game when something bothers you. Tell the coordinator what comes next. Look at the results and say yes or no, or draw on the picture what should change. Your phone can tell you when an agent needs you.
 
-**Costs stay low:** the strong models plan, build and check. Small defined jobs go to the cheapest ones, and only when a test can prove the result.
+**Costs stay low:** the strong models plan, build and check. Small defined jobs go to the cheapest ones, and only when a test can prove the result. You choose per project which models may work: the recommended mix, only the best, or low cost.
 
 **From idea to release:** new projects start with these milestones on the board. Each ends with your decision to continue, change or stop. Agents divide a milestone into three to six stages first, the biggest risk at the start, and build them one by one after your yes.
 

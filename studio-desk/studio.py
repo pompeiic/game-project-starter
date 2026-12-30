@@ -17,6 +17,7 @@ from markdown_it import MarkdownIt
 from PIL import Image, ImageOps
 from waitress import serve
 
+import aimodels
 import autopilot
 import basis
 import board
@@ -216,6 +217,7 @@ def asset(file):
         "show.js",
         "draw.js",
         "gate.js",
+        "models.js",
         "sw.js",
     ]:
         abort(404)
@@ -993,7 +995,7 @@ def launch(pid):
         check(d.get("action") == "start", "Invalid request.")
         model = d.get("model")
         check(
-            model == [] or model in desk.models(rows), "Choose an available T3 model."
+            model == [] or model in desk.models(rows) or model_known(p, model), "Choose an available T3 model."
         )
         prompt = field(d, "prompt", 18000)
         check(prompt, "Write the agent’s instructions first.")
@@ -1396,6 +1398,8 @@ board.attach(
     ),
 )
 
+model_default, model_known = aimodels.attach(app, lambda: state["projects"], get, check, lock, save)
+coordinator.default_model = lambda p: model_default(p, "coordinator")
 coordinator.attach(app, HOME, get, settings, reviewed, check, field, lock, save)
 leads.attach(app, lambda: state["projects"], task, check, field, lock, save)
 notify.enabled = lambda: config.get("notify") is not False

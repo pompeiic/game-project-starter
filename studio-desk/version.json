@@ -1,6 +1,13 @@
 {
  "releases": [
   {
+   "version": "2026.12.30.3",
+   "notes": [
+    "Choose which AI models work on each project.",
+    "Later stages stay out of the way until it's their turn."
+   ]
+  },
+  {
    "version": "2026.12.30.2",
    "notes": [
     "Studio Desk opens T3 Code by itself and helps you sign in to Claude or ChatGPT.",

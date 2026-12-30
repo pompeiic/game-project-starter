@@ -72,7 +72,7 @@ def instruction(p, a):
             else [
                 "This milestone isn't divided yet. Do that first and nothing else in this round: 3 to 6 stages, the biggest "
                 "risk first, each ending with something the director can see or play. Send them with the plan command of the "
-                "director-review skill, then ask with a blocking question whether that is the right way, and end your turn.",
+                "director-review skill, then ask once with a blocking question whether that is the right way, and end your turn.",
                 "",
             ]
         ),
@@ -84,7 +84,8 @@ def instruction(p, a):
         "1. Bring the board up to date first. Close cards the director settled in a chat and steps that are finished.",
         "2. Take the first card that doesn't wait for anything, stage by stage. Finish it: built, checked in the running game, pushed.",
         "3. Show pictures or a short video of running work in Studio Desk while you go (director-review skill, kind progress).",
-        "4. When something is ready to judge, send it as kind result with media. Then take a card that doesn't depend on it.",
+        "4. A finished stage isn't a question. Check it yourself, close its card, show it as progress and go on with the next one. "
+        "Send a result for the director's yes only when the milestone can be played or when a taste decision would change what follows.",
         "5. When you need a decision, send it as kind question with choices, pictures and your recommendation. Set blocking "
         "to true only when nothing else in this milestone can go on without it.",
         "6. When every card is done, send the evidence for the milestone's gate as a blocking question: continue, change or stop. "
