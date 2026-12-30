@@ -133,7 +133,7 @@ body:has(#channel.viewingImage){overflow:hidden}
 .stageGrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .stageGrid.n1{grid-template-columns:minmax(0,1fr)}
 .shotTile{position:relative;margin:0;background:#080b0f;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
-.shotTile img,.shotTile video{display:block;width:100%;height:auto;max-height:64vh;object-fit:contain;margin:0;border-radius:0;background:#080b0f}
+.shotTile img,.shotTile video{display:block;width:100%;height:auto;max-height:max(260px,calc(100vh - 420px));object-fit:contain;margin:0;border-radius:0;background:#080b0f}
 .shotTile video{cursor:pointer}
 .shotTile figcaption{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:6px;background:#0b1016d9;color:#eef3f7;font-size:13px;font-weight:600;pointer-events:none}
 .shotTile .tileFull{position:absolute;right:10px;top:10px;padding:2px 9px;background:#0b1016d9;border:0;font-size:17px;opacity:0}
@@ -159,7 +159,7 @@ body:has(#channel.viewingImage){overflow:hidden}
 .choice.best{border-color:#5d9476}
 .choice .stageGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px;background:#080b0f}
 .choice .shotTile{border:0;border-radius:0}
-.choice .shotTile img,.choice .shotTile video{max-height:52vh}
+.choice .shotTile img,.choice .shotTile video{max-height:max(230px,calc(100vh - 500px))}
 .choiceText{display:flex;flex-direction:column;gap:10px;padding:16px 18px 18px;flex:1}
 .choiceText h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;font-size:17px}
 .choiceText h3 b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#2c3a45;font-size:15px}
@@ -168,6 +168,8 @@ body:has(#channel.viewingImage){overflow:hidden}
 .pickTag{font-size:12px;font-weight:600;color:var(--mint);border:1px solid #44705a;border-radius:11px;padding:1px 9px}
 .weak{margin:0;border-left:3px solid #e3b46b;background:#312b244f;color:#e3cda9;padding:11px 15px;border-radius:0 9px 9px 0}
 .answerBar{position:sticky;bottom:12px;z-index:5;display:grid;gap:10px;background:var(--panel);border:1px solid #3d5a4b;border-radius:14px;padding:15px 18px;box-shadow:0 -8px 24px #0009}
+/* Every choice has its own button, so the note may scroll away. It must never cover them. */
+.answerBar.flow{position:static;box-shadow:none}
 .answerBar label{margin:0;font-size:14px;color:var(--ink)}
 .answerBar label span{color:var(--sub);font-weight:400;font-size:12.5px}
 .answerBar textarea{width:100%;margin-top:7px;background:#121820;resize:vertical}
