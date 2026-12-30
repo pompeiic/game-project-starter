@@ -21,12 +21,15 @@ import desk_tools as desk
 import quality
 
 IMAGES = (".png", ".jpg", ".jpeg", ".webp", ".gif")
-EXT = r"\.(?:png|jpe?g|webp|gif)"
+VIDEOS = (".mp4", ".webm")
+EXT = r"\.(?:png|jpe?g|webp|gif|mp4|webm)"
 # Screenshot paths an agent mentions: quoted (may contain spaces or be relative) or bare drive paths.
 QUOTED = re.compile(r"[`<\"']([^`<>\"'\n]{1,400}?" + EXT + r")[`>\"']", re.IGNORECASE)
 DRIVE = re.compile(
     r"(?<![A-Za-z0-9])[A-Za-z]:[\\/][^\n`'\"<>|*?]{0,400}?" + EXT, re.IGNORECASE
 )
+# ![label](path) or ![label](<path with spaces>)
+MARKED = re.compile(r"!\[[^\]\n]*\]\(\s*(?:<([^>\n]{1,400})>|([^)\s]{1,400}))")
 STARTS = ("implementation", "review", "testing", "changes", "integrate")
 LAUNCHES = ("implementation", "review", "testing")
 # Longest wait for a launch or a sent message to reach the agent before the board stops waiting.
@@ -118,6 +121,37 @@ def plain(text, n=300):
     return s[: n - 1].rsplit(" ", 1)[0].rstrip(",;:-") + "…"
 
 
+def mentioned(text):
+    """Paths of pictures and videos an agent message names, the marked ones first."""
+    return [
+        *(a or b for a, b in MARKED.findall(text)),
+        *(m.group(1) for m in QUOTED.finditer(text)),
+        *(m.group(0) for m in DRIVE.finditer(text)),
+    ]
+
+
+def trusted(raw, roots, base=None, limit=300_000_000):
+    """The picture or video behind a path an agent named, if it is inside a trusted folder."""
+    # Network shares and device paths are never opened: touching them would contact
+    # another computer before any folder check.
+    raw = unquote(str(raw or "")).strip()
+    if not raw or "\0" in raw or raw.replace("/", "\\").startswith("\\\\"):
+        return None
+    inside = lambda f: any(f.is_relative_to(r) for r in roots)  # noqa: E731
+    try:
+        # Check the folder on the text first, then on the real file (links can point away).
+        f = Path(os.path.abspath(os.path.join(base or "", raw)))
+        kind = f.suffix.lower()
+        if f.drive.startswith("\\\\") or kind not in IMAGES + VIDEOS or not inside(f):
+            return None
+        f = f.resolve()
+        if inside(f) and f.is_file() and f.stat().st_size <= (25_000_000 if kind in IMAGES else limit):
+            return f
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 def helpers(row):
     """Helper agents and awaited background work that keep this agent busy."""
     return sum(desk.holds(x) for x in (row or {}).get("pendingBackgroundTasks") or [])
@@ -156,7 +190,7 @@ def enrich(path, rows, tasks):
     def fetch(job):
         _, row, tid, key = job
         try:
-            data = desk.show(path, tid, 3)
+            data = desk.show(path, tid, 8)
         except (OSError, ValueError, subprocess.SubprocessError):
             return row, tid, key, None
         said = [
@@ -177,6 +211,9 @@ def enrich(path, rows, tasks):
                     and re.search(r"app\.t3\.codes/threads/|t3-thread://", said[-1])
                 ),
                 "activity": plain(said[-1]) if said else "",
+                # Newest message first: its pictures say best what the agent is on.
+                "shots": [x for m in reversed(said) for x in mentioned(m)][:12],
+                "tree": tree if isinstance(tree := data["thread"].get("worktreePath"), str) else "",
                 "branch": branch
                 if isinstance(branch := data["thread"].get("branch"), str)
                 and BRANCH.fullmatch(branch)
@@ -415,39 +452,27 @@ def _markdown():
     return MarkdownIt("commonmark", {"html": False}).enable("table")
 
 
-def render(text, roots, base, image_url):
+def render(text, roots, base, image_url, labels=None):
     """Agent report as safe HTML. Only images inside trusted folders are shown."""
     md = _markdown()
-    found = []
-
-    def inside(f):
-        return any(f.is_relative_to(r) for r in roots)
+    found, labels = [], {} if labels is None else labels
 
     def allowed(raw):
-        # Network shares and device paths are never opened: touching them would contact
-        # another computer before any folder check.
-        if not raw or "\0" in raw or raw.replace("/", "\\").startswith("\\\\"):
-            return None
-        try:
-            # Check the folder on the text first, then on the real file (links can point away).
-            f = Path(os.path.abspath(os.path.join(base or "", raw)))
-            if (
-                f.drive.startswith("\\\\")
-                or f.suffix.lower() not in IMAGES
-                or not inside(f)
-            ):
-                return None
-            f = f.resolve()
-            if inside(f) and f.is_file() and f.stat().st_size <= 25_000_000:
-                return f
-        except (OSError, ValueError):
-            pass
-        return None
+        return trusted(raw, roots, base)
 
     def shot(f, alt):
         if f not in found:
             found.append(f)
         src = str(escape(image_url(found.index(f))))
+        labels.setdefault(f, alt)
+        if f.suffix.lower() in VIDEOS:
+            return (
+                '<video class="reportVideo" controls muted loop playsinline preload="metadata" title="'
+                + str(escape(alt))
+                + '" src="'
+                + src
+                + '"></video>'
+            )
         return (
             '<a class="reportShot" target="_blank" rel="noopener" href="'
             + src
@@ -461,7 +486,7 @@ def render(text, roots, base, image_url):
     def image(self, tokens, idx, options, env):
         token = tokens[idx]
         alt = token.content or "Screenshot"
-        f = allowed(unquote(token.attrGet("src") or "").strip())
+        f = allowed(token.attrGet("src"))
         return (
             shot(f, alt) if f else '<span class="sub">' + str(escape(alt)) + "</span>"
         )
@@ -469,12 +494,9 @@ def render(text, roots, base, image_url):
     md.add_render_rule("image", image)
     html = md.render(text)
     # Screenshots the agent only mentions as file paths still show as pictures.
-    mentioned = [m.group(1) for m in QUOTED.finditer(text)] + [
-        m.group(0) for m in DRIVE.finditer(text)
-    ]
     extra = [
         f
-        for f in dict.fromkeys(allowed(raw.strip()) for raw in mentioned)
+        for f in dict.fromkeys(allowed(raw) for raw in mentioned(text))
         if f and f not in found
     ]
     if extra:
@@ -484,6 +506,17 @@ def render(text, roots, base, image_url):
             + "</div>"
         )
     return html, found
+
+
+def stage_media(files, labels):
+    """What a report shows, for the big view: type and label, in the order of the report."""
+    return [
+        {
+            "type": "video" if f.suffix.lower() in VIDEOS else "image",
+            "label": "" if labels.get(f) in (None, f.name, "Screenshot") else labels[f][:60],
+        }
+        for f in files
+    ]
 
 
 SUMMARY = (
@@ -976,11 +1009,13 @@ def attach(
         lead = (p.get("leads") or {}).get(link)
         if lead:
             # A lead on another machine: its latest message as the coordinator reported it.
+            labels = {}
             html, images = render(
                 lead.get("message", "")[:60000],
                 report_roots(p, reviewed, home, ""),
                 p["path"],
                 lambda n: "/api/" + pid + "/report/" + tid + "/image/" + str(n),
+                labels,
             )
             reports[pid, tid] = images
             return jsonify(
@@ -996,6 +1031,7 @@ def attach(
                 }.get(lead.get("state"), "unknown"),
                 updatedAt=lead.get("updatedAt", ""),
                 html=html,
+                media=stage_media(images, labels),
                 empty=not lead.get("message"),
                 changes=[],
             )
@@ -1023,12 +1059,14 @@ def attach(
             else ""
         )
         roots = report_roots(p, reviewed, home, worktree)
+        labels = {}
         html, images = render(
             said[-1][:60000] if said else "",
             roots,
             # Relative paths are read from the agent's checkout when it is trusted.
             roots[3] if len(roots) > 3 else p["path"],
             lambda n: "/api/" + pid + "/report/" + tid + "/image/" + str(n),
+            labels,
         )
         reports[pid, tid] = images
         changes = [
@@ -1062,6 +1100,7 @@ def attach(
             status=info.get("status", ""),
             updatedAt=info.get("updatedAt", ""),
             html=html,
+            media=stage_media(images, labels),
             empty=not said,
             changes=changes[:6],
         )
@@ -1072,7 +1111,7 @@ def attach(
         files = reports.get((pid, tid), [])
         if n >= len(files) or not files[n].is_file():
             abort(404)
-        return send_file(files[n])
+        return send_file(files[n], conditional=True)
 
     @app.post("/api/<pid>/link/<tid>")
     def link_agent(pid, tid):

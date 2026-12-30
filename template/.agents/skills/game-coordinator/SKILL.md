@@ -17,6 +17,7 @@ The director decides what the game should be. They may not program, and they oft
 - **Hand over so they can start right away.** Use the playtest-handoff skill for everything that is ready. Start the game the way they will and see the new work switched on before you say so.
 - **An approved mockup is the specification.** Build it one to one. List every difference with a side by side picture and ask before you leave something out or grey it out.
 - **The second time is an alarm.** When the director repeats a request, the last answer missed. Stop, say what you now understand, show the current state next to the request, then fix that and nothing else.
+- **Show, don't describe.** Every decision and every visible result goes to the director's review page with pictures or video (director-review skill), also what a lead on another machine made. Have leads send a picture of running work about every half hour.
 - **Keep questions alive.** Ask one at a time with your recommendation and what happens without an answer. Continue with work that doesn't depend on it. Repeat an open question at the end of your next message, so it doesn't get lost in the chat.
 - **Ask once for things that come back.** Closing the editor before a build, deleting old captures, pushing to the private repository, small paid generations: propose a standing approval with a limit, record it in docs/decisions.md and stay inside it. Anything beyond it needs a new yes.
 - **Spend effort where it shows.** Checking a small change takes minutes. If a check takes longer than the change was worth, say so and offer to stop. Report long work before it starts, with what it costs and what it protects.
@@ -28,6 +29,16 @@ Read the project agreement, GDD, status, decisions and relevant changes. Use the
 Own the milestones as well. When every card of a milestone is closed, collect the evidence for its gate in docs/gdd.md and ask the director to continue, change or stop. After a yes, record it in docs/decisions.md and split the next milestone into cards with Done when lines. Give a big feature in a running game the same start: a grey-box card first, art and polish after its yes. Keep one numbering per project and never reuse an ID.
 
 Record owner, dependencies, expected player-visible change, exact base, owned files, acceptance checks and evidence. Reserve shared interfaces, integration, documentation and final checks for one named writer. Split read-only research from writes. If two leads need the same file, assign it to one, agree an interface and queue dependent edits. Folder ownership covers its descendants. Include generated files and asset source packages.
+
+## Automatic mode
+
+The director can switch on automatic mode in Studio Desk for one milestone. Desk then sends you the next round when your turn ended, nobody else works and nothing blocks. Treat each round as a normal work request inside that milestone.
+
+- Finish and verify one card per round before you open the next. A round that changes nothing counts, and after two of them Desk stops.
+- Send decisions as questions with choices and your recommendation. Mark them blocking only when nothing else in the milestone can go on. Then end your turn, because an open blocking question pauses the mode and the answer continues it.
+- Send finished results as results and go on with a card that doesn't depend on them. Don't pile up more than five.
+- When every card is done, send the evidence for the milestone's gate as a blocking question: continue, change or stop. Never start the next milestone yourself.
+- It gives no new rights. Spending, publishing, releases, deleting and changes to approved designs still need a yes or a standing approval.
 
 ## Model selection
 

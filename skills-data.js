@@ -56,6 +56,14 @@ window.starterSkills = [
     "check": "Run the new check on the version the director rejected. Does it fail there, and pass on one they approved?"
   },
   {
+    "name": "director-review",
+    "title": "Show it, then ask",
+    "category": "Direction",
+    "description": "Put a question, a result or a picture of running work in front of the director in Studio Desk, with images and videos next to each other. Use whenever you need a decision, offer variants, have something visible to judge, or work longer than half an hour on something that can be seen.",
+    "prompt": "I made three versions of the explosion. Get the director's choice.",
+    "check": "Cover the text. Can someone who doesn't know the project tell what they are choosing between and what differs?"
+  },
+  {
     "name": "animation-key-poses",
     "title": "Animation from key poses",
     "category": "Motion",
@@ -270,6 +278,14 @@ window.starterSkills = [
     "description": "Generate, review, import or update game or creative assets while preserving source provenance and approved versions. Organize Unreal assets by ownership and feature.",
     "prompt": "Audit this character import for scale, pivots, grip and licensing before it replaces an approved version.",
     "check": "Does the imported model match its reference next to a player at gameplay distance?"
+  },
+  {
+    "name": "character-modeling",
+    "title": "Character modeling",
+    "category": "Production",
+    "description": "Build an original character or creature for a game from references to a rigged, game-ready mesh. Covers blockout, high-poly sculpt, retopology, baking, UVs, skinning and deformation tests with an agent working in Blender. Use for people, animals, monsters and other organic shapes. Use asset-pipeline for props and buildings.",
+    "prompt": "Build our lizard merchant from these three drawings. He walks, sits and points, and the camera stays ten metres away.",
+    "check": "Raise an arm fully, bend a knee to the chest and turn the head to the side. Does any part collapse, tear or lose its volume?"
   },
   {
     "name": "asset-organization",

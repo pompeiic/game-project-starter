@@ -17,6 +17,18 @@ In Unreal compare montage position and blend weight to the actual hit or movemen
 
 When tuning, replay the same action and control with the same camera. Compare cue delay, hit count and earliest legal follow-up. Report any changed rule or input window separately. Never infer physical display latency from a game trace.
 
+## Learn from a fight you like
+
+"Make it feel like that game" is hard to build. A recording of ten good seconds isn't. Use the director's own play, ideally at 60 frames per second with sound.
+
+1. Cut one exchange and lay it out as a frame sheet. Note the distance between the fighters, the first readable frame of the attack, contact, reaction and the moment control returns.
+2. Read the rhythm from the sound. The gaps between clashes in milliseconds give the beat of a combo and the width of a parry.
+3. Write a short table: beat, their value, ours, what changes. Take timing and spacing, never animations, names or sounds.
+4. Name the clips that are missing: the same enemy hit by a light and a heavy weapon, a minute of only parries, a fight against something huge.
+5. Change one value, film the same exchange in your game and show both next to each other.
+
+Camera, speed and hit pause of the other game belong to its numbers. A value that works there can feel wrong here, so the comparison decides and not the table. The idea comes from [Shawn Tenam's playbook](https://shawnos.ai/blog/ai-game-building-playbook), which includes a prompt to copy.
+
 Example request: The heavy attack feels no stronger than a jab. Find the missing beat without changing damage or recovery.
 
 Field check: Can you tell a clean hit, a blocked hit and a miss apart at normal speed with camera shake off?

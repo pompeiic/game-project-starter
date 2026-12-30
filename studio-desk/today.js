@@ -96,12 +96,14 @@ function needsYou() {
         fresh,
         older
     } = reviewSplit()
-    const rows = []
+    const rows = shows.open.slice(0, 4).map(x => '<button class="needCard' + (x.blocking ? ' urgent' : '') + '" data-a="openShow" data-id="' + esc(x.id) + '">' + thumbOf(x) + '<span><em>' + esc(showKind(x)) + ' · ' + esc(ago(x.at)) + '</em><b>' + esc(x.question || x.title) + '</b>' + (x.options.length ? '<small>' + x.options.length + ' choices</small>' : '') + '</span></button>')
+    const shown = shownCards()
+    if (shows.open.length > 4) rows.push(btn('go', 'All ' + shows.open.length + ' from your agents →', 'plain', 12))
     if (coordPending.link === p.coordinator && coordPending.count > 0) rows.push(needRow('Your coordinator has a question', 'Work may wait for your answer.', '<button class="primary" data-a="openCoord">Answer</button>'))
     for (const t of p.tasks) {
         if (agentStates[t.id]?.state === 'waiting' && t.link && t.link !== p.coordinator) rows.push(needRow(t.title, 'This agent has a question', '<a class="btn" target="_blank" rel="noopener" href="' + esc(t.link) + '">Answer in T3 ↗</a>'))
     }
-    for (const t of fresh.slice(0, QUEUE_MAX)) rows.push(needRow(t.title, reviewStatus(t), btn('guided', 'Look at it', '', t.id)))
+    for (const t of fresh.filter(t => !shown.has(t.id)).slice(0, QUEUE_MAX)) rows.push(needRow(t.title, reviewStatus(t), btn('guided', 'Look at it', '', t.id)))
     for (const t of p.tasks) {
         if (t.lane === 'Done' && t.merge?.state === 'waiting') rows.push(needRow(t.title, 'You said yes, but it isn’t in the game yet', btn('guided', 'Add it…', '', t.id)))
         // Notes saved for later: send them to the same agent from the review, or start one.
@@ -121,7 +123,10 @@ function workingItems() {
     return busy.slice(0, 4).map(x => {
         const t = p.tasks.find(o => o.link === x.link),
             coord = x.link === p.coordinator
-        return '<div class="workRow"><div>' + (coord ? 'Your coordinator' : esc(t ? t.title : x.title)) + '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p></div>' + (coord ? '<button data-a="openCoord">Chat</button>' : t ? btn('guided', 'Follow', '', t.id) : '<a class="btn" target="_blank" rel="noopener" href="' + esc(x.link) + '">Open ↗</a>') + '</div>'
+        return '<div class="workRow' + (x.picture ? ' withShot' : '') + '">' + (x.picture ? stageTile({
+            type: x.picture.type,
+            label: ''
+        }, x.picture.src).replace('<video ', '<video autoplay ') : '') + '<div>' + (coord ? 'Your coordinator' : esc(t ? t.title : x.title)) + '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p>' + (x.picture?.say ? '<p class="shotSay">' + esc(x.picture.say) + '</p>' : '') + '</div>' + (coord ? '<button data-a="openCoord">Chat</button>' : t ? btn('guided', 'Follow', '', t.id) : '<a class="btn" target="_blank" rel="noopener" href="' + esc(x.link) + '">Open ↗</a>') + '</div>'
     }).join('') + (busy.length > 4 ? btn('go', 'All ' + busy.length + ' agents →', 'plain', 5) : '') || '<p class="calm">Nobody is working right now.</p>'
 }
 
@@ -146,7 +151,7 @@ const healthList = rows => rows.map(x => '<div class="health"><p>' + esc(x.text)
 function wishList(w) {
     if (!w) return ''
     const row = x => '<div class="workRow"><div>' + esc(x.wish) + '<p>' + esc([x.state, x.again && 'asked again', x.days > 1 && x.days + ' days ago', x.note].filter(Boolean).join(' · ')) + '</p></div></div>'
-    return '<h2>Your list · ' + w.open + ' open</h2><div class="queue">' + (w.rows.map(row).join('') || '<p class="calm">Everything you asked for is done.</p>') + (w.rows.length ? '<button class="plain" data-a="evidence" data-id="' + esc(w.file) + '">' + (w.open > w.rows.length ? 'All ' + w.open + ' →' : 'Open the list →') + '</button>' : '') + '</div>'
+    return '<details class="listFold"><summary>Your list · ' + w.open + ' open</summary><div class="queue">' + (w.rows.map(row).join('') || '<p class="calm">Everything you asked for is done.</p>') + (w.rows.length ? '<button class="plain" data-a="evidence" data-id="' + esc(w.file) + '">' + (w.open > w.rows.length ? 'All ' + w.open + ' →' : 'Open the list →') + '</button>' : '') + '</div></details>'
 }
 
 // Messages you sent that nobody has put on the list yet.
@@ -156,9 +161,24 @@ function missedList(d) {
     return '<div class="health"><p>' + (d.count > 1 ? d.count + ' of your messages aren’t' : 'One of your messages isn’t') + ' on the list yet:</p><ul>' + d.rows.map(x => '<li>' + esc(x.text) + '</li>').join('') + '</ul>' + (p.mobile ? '' : '<button data-ask="' + esc(ask) + '">Ask to add them</button>') + '</div>'
 }
 
+// The newest pictures from work in progress, also when nobody works right now.
+function lastShown() {
+    const rows = shows.progress.filter(x => x.media.length && Date.now() - Date.parse(x.at) < 2 * 864e5).slice(0, 6)
+    if (!rows.length) return ''
+    return '<h2>Latest pictures</h2><div class="shownStrip">' + rows.map(x => '<div>' + stageTile({
+        ...x.media[0],
+        label: ''
+    }, showSrc(x, 0)) + '<p>' + esc(x.say || x.title) + '<small>' + esc(ago(x.at)) + '</small></p></div>').join('') + '</div>'
+}
+
 function updateCounts() {
-    if ($('#needsYou')) $('#needsYou').innerHTML = needsYou()
-    if ($('#workingNow')) $('#workingNow').innerHTML = workingItems()
+    // Only what changed is drawn again, so videos keep playing.
+    for (const [id, html] of [['needsYou', needsYou()], ['workingNow', workingItems()], ['autoBox', milestoneLine() + autoCard()], ['lastShown', lastShown()]]) {
+        const box = $('#' + id)
+        if (!box || box.dataset.html === html) continue
+        box.dataset.html = html
+        box.innerHTML = html
+    }
 }
 
 async function home() {
@@ -171,12 +191,15 @@ async function home() {
         '<div class="asks">' + (p.coordinator ? ASKS.map(([name, text]) => '<button data-ask="' + esc(text) + '">' + esc(name) + '</button>').join('') : '') + '</div>' +
         '<div class="row"><small>Uses your AI account</small><div class="spacer"></div><button class="primary" id="askSend">' + (p.coordinator ? 'Send' : 'Start') + '</button></div></section>'
     page.innerHTML = '<div class="overview today">' + head(p.name, '', t3) +
-        '<div class="todayGrid"><div><section class="todayBox play" id="playCard">' + playCard(null) + '</section>' +
-        '<section><h2>Needs you</h2><div class="queue" id="needsYou">' + needsYou() + '</div></section>' +
-        '<section id="wishes"></section><div id="missed"></div><section><h2>Happening now</h2><div class="queue" id="workingNow">' + workingItems() + '</div></section></div>' +
-        '<div>' + compose + '<section class="todayBox" id="latest" aria-live="polite"><h2>Playtest notes</h2><p>Checking…</p></section><div id="health"></div></div></div>' +
+        '<div class="todayGrid"><div>' +
+        '<section><h2>Needs you</h2><div class="queue" id="needsYou"></div></section>' +
+        '<section><h2>Happening now</h2><div id="autoBox"></div><div class="queue" id="workingNow"></div></section>' +
+        '<section id="lastShown"></section><div id="missed"></div><section id="wishes"></section></div>' +
+        '<div><section class="todayBox play" id="playCard">' + playCard(null) + '</section>' + compose + '<section class="todayBox" id="latest" aria-live="polite"><h2>Playtest notes</h2><p>Checking…</p></section><div id="health"></div></div></div>' +
         '<div class="todayFoot"><button class="plain" id="startGuide">Show me around</button>' + (p.mobile ? '' : '<button class="plain" id="unrealSetup">Unreal setup</button>') +
         '<details><summary>Use it on your phone</summary><p>' + (p.deviceUrl ? 'Connect Tailscale with the PC owner’s account, open <a href="' + esc(p.deviceUrl) + '">' + esc(p.deviceUrl) + '</a> and add it to your home screen.' : 'See “Optional private phone companion” in the Studio Desk guide.') + '</p></details></div></div>'
+    updateCounts()
+    if (showFor !== p.id) loadShows().then(() => tab === 13 && updateCounts()).catch(() => {})
     if ($('#unrealSetup')) $('#unrealSetup').onclick = openUnrealSetup
     $('#startGuide').onclick = $('#tour').onclick
     if (!p.mobile) wireCompose()

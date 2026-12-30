@@ -74,6 +74,9 @@ def allowed(req, config):
             "playtest_state",
             "coordinator",
             "coordinator_image",
+            "shows",
+            "show_file",
+            "live_file",
         }
     if req.method != "POST" or not req.is_json:
         return False
@@ -98,7 +101,11 @@ def allowed(req, config):
     if req.endpoint == "decide":
         # Sending feedback starts agent work, which stays a desktop action.
         return d.get("send") is not True
-    return req.endpoint in ("triage", "brief", "link_agent", "tidy")
+    if req.endpoint == "auto":
+        # The phone can stop automatic mode, never start it.
+        return d.get("on") is False
+    # Answering what an agent asked is what the phone is for. The text goes to that agent only.
+    return req.endpoint in ("triage", "brief", "link_agent", "tidy", "answer_show")
 
 
 def attach(app):

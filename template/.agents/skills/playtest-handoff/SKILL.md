@@ -41,6 +41,8 @@ Your call: <one decision, with your recommendation>
 - One decision at a time. Give your pick and what happens if they don't answer.
 - Say how long the next step takes when you can base it on something. Otherwise say what has to happen first.
 
+When Studio Desk runs on the director's PC, send the before and after there with the director-review skill. The chat message then only says how to start it.
+
 ## Afterwards
 
 Notes written in the game are the answer. Read all of them with their screenshots, group them, and say in a short list what you will change before you start. Come back with the same list and what happened to each point, including the ones you didn't do. Keep every point in docs/requests.md until then (director-requests skill).

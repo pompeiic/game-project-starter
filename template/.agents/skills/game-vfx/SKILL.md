@@ -9,6 +9,35 @@ Example request: Use the approved ice volley as a reference. Make each shard rea
 
 Field check: Cast at a moving enemy, a wall and bare ground. Does the burst touch the visible surface on the right frame? Can you see the next attack through the debris?
 
+## The fast path
+
+Follow this order for a new or reworked effect. The sections below explain single steps. [Why it looks this way](references/fast-path.md) has the evidence and the rules that held across a whole set of effects.
+
+1. **Look for approved work.** If an approved study of this effect exists, drive that code from the live action. Never write a second version from the same parts.
+2. **Settle five things before code.** The target: an approved picture and, if possible, a moving concept of the whole arc. The stage: the main project with the real hero, never a stand-in renderer. The parts from your library for each layer. The truth: what it is made of, how heavy it is, where it comes from, how it leaves. The exclusions: what the director already rejected.
+3. **Write the beats** in one table: time, hero, main mass, light, ground. The gesture comes first and the effect answers.
+4. **Fill every layer roughly before you polish one:**
+
+| Layer | Question |
+| --- | --- |
+| Source | What do the hands do, and what joins them to the effect? |
+| Body | Which one shape is read at combat distance? |
+| Signature | What belongs to this power alone, on every piece? |
+| Fine detail | Where are the threads, grains and sparks? |
+| Space and light | Where does the air bend, and what does it light on hero, enemy and floor? |
+| Contact | Flash, wave, pieces and shake in the same frame, with the mass of what lands |
+| Mark | What stays in the floor, in this power's own material? |
+| Exit | How does each part leave? |
+
+An empty row is the most likely next complaint.
+
+5. **Show it within the first hour** with the director-review skill: the rough clip beside the concept, same moment, game camera. Ask what is furthest from it.
+6. **Run the smallest film that answers the question:** a few frames for a moment, one clip for motion, the full set only before approval.
+7. **Bracket amounts.** For too thick, too bright or too long, film a weak, a middle and a strong version and let the director choose. That replaces four rounds.
+8. **Know when to stop.** Two rounds without a visible gain, or two equal scores from reviewers: go back to the concept or the director. The director's words outrank any score.
+
+Check a clip before you show it: `python scripts/film.py contact clip.mp4 --hit 2.8 --out contact.jpg` for the contact, `compare` against the last version and the concept, and `pops` for parts that blink for one frame.
+
 ## Define the effect
 
 Write the player's decision first. Identify who caused the effect, its direction, the exact area at risk, the moment to respond and the sign that danger has ended. Record the current camera, exposure, distance, visible landmarks, performance target and approved visual reference. Preserve the previous treatment for comparison.
@@ -21,6 +50,16 @@ Trace one real action from input to recovery. For each visible phase, record the
 - **Explore a new look.** Make an original still for shape, scale and colour. Animate that same composition for motion, then build a controllable local study. A sketch and an animatic work offline. For a family of powers, track the chosen reference, distinguishing motion and exclusions per power.
 - **Optional paid example.** With permission for the specific services and budget, make one [Nano Banana 3 keyframe](https://fal.ai/models/google/nano-banana-3/api) and one five-second [Muse Video 2 image-to-video shot](https://fal.ai/models/meta/muse-video-2/image-to-video/api) from it. Send only an original prompt and its generated image. Keep the camera fixed, preserve scale and ask for a clean opening and ending. Keep credentials, request IDs, receipts and media private. Check for an existing result before submitting. Resume downloads after a timeout. Record failures and label a local replacement accurately. A failed request grants no new spend.
 - **Choose what to carry forward.** Show the still and motion together. Record the selected take, two features to preserve and any invented hits, camera moves or timing to discard. Confirm the choice with the art owner before importing new art. A study can stay a reference.
+
+## Turn a generated clip into a flipbook
+
+When a generated video already has the right shape, it can become the effect itself and not only the reference. Cut out separate events such as charge, hit and burst, separate them from the background, bake each into a flipbook and play it in Niagara with sparks, trails and light on top. Drive size, colour and length by parameters.
+
+- Start from at least 1080p. A 480p source looks soft at game distance.
+- Rebuild what has to turn in space, such as a ring on the ground or a trail, as geometry or a ribbon.
+- [BigdreamVFX](https://x.com/BigdreamVFX/status/2137533278014066696) took a detour through 3D splats per frame and baked those. He measured about 2.2 ms for live splats and 0.5 ms for the flipbooks in his scene on an RTX 4070. Measure your own scene.
+- Test it from the side and from above. A flat card gives itself away there.
+- Check the terms of the video model before the clip ships in a game.
 
 ## Build the smallest useful study
 

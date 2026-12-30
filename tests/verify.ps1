@@ -116,7 +116,7 @@ try {
     $digest=Join-Path $kit 'template\.agents\skills\playtest-triage\scripts\feedback_digest.py'
     $selfTest=& $uv run --no-project --python 3.12 python -B $digest --self-test
     if ($LASTEXITCODE -or ($selfTest -join "`n") -notmatch 'PASS') {throw 'feedback_digest self-test failed'}
-    foreach ($tool in 'director-requests\scripts\requests.py','feedback-to-rules\scripts\rules.py','game-ui-ux\scripts\check_icons.py') {
+    foreach ($tool in 'director-requests\scripts\requests.py','feedback-to-rules\scripts\rules.py','director-review\scripts\show.py','game-ui-ux\scripts\check_icons.py') {
         $toolTest=& $uv run --no-project --python 3.12 python -B (Join-Path $project ".agents\skills\$tool") --self-test
         if ($LASTEXITCODE -or ($toolTest -join "`n") -notmatch 'PASS') {throw "$tool self-test failed"}
     }

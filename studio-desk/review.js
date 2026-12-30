@@ -3,7 +3,9 @@ let reviewId = '',
     reviewProject = '',
     reviewToken = 0,
     reviewShown = '',
-    reviewNo = false
+    reviewNo = false,
+    // You opened this task yourself, so it comes before what agents sent.
+    taskAsked = false
 
 const when = iso => {
     const d = new Date(iso)
@@ -74,11 +76,16 @@ function openReview(id, no = false) {
     reviewProject = p.id
     reviewId = id
     reviewNo = no
+    showId = ''
+    taskAsked = true
     go(12)
 }
 
 // Older results fold (today.js), so the queue only holds what you can still judge.
-const reviewQueue = () => reviewSplit().fresh
+const reviewQueue = () => {
+    const shown = shownCards()
+    return reviewSplit().fresh.filter(t => !shown.has(t.id))
+}
 
 // What decides the page layout: the task's place, and whether its agent asks you something.
 const shownAs = t => stage(t) + t.lane + (t.merge?.state || '') + (agentStates[t.id]?.state === 'waiting' ? ' asks' : '')
@@ -93,6 +100,11 @@ function keepOpen(draw) {
 
 // After a poll: redraw only if the task on screen changed place, otherwise refresh the queue.
 function reviewsChanged() {
+    if (showId) {
+        const box = $('.reviewQueue')
+        if (box) keepOpen(() => box.innerHTML = queueList(reviewQueue(), null))
+        return
+    }
     const t = p.tasks.find(x => x.id === reviewId)
     if (!t || shownAs(t) !== reviewShown) {
         // Nothing open: only redraw when the list itself changed, so open groups stay open.
@@ -109,7 +121,7 @@ function reviewsChanged() {
 function queueList(queue, t) {
     const older = reviewSplit().older,
         extra = !t || queue.includes(t) || older.includes(t) ? [] : [t]
-    return '<h3>Waiting for you · ' + queue.length + '</h3>' + [...extra, ...queue].map(x => '<button data-a="guided" data-id="' + esc(x.id) + '" class="' + (x === t ? 'chosen' : '') + '"><span>' + esc(x.title) + '</span><em>' + esc(reviewStatus(x)) + '</em></button>').join('') + (queue.length ? '' : '<p>Nothing new to look at.</p>') + olderList(older, t)
+    return '<h3>Waiting for you · ' + (queue.length + shows.open.length) + '</h3>' + showQueue() + [...extra, ...queue].map(x => '<button data-a="guided" data-id="' + esc(x.id) + '" class="' + (x === t ? 'chosen' : '') + '"><span>' + esc(x.title) + '</span><em>' + esc(reviewStatus(x)) + '</em></button>').join('') + (queue.length || shows.open.length ? '' : '<p>Nothing new to look at.</p>') + answeredList() + olderList(older, t)
 }
 
 async function reviews() {
@@ -120,21 +132,37 @@ async function reviews() {
         reviewProject = p.id;
         reviewId = sessionStorage.getItem('selected-review-' + p.id) || ''
     }
+    showStage = null
+    if (showFor !== p.id) {
+        await loadShows().catch(() => {})
+        if (view !== run || token !== reviewToken || current !== p) return
+    }
     const queue = reviewQueue()
     const older = reviewSplit().older
+    const x = showOpen() || (taskAsked ? null : shows.open[0])
+    showId = x?.id || ''
     let t = p.tasks.find(x => x.id === reviewId) || queue[0]
+    const total = queue.length + shows.open.length
+    const layout = (body, now) => head('Reviews', total ? total + (total > 1 ? ' things wait' : ' thing waits') + ' for you.' : 'Nothing new waits for your decision.') +
+        '<div class="reviewLayout"><select id="mobileQueue" aria-label="What to review">' + shows.open.map(y => '<option value="show:' + esc(y.id) + '" ' + (y === x ? 'selected' : '') + '>' + esc(y.question || y.title) + '</option>').join('') + [...(!now || queue.includes(now) ? [] : [now]), ...queue].map(y => '<option value="' + esc(y.id) + '" ' + (y === now ? 'selected' : '') + '>' + esc(y.title) + '</option>').join('') + (older.length ? '<optgroup label="Older results">' + older.filter(y => y !== now).map(y => '<option value="' + esc(y.id) + '">' + esc(y.title) + '</option>').join('') + '</optgroup>' : '') + '</select><div class="reviewQueue">' + queueList(queue, now) + '</div><div class="reviewMain">' + body + '</div></div>'
+    const choose = e => e.target.value.startsWith('show:') ? openShow(e.target.value.slice(5)) : openReview(e.target.value)
+    if (x) {
+        reviewShown = ''
+        drawShow(x, body => layout(body, null))
+        $('#mobileQueue').onchange = choose
+        return
+    }
     if (!t) {
-        page.innerHTML = head('Reviews', older.length ? 'Nothing new to look at.' : 'Nothing to look at right now. Results show up here when you can try them.', btn('go', 'Today', '', 13)) + (older.length ? '<div class="reviewQueue alone">' + olderList(older, null).replace('<details class="older"', '<details class="older" open') + '</div>' : '');
+        page.innerHTML = head('Reviews', older.length ? 'Nothing new to look at.' : 'Nothing to look at right now. Questions, pictures and videos from your agents show up here.', btn('go', 'Today', '', 13)) + (shows.answered.length ? '<div class="reviewQueue alone">' + answeredList().replace('<details', '<details open') + '</div>' : '') + (older.length ? '<div class="reviewQueue alone">' + olderList(older, null).replace('<details class="older"', '<details class="older" open') + '</div>' : '');
         reviewShown = ''
         return
     }
     reviewId = t.id
     reviewShown = shownAs(t)
     sessionStorage.setItem('selected-review-' + p.id, t.id)
-    const shell = body => head('Reviews', queue.length ? queue.length + (queue.length > 1 ? ' results wait' : ' result waits') + ' for your yes or no.' : 'Nothing new waits for your decision.') +
-        '<div class="reviewLayout"><select id="mobileQueue" aria-label="Task to review">' + [...(queue.includes(t) ? [] : [t]), ...queue].map(x => '<option value="' + esc(x.id) + '" ' + (x === t ? 'selected' : '') + '>' + esc(x.title) + '</option>').join('') + (older.length ? '<optgroup label="Older results">' + older.filter(x => x !== t).map(x => '<option value="' + esc(x.id) + '">' + esc(x.title) + '</option>').join('') + '</optgroup>' : '') + '</select><div class="reviewQueue">' + queueList(queue, t) + '</div><div class="reviewMain">' + body + '</div></div>'
+    const shell = body => layout(body, t)
     page.innerHTML = shell('<section class="reviewBlock"><h2>' + esc(t.title) + '</h2><p>Reading the agent’s report…</p></section>')
-    $('#mobileQueue').onchange = e => openReview(e.target.value)
+    $('#mobileQueue').onchange = choose
     const [data, report] = await Promise.all([
         api(url('/review/' + t.id)),
         t.link ? api(url('/report/' + t.id)).catch(e => ({
@@ -207,8 +235,8 @@ async function reviews() {
     const drawn = shell(
         '<section class="reviewBlock reviewTop">' + (code || t.area ? '<div class="row">' + (code ? '<span class="tag" style="--c:' + colors[cfg.lanes.indexOf(s)] + '">' + esc(code) + '</span>' : '') + '<span class="sub">' + esc(t.area || '') + '</span></div>' : '') + '<div class="row titleRow"><h2>' + esc(t.title) + '</h2><div class="spacer"></div>' + (t.link ? '<a target="_blank" rel="noopener" href="' + esc(t.link) + '" data-tip="Opens the full conversation with the agent in T3.">Open conversation ↗</a>' : '') + '<button data-a="edit" data-id="' + esc(t.id) + '">Edit task</button></div><p class="reviewState ' + (a === 'stopped' && s === 'Review' ? 'danger' : '') + '">' + esc(line) + '</p>' + (t.link ? '' : '<p class="sub">No agent is linked, so there’s no agent report.' + (agentPanel(t, true) ? ' If an agent did this, link it:' : '') + '</p>' + agentPanel(t, true)) + '</section>' +
         (last?.note && !decided ? '<section class="reviewBlock lastTime"><h3>Last time you said ' + infoTip('Your earlier feedback. Check that it’s fixed.') + '</h3><p>' + esc(last.note) + '</p>' + (last.shots || []).map(x => '<a target="_blank" rel="noopener" href="' + url('/captures/' + x.id) + '"><img class="thumb" alt="Your screenshot" src="' + url('/captures/' + x.id) + '"></a>').join('') + '</section>' : '') +
-        liveNow + (proof ? '<section class="reviewBlock"><h3>See it yourself</h3>' + proof + '</section>' : '') + tries +
-        (said && !following ? '<section class="reviewBlock"><h3>What the agent says ' + infoTip('The agent’s last message: what it changed and what it checked.') + '</h3>' + said + '</section>' : '') +
+        liveNow + (report.media?.length && !following ? '<section class="stage">' + stageGrid(report.media, (m, i) => url('/report/' + t.id + '/image/' + i)) + stageBar(report.media.some(m => m.type === 'video')) + '</section>' : '') + (proof ? '<section class="reviewBlock"><h3>See it yourself</h3>' + proof + '</section>' : '') + tries +
+        (said && !following ? '<details class="reviewBlock said"' + (report.media?.length ? '' : ' open') + '><summary>What the agent wrote</summary>' + said + '</details>' : '') +
         '<details class="reviewBlock asked"' + (said || proof ? '' : ' open') + '><summary>What you asked for</summary><div class="clamp" id="asked">' + esc(t.notes || 'No description.') + '</div><button class="plain more" id="askedMore" hidden>Show all</button>' +
         (doneWhen(t).length ? '<div class="doneWhen"><h3>Done when ' + infoTip('The checks this task must pass. The agent’s report should prove each one.') + '</h3><ul>' + doneWhen(t).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') + '</details>' + mergeBox +
         '<section class="reviewBlock decision" id="decision">' + (busy ? '<p class="sub">' + (t.launch ? 'Waiting for the agent to start.' : a === 'waiting' ? 'Answer the agent in T3 first. You can decide when it’s done.' : integrating ? 'The agent is adding its work to the game. This page updates when it’s done.' : 'The agent is still working. You can decide when it’s done.') + '</p>' + (a === 'waiting' && t.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(t.link) + '">Answer the agent ↗</a>' : '') :
@@ -219,7 +247,9 @@ async function reviews() {
             '<div class="choices"><h3>' + (decided ? 'Reopen this task?' : 'Does this do what you asked?') + '</h3><div class="spacer"></div>' + (s === 'Review' ? '<button class="plain" data-a="closeCard" data-id="' + esc(t.id) + '" data-tip="For results you already settled in the chat. Nothing is sent, merged or deleted.">Already settled</button>' : '') + '<button class="no" data-a="decideNo" data-tip="Write what should change. Nothing is sent yet.">' + (decided ? 'Reopen with notes' : '✕ No, needs changes') + '</button>' + (decided ? '' : addIt ? '<button class="yes primary" data-a="decideYes" data-tip="' + (viaCoordinator ? esc('Moves the task to Done and asks ' + coordinatorName() + ' to merge it into the main version. Uses your AI account.') : 'Your agent commits its work, merges it into the main version and checks it. Then the task is Done. Uses your AI account.') + '">' + (merge === 'failed' ? '↻ Yes, try adding it again' : '✓ Yes, add it to the game') + '</button>' : '<button class="yes primary" data-a="decideYes" data-tip="Moves the task to Done. Sends nothing and costs nothing.">✓ Yes, approve</button>') + '</div>') + '</section>' +
         '<details class="reviewBlock reviewMore"><summary data-tip="Code version, files, history and tools for developers.">More options</summary><div class="tools">' + changes + (data.revision ? '<span class="sub" data-tip="' + esc(data.revision) + '">Version ' + esc(data.revision.slice(0, 8)) + '</span>' : '') + '</div><div class="tools"><span id="teamActions"></span><button data-a="engineering" data-tip="Independent code checks, test runs and release blockers.">Developer tools…</button>' + (feature ? btn('featureDocs', 'Related documents') + btn('featureShots', 'Related screenshots') : '') + (t.report ? btn('origin', 'Original report', '', t.report) : '') + '</div>' + (history ? '<h3>History</h3><ul class="history">' + history + '</ul>' : '') + '</details>')
     keepOpen(() => page.innerHTML = drawn)
-    $('#mobileQueue').onchange = e => openReview(e.target.value)
+    $('#mobileQueue').onchange = choose
+    const screen = $('.reviewMain .stage')
+    if (screen) showStage = wireStage(screen)
     // Old checklist reviews only count for the same build and criteria.
     teamControls(t, data, t.playReview?.key === data.key ? t.playReview : null)
     safeLinks(page)
@@ -299,6 +329,7 @@ async function reviews() {
 
     const next = () => {
         reviewId = reviewQueue().find(x => x.id !== t.id)?.id || ''
+        taskAsked = false
         if (tab === 12) reviews()
     }
     main.onclick = async e => {

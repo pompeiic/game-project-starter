@@ -161,7 +161,7 @@ document.addEventListener('click', e => {
 })
 async function init(id) {
     cfg = await api('/api/projects')
-    id = id || localStorage.project
+    id = id || new URLSearchParams(location.search).get('project') || localStorage.project
     $('#projects').innerHTML = cfg.projects.map(x => '<option value="' + x.id + '" ' + (x.id === id ? 'selected' : '') + '>' + esc(x.name) + '</option>').join('') || '<option>Choose a project</option>'
     if (cfg.projects.length) await load($('#projects').value);
     else {
@@ -201,9 +201,24 @@ async function load(id, refresh = false) {
     document.body.classList.toggle('phone', p.mobile)
     $('#local').textContent = p.mobile ? 'PRIVATE COMPANION' : 'LOCAL WORKSPACE'
     if (!refresh) stopTour()
-    const requested = firstLoad && new URLSearchParams(location.search).get('review')
+    const query = new URLSearchParams(firstLoad ? location.search : ''),
+        requested = query.get('review')
+    showFor = showId = ''
+    showStage = null
+    shows = {
+        open: [],
+        answered: [],
+        progress: []
+    }
+    auto = null
+    // A notification links straight to what an agent asked.
+    if (query.get('show')) {
+        await loadShows().catch(() => {})
+        if (token !== run) return
+    }
     const pick = requested && p.tasks.find(t => t.code === requested)
-    if (pick) openReview(pick.id)
+    if (query.get('show') && shows.open.some(x => x.id === query.get('show'))) openShow(query.get('show'))
+    else if (pick) openReview(pick.id)
     else go(refresh ? tab : firstLoad && location.hash && tabs[Number(location.hash.slice(1))] ? Number(location.hash.slice(1)) : 13)
     poll()
     // The coordinator panel follows the chosen project.
@@ -235,6 +250,8 @@ function applyAgents(r) {
     agents = r.rows || []
     online = r.online
     agentStates = r.states || {}
+    auto = r.auto || null
+    if (r.waiting) showsChanged(r.waiting).catch(() => {})
     // The coordinator is a project role; the server finds it from the board when nobody picked one.
     if (typeof r.coordinator === 'string') p.coordinator = r.coordinator
     // The server moves linked tasks when their agent starts or finishes. Never go back to an older board.
@@ -385,8 +402,10 @@ function nav() {
 
 // How many results really wait for you, next to Reviews.
 function markNav() {
-    const n = reviewSplit().fresh.length,
+    const n = needCount(),
         el = $('#nav .navCount')
+    document.title = (n ? '(' + n + ') ' : '') + 'Studio Desk'
+    if (navigator.setAppBadge)(n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {})
     if (!el) return
     el.hidden = !n
     el.textContent = n
@@ -892,7 +911,7 @@ function agentView() {
     const tidy = p.lastCleanup ? 'Last cleanup ' + ago(p.lastCleanup.date) + ': ' + p.lastCleanup.removed + (p.lastCleanup.removed === 1 ? ' workspace' : ' workspaces') + ' removed, ' + (p.lastCleanup.freed / 1e9).toFixed(1) + ' GB freed.' : 'Workspaces of finished agents are removed a few days after their work is in the game.'
     const d = p.disk
     const disk = d ? '<p class="sub agentsTidy">Disk cleanup on this PC ' + esc(ago(d.date)) + ': ' + (d.freed / 1e9).toFixed(1) + ' GB freed.' + (d.needsLook.length ? '</p><details class="needsLook"><summary>' + d.needsLook.length + ' left for a decision</summary><ul>' + d.needsLook.map(x => '<li><b>' + esc(x.path) + '</b> · ' + esc(x.why) + '</li>').join('') + '</ul></details>' : '</p>') : ''
-    page.innerHTML = head('Agents', online ? 'Agent conversations in T3 for this project. Busy agents show their latest message and update every few seconds.' : 'T3 isn’t reachable for this folder. The board still works.', p.mobile ? '' : '<button data-a="cleanUp" data-tip="Removes agent workspaces whose work is merged into the main version, have no uncommitted files and weren’t used for a few days. Linked art folders are left alone.">Clean up workspaces</button>') + '<p class="sub agentsTidy">' + esc(tidy) + '</p>' + disk + '<div class="list">' + rows.map(x => '<div class="row"><a class="item" target="_blank" rel="noopener" href="' + esc(x.link) + '"><i class="dot' + (x.state === 'working' ? ' live' : '') + '" style="--c:' + (busy(x) ? colors[3] : colors[0]) + '"></i><div><h3>' + esc(x.title) + (x.link === p.coordinator ? ' <span class="tag" style="--c:#ade3bd" data-tip="Plans the work, starts the agents and merges approved work.">Coordinator</span>' : '') + '</h3>' + (busy(x) ? '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p><p class="liveMeta">' + esc(liveMeta(x)) + '</p>' : '<p>' + esc([x.remoteMachine ? 'On ' + x.remoteMachine : x.model, x.updatedAt && 'Last active ' + ago(x.updatedAt)].filter(Boolean).join(' · ')) + '</p>') + '</div>' + badge(agentBadges[x.state] || agentBadges.unknown) + ' ↗</a>' + (p.tasks.some(t => t.link === x.link) ? '<button data-a="linked" data-id="' + agents.indexOf(x) + '" data-tip="Open the task this agent works on.">View task</button>' : '<button data-a="track" data-id="' + agents.indexOf(x) + '" data-tip="Makes a new task linked to this conversation.">＋ Add to board</button>') + '</div>').join('') + '</div>'
+    page.innerHTML = head('Agents', online ? 'Agent conversations in T3 for this project. Busy agents show their latest message and update every few seconds.' : 'T3 isn’t reachable for this folder. The board still works.', p.mobile ? '' : '<button data-a="cleanUp" data-tip="Removes agent workspaces whose work is merged into the main version, have no uncommitted files and weren’t used for a few days. Linked art folders are left alone.">Clean up workspaces</button>') + '<p class="sub agentsTidy">' + esc(tidy) + '</p>' + disk + '<div class="list">' + rows.map(x => '<div class="row"><a class="item" target="_blank" rel="noopener" href="' + esc(x.link) + '">' + (x.picture ? '<span class="rowShot">' + mediaTag(x.picture, x.picture.src, false) + '</span>' : '') + '<i class="dot' + (x.state === 'working' ? ' live' : '') + '" style="--c:' + (busy(x) ? colors[3] : colors[0]) + '"></i><div><h3>' + esc(x.title) + (x.link === p.coordinator ? ' <span class="tag" style="--c:#ade3bd" data-tip="Plans the work, starts the agents and merges approved work.">Coordinator</span>' : '') + '</h3>' + (busy(x) ? '<p class="liveLine">' + esc(x.activity || (x.state === 'waiting' ? 'Waiting for your answer.' : 'Working…')) + '</p><p class="liveMeta">' + esc(liveMeta(x)) + '</p>' : '<p>' + esc([x.remoteMachine ? 'On ' + x.remoteMachine : x.model, x.updatedAt && 'Last active ' + ago(x.updatedAt)].filter(Boolean).join(' · ')) + '</p>') + '</div>' + badge(agentBadges[x.state] || agentBadges.unknown) + ' ↗</a>' + (p.tasks.some(t => t.link === x.link) ? '<button data-a="linked" data-id="' + agents.indexOf(x) + '" data-tip="Open the task this agent works on.">View task</button>' : '<button data-a="track" data-id="' + agents.indexOf(x) + '" data-tip="Makes a new task linked to this conversation.">＋ Add to board</button>') + '</div>').join('') + '</div>'
 }
 
 function specialists(question = '', doc = '') {

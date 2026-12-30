@@ -30,6 +30,12 @@ Inventory current roots first. Keep working paths until you can test the move. B
 
 Move one small group in the Unreal Content Browser. Never move live `.uasset` or `.umap` files in the file manager. Update path strings and restore scripts, fix [redirectors](https://dev.epicgames.com/documentation/en-us/unreal-engine/asset-redirectors-in-unreal-engine) and resave affected packages. Restart the editor, load the dependent map and check a cooked build. Restore from the backup if a reference breaks. Repeat on the next group only after the check passes.
 
+## Search before you build
+
+Look in the project, then in owned packs, then in free libraries before an agent models a prop. For vehicle parts, tools, medical and factory equipment, crates and household things try [NVIDIA SimReady Assets](https://huggingface.co/datasets/nvidia/simready-assets): 3,285 models in USD under CC BY 4.0. The whole set is 506 GB, so download single folders. Commercial use is allowed with credit, so write the source into the game's credits the day you import. The models are made for simulation: check polygon count, texture size, scale and pivot, and make detail levels before a scene full of them.
+
+Characters and creatures follow the [character-modeling](../character-modeling/SKILL.md) skill, because they have to bend.
+
 ## Code-built models (Three.js)
 
 For buildings, props and other hard-surface models with a consistent style, consider generating them from code: a Three.js script per model (a "recipe") builds the shapes, vertex colours and moving parts, Blender exports FBX in background mode, and the engine importer brings them in. It costs no generation credits, rebuilds the whole set the same way every time, and a style change reaches every model at once. Keep the recipes and build scripts in the repo under Tools, intermediates under Saved, and change a model by editing its recipe and rebuilding, never by editing the imported mesh. Seed any randomness from the model name so a single rebuild matches a full one. Keep objects in metres, the entrance facing the default camera and the pivot at the bottom centre. Review each model in the actual game camera against a written checklist for readability (silhouette, entrance, scale beside units) and realism (construction, materials, ground contact), and keep the old style switchable while you compare.

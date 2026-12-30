@@ -17,6 +17,7 @@ from markdown_it import MarkdownIt
 from PIL import Image, ImageOps
 from waitress import serve
 
+import autopilot
 import board
 import cleanup
 import shelf
@@ -26,6 +27,7 @@ import delivery
 import desk_tools as desk
 import leads
 import load
+import notify
 import playtest
 import preproduction
 import github_setup
@@ -33,6 +35,7 @@ import production
 import quality
 import reviews
 import sharing
+import showcase
 import today
 import unreal_setup
 
@@ -166,7 +169,12 @@ def headers(r):
         "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
     )
     r.headers["X-Content-Type-Options"] = "nosniff"
-    r.headers["Cache-Control"] = "no-store"
+    # A submission never changes and live pictures carry their time, so pages keep them.
+    r.headers["Cache-Control"] = (
+        "private, max-age=86400"
+        if request.endpoint in ("show_file", "live_file") and r.status_code in (200, 206)
+        else "no-store"
+    )
     return r
 
 
@@ -198,6 +206,8 @@ def asset(file):
         "coordinator.js",
         "sharing.js",
         "today.js",
+        "stage.js",
+        "show.js",
     ]:
         abort(404)
     return send_file(BASE / file)
@@ -675,7 +685,10 @@ def agents(pid):
     try:
         rows = desk.threads(p["path"])
     except (OSError, ValueError, subprocess.SubprocessError):
-        return jsonify(online=False, rows=[], models=[], base=None, states={})
+        return jsonify(
+            online=False, rows=[], models=[], base=None, states={}, auto=autopilot.view(p),
+            waiting=showcase.waiting_ids(HOME, pid),
+        )
     known = request.args.get("rev", type=int)
     # Leads the coordinator runs on other machines, as it reported them.
     rows = rows + leads.rows(p, rows)
@@ -704,7 +717,8 @@ def agents(pid):
         linked = {t.get("link") for t in p["tasks"] if t.get("link")}
         # Always report the board version, and send the tasks to a page that is behind.
         extra = dict(
-            rev=p["rev"], coordinator=p.get("coordinator", ""), load=load.status(config)
+            rev=p["rev"], coordinator=p.get("coordinator", ""), load=load.status(config),
+            auto=autopilot.view(p), waiting=showcase.waiting_ids(HOME, pid),
         )
         if changed or known != p["rev"]:
             extra["tasks"] = p["tasks"]
@@ -735,6 +749,9 @@ def agents(pid):
                 "state": desk.state(t),
                 "activity": t.get("activity", ""),
                 "helpers": board.helpers(t),
+                "picture": showcase.live_picture(p, HOME, reviewed, t)
+                if desk.state(t) in ("working", "waiting")
+                else None,
             }
             for t in rows
             if str(t.get("link", "")).startswith(desk.LINK)
@@ -1363,6 +1380,13 @@ board.attach(
 
 coordinator.attach(app, HOME, get, settings, reviewed, check, field, lock, save)
 leads.attach(app, lambda: state["projects"], task, check, field, lock, save)
+notify.enabled = lambda: config.get("notify") is not False
+showcase.attach(
+    app, HOME, lambda: state["projects"], get, reviewed, check, field, lock, save, ORIGIN
+)
+auto_tick, auto_start = autopilot.attach(
+    app, HOME, lambda: state["projects"], get, check, field, lock, save, lambda: config, ORIGIN
+)
 
 delivery.attach(
     app,
@@ -1386,6 +1410,7 @@ if __name__ == "__main__":
         register(Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else "")
     threading.Thread(target=housekeeper, daemon=True).start()
     load.start(lambda: config)
+    auto_start()
     if not os.getenv("STUDIO_NO_OPEN"):
         threading.Timer(1, lambda: webbrowser.open(ORIGIN)).start()
     if phone:

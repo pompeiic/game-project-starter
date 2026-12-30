@@ -19,6 +19,20 @@ Before a paid batch, check the endpoint, price, allowed content and authorized t
 
 Text-to-motion output is a rough take. It suits rhythm and block-outs. Clean its feet and hands like a capture, and measure the worst foot slide before and after. When a move depends on a weapon, fingers or an exact hold, use animation-key-poses instead.
 
+### What generated video is good for
+
+One test of a generated clip, single-camera capture and clean-up on a big standing move gave this. Treat it as a first guess for your own project.
+
+- **It works for clear, large gestures.** The capture followed the video to about a film frame, elbows were typically 6 to 11 degrees off, and the clean-up kept the speed of the main pull.
+- **It fails at visible effort.** Four takes in a row looked calm and clean although the prompt asked for a struggle. A weight that tears loose needs a real performer, or the object has to show the resistance.
+- **Prompt for the capture, not for beauty:** plain fitted clothes with contrasting sleeves, bare hands, no props or effects, one action, locked camera, the whole body and empty space above raised hands, about 30 degrees off the front. Hands that leave the picture are guesses.
+- **Stop early.** Look at dense frame sheets before the capture and at the raw capture before the clean-up. No clean-up saves a wrong performance.
+- **Keep the performance.** Hips, spine and collarbones stay as captured. Clean-up that replaces them makes the result stiff. Compare the top hand speed and the length of the main action with the raw capture, because smoothing kills a blow.
+- **Replace the fingers** with your own hand poses and keep the performer's timing.
+- **One take per action.** Two halves can be joined in a held pose when hips, feet and hands agree there. Never crossfade planted feet.
+
+Set a spending limit and a number of takes before the first order.
+
 ## Isolate capture errors
 
 - Keep original video, frame rate, raw world joints, joint names, parent table, bind transforms and units. Treat automatic contact correction as a separate derivative.

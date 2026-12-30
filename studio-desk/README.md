@@ -6,10 +6,13 @@ Run **Start Studio Desk.cmd** from the starter folder. The workspace runs on loo
 
 You talk to one agent, the coordinator, here or in T3. It is the same conversation in both places. Studio Desk is where you play, look and decide.
 
-- **Today** starts the newest version of the game and lists what changed since you last played. It shows what needs you, what agents are doing and your newest playtest notes. Write what should happen next in your own words. The small buttons write common messages for you, and nothing is sent until you press Send.
+- **Today** starts with what needs you, with pictures. Below it you see what each agent is doing right now, the newest picture of its work and how far the milestone is. Next to it: the Play button for the newest version, what changed since you last played, and your newest playtest notes. Write what should happen next in your own words. The small buttons write common messages for you, and nothing is sent until you press Send.
 - **Your list** on Today shows every wish from your chats that isn't finished, from docs/requests.md in the project. Agents keep it with the director-requests skill. What you can try comes first, then what you asked twice, then what waits longest.
 - **Missed messages:** Today warns you when a message you wrote more than an hour ago is newer than the list. It reads the chats on this PC. Messages you send to an agent on another computer aren't seen, so the lead there has to pass them on.
-- **Reviews** holds results you can see or play. Say yes, or say no and what should change. With more than five in the queue, results nobody decided on for three days fold under **Older results**, grouped by round. **Close all** clears them. That sends, merges and deletes nothing, and Undo brings them back. **Already settled** does the same for one result.
+- **Reviews** shows one thing at a time, large. A question comes with its choices side by side: videos run in step, at normal, half or quarter speed or frame by frame. Choose one with a click, or write why none fits. **About this moment** stops the video and sends the time and that frame with your note. Your answer goes to the agent that asked, or to your coordinator. It is kept under **Your answers**, and if T3 couldn't be reached you can send it again from there.
+- **Results of tasks** are in the same queue: yes, or no and what should change. With more than five, results nobody decided on for three days fold under **Older results**. **Close all** clears them. That sends, merges and deletes nothing, and Undo brings them back. **Already settled** does the same for one result.
+- **Automatic mode** (Today, **Start…**) lets your coordinator go through one milestone on its own, for at most the time you choose. It pauses when a question holds up the work and goes on after your answer. It stops when the milestone is done, when the coordinator hits an error or a usage limit, after two rounds without progress, or when you press Stop. It uses your AI account the whole time and gives agents no new rights: spending, publishing and changes to approved designs still need your yes. The PC has to stay awake with Studio Desk and T3 open.
+- **Notifications:** Windows tells you when an agent asks or shows something and when automatic mode pauses or stops. A click opens it. Turn them off with `"notify": false` in sources.json.
 - **Task board** shows the whole plan. Your coordinator keeps it current. Work that belongs to a bigger result is a step: it stays inside the main card and never asks you for a yes or no.
 - **Playtest notes** lists what you and your testers wrote in the game, with screenshots.
 - **Library** has the design, the story of the project and pictures.
@@ -19,6 +22,10 @@ Everything else is under **More**: design documents, agents, playtest data and t
 **The Play button** starts files named `Play*.cmd` in the top folder of the project, like a double click. `Play.cmd` comes first, then the newest. Ask your coordinator for one if it is missing.
 
 **Yellow notes on Today** warn about work that exists only on this PC, project rules that are too long for Codex to read completely (32 KB) and a drive with less than 25 GB free.
+
+## For agents: show the director something
+
+`POST /api/agents/show` puts a question, a result or a picture of running work on the review page. The [director-review skill](https://pompeiic.github.io/game-project-starter/#director-review) explains when to use which kind and brings a script. The fields are described at the top of `showcase.py`. Files must be png, jpg, webp, gif, mp4 or webm inside the project or its T3 workspace on this PC. Desk copies them to `shows` in its data folder, keeps answered ones for 14 days and uses at most about 1 GB. Without a submission, a busy agent's card shows the newest picture named in its messages.
 
 ## First review
 
@@ -43,7 +50,7 @@ uv run python phone_setup.py "D:\Games\MyProject"
 
 The setup uses the Tailscale CLI, records the owner and selected project in the local phone.json file and adds tailnet HTTPS port 8443 for Desk. Keep this file private. Use a personal untagged machine, restrictive tailnet access rules and no Funnel. Do not put an alternative proxy in front of these listeners. They trust Tailscale identity headers from loopback. Other local processes on this single-user PC are trusted. These routes persist across reboots. Reserve the loopback port 45833 for Desk.
 
-Open the printed HTTPS address on the phone with Tailscale active. Use Safari → Share → Add to Home Screen or Chrome → Install app. Keep the PC awake. Live playtest data appears once you are signed in on the PC. The companion may edit the selected board, record verdicts and read the coordinator chat. Build, launch, agent dispatch, publishing, project creation and task deletion are desktop actions. The T3 shortcut assumes you already operate authenticated T3 at the same host on HTTPS port 443. This setup leaves that service alone.
+Open the printed HTTPS address on the phone with Tailscale active. Use Safari → Share → Add to Home Screen or Chrome → Install app. Keep the PC awake. Live playtest data appears once you are signed in on the PC. The companion may edit the selected board, record verdicts and read the coordinator chat. It can also answer questions agents put on the review page, which sends your answer to that agent, and stop automatic mode. Starting it is a desktop action. Build, launch, agent dispatch, publishing, project creation and task deletion are desktop actions. The T3 shortcut assumes you already operate authenticated T3 at the same host on HTTPS port 443. This setup leaves that service alone.
 
 To disable, check `tailscale serve status` and turn off only the ports still pointing to this installation with `tailscale serve --https=8443 off` and, if configured, `tailscale serve --https=8444 off`. Rename phone.json in the Desk data folder and restart Desk. Other services need no changes.
 

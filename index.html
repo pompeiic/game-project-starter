@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Game Project Starter · Make your game with AI agents</title>
-  <meta name="description" content="Describe your game, play the results and decide. A free Windows kit with Studio Desk and 39 game development skills for Codex and Claude Code.">
+  <meta name="description" content="Describe your game, play the results and decide. A free Windows kit with Studio Desk and 41 game development skills for Codex and Claude Code.">
   <link rel="stylesheet" href="catalogue.css">
   <script defer src="skills-data.js"></script>
   <script defer src="catalogue.js"></script>
@@ -86,7 +86,7 @@
   <section id="help" aria-labelledby="help-heading">
     <h2 id="help-heading">What bothers you?</h2>
     <p>Each answer opens the skill that deals with it. Copy its example prompt and change it to fit your game.</p>
-    <div class="picks"><a href="#vertical-slice">I don't know if my idea is fun</a><a href="#game-feel">Fights feel weak</a><a href="#game-vfx">Effects look cheap</a><a href="#game-ui-ux">The menu feels like a website</a><a href="#game-animation">Characters slide or clip</a><a href="#visual-readability">The world looks unreadable</a><a href="#onboarding">New players get lost</a><a href="#frame-pacing">It stutters</a><a href="#playtest-handoff">I never know what I can test</a><a href="#director-requests">My wishes get lost</a><a href="#feedback-to-rules">I keep repeating the same feedback</a><a href="#project-rules">Agents forget what we agreed</a><a href="#verification-planner">Agents check for hours</a><a href="#disk-cleanup">My drive is full</a><a href="#game-marketing">Nobody knows my game</a></div>
+    <div class="picks"><a href="#vertical-slice">I don't know if my idea is fun</a><a href="#game-feel">Fights feel weak</a><a href="#game-vfx">Effects look cheap</a><a href="#game-ui-ux">The menu feels like a website</a><a href="#game-animation">Characters slide or clip</a><a href="#visual-readability">The world looks unreadable</a><a href="#onboarding">New players get lost</a><a href="#frame-pacing">It stutters</a><a href="#director-review">Agents ask me things I can't see</a><a href="#character-modeling">Characters look like dolls</a><a href="#playtest-handoff">I never know what I can test</a><a href="#director-requests">My wishes get lost</a><a href="#feedback-to-rules">I keep repeating the same feedback</a><a href="#project-rules">Agents forget what we agreed</a><a href="#verification-planner">Agents check for hours</a><a href="#disk-cleanup">My drive is full</a><a href="#game-marketing">Nobody knows my game</a></div>
   </section>
 
   <section id="skills" aria-label="Game development skills">
@@ -147,7 +147,9 @@
     <div class="resource-group"><h3>Character and hands</h3>
       <ul>
         <li><a href="https://github.com/kevintngo/handcraft">Handcraft</a><p>Use a finger track or its contact timing. Check thumb opposition and keep wrist IK under one owner.</p><a href="#animation-prop-interaction">Hands and prop contact</a></li>
-        <li><a href="https://github.com/azakhary/humanoit">Humanoit</a><p>Fit body, clothing and hair. Check terms for each downloaded body or rig separately from the editor code.</p><a href="#character-motion-capture">Character motion capture</a></li>
+        <li><a href="https://github.com/azakhary/humanoit">Humanoit</a><p>Fit body, clothing and hair in the browser, then export a GLB. Check terms for each downloaded body or rig separately from the editor code.</p><a href="#character-modeling">Character modeling</a></li>
+        <li><a href="https://x.com/azakhary/status/2137626363641110778">Avetis - a male face in Humanoit</a><p>Compare the likeness from the side as well as the front. Use an original face in your game.</p><a href="#character-modeling">Character modeling</a></li>
+        <li><a href="https://x.com/Southclaws/status/2137628757951209720">Barney - sculpt, retopology, rig</a><p>Bend elbow and knee fully after skinning. Count the edge loops across each joint.</p><a href="#character-modeling">Character modeling</a></li>
         <li><a href="https://mesh2motion.org/">Mesh2Motion</a><p>Test a quick rig on a proxy and check joint axes, twist and root scale before weighting final art.</p><a href="#animation-biomechanics">Joint stability and load</a></li>
         <li><a href="https://github.com/VAST-AI-Research/SkinTokens">SkinTokens</a><p>Compare a predicted rig against a known deformation test. Record model and input terms before running.</p><a href="#animation-biomechanics">Joint stability and load</a></li>
         <li><a href="https://x.com/BRedman75213/status/2136281558575435904">Animation test grid on Spawn</a><p>Replay a reversal on a marked floor and measure foot drift through the blend.</p><a href="#game-animation">Game animation</a></li>
@@ -157,6 +159,7 @@
     <div class="resource-group"><h3>Art and materials</h3>
       <ul>
         <li><a href="https://polyhaven.com/">Poly Haven</a><p>Use one neutral HDRI to compare roughness across variants. Keep exposure and camera fixed.</p><a href="#asset-pipeline">Asset Pipeline</a></li>
+        <li><a href="https://huggingface.co/datasets/nvidia/simready-assets">NVIDIA SimReady Assets</a><p>Import one USD model. Check scale, polygon count and pivot, and write its credit line before you add more.</p><a href="#asset-pipeline">Asset Pipeline</a></li>
         <li><a href="https://ambientcg.com/">ambientCG</a><p>Compare measured surface scale and normal orientation under grazing light. Pack masks for the target shader.</p><a href="#asset-pipeline">Asset Pipeline</a></li>
         <li><a href="https://www.materialmaker.org/">Material Maker</a><p>Keep the graph and seed with exported maps. Check tiling at camera distance.</p><a href="#asset-pipeline">Asset Pipeline</a></li>
         <li><a href="https://kenney.nl/assets">Kenney</a><p>Block out a readable prototype with a single pack. Track placeholder replacements.</p><a href="#vertical-slice">Concept and vertical slice</a></li>
@@ -176,6 +179,8 @@
         <li><a href="https://book.leveldesignbook.com/">The Level Design Book</a><p>Check cover and sightlines in a blockout before dressing the scene.</p><a href="#level-design">Level design</a></li>
         <li><a href="https://gameaccessibilityguidelines.com/">Game Accessibility Guidelines</a><p>Test text size and redundant cues at the smallest supported resolution.</p><a href="#game-ui-ux">Game UI from the first pass</a></li>
         <li><a href="https://jangafx.com/software/embergen/download/free-vdb-animations">JangaFX VDB samples</a><p>Prototype a smoke volume. Compare memory and readability with a flipbook at gameplay distance.</p><a href="#game-vfx">Game VFX</a></li>
+        <li><a href="https://x.com/BigdreamVFX/status/2137533278014066696">BigdreamVFX - generated clip to Niagara flipbook</a><p>Orbit the effect. Find the angle where the flat card shows and rebuild that part as geometry.</p><a href="#game-vfx">Game VFX</a></li>
+        <li><a href="https://shawnos.ai/blog/ai-game-building-playbook">Shawn Tenam - study your own fights</a><p>Measure one exchange at 60 fps and compare distance, contact and recovery with your game.</p><a href="#game-feel">Game feel</a></li>
         <li><a href="https://sonniss.com/gameaudiogdc/">Sonniss GameAudioGDC</a><p>Audition short effects in a busy mix. Save the selected archive terms and check permitted uses before processing.</p><a href="#game-audio">Game audio</a></li>
         <li><a href="https://github.com/mirli-ai/soundbox">Mirli</a><p>Generate local takes through MCP or the local API. Each model has its own licence; record model, licence and seed per take and verify output in the game mix.</p><a href="#game-audio">Game audio</a></li>
         <li><a href="https://opengame.io/gui">OpenGame Game UI</a><p>Compare two clips of the same menu action. Trace focus through entry, cancel and return.</p><a href="#game-ui-ux">Game UI from the first pass</a></li>

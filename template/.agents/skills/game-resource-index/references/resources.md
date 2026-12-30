@@ -5,10 +5,13 @@ Use these links for discovery. Verify the source, current terms and engine compa
 | Task | Skill | Source | First check |
 | --- | --- | --- | --- |
 | Character and hands | animation-prop-interaction | [Handcraft](https://github.com/kevintngo/handcraft) | Use a finger track or its contact timing. Check thumb opposition and keep wrist IK under one owner. |
-| Character and hands | character-motion-capture | [Humanoit](https://github.com/azakhary/humanoit) | Fit body, clothing and hair. Check terms for each downloaded body or rig separately from the editor code. |
+| Character and hands | character-modeling | [Humanoit](https://github.com/azakhary/humanoit) | Fit body, clothing and hair in the browser, then export a GLB. Check terms for each downloaded body or rig separately from the editor code. |
+| Character and hands | character-modeling | [Avetis - a male face in Humanoit](https://x.com/azakhary/status/2137626363641110778) | Compare the likeness from the side as well as the front. Use an original face in your game. |
+| Character and hands | character-modeling | [Barney - sculpt, retopology, rig](https://x.com/Southclaws/status/2137628757951209720) | Bend elbow and knee fully after skinning. Count the edge loops across each joint. |
 | Character and hands | animation-biomechanics | [Mesh2Motion](https://mesh2motion.org/) | Test a quick rig on a proxy and check joint axes, twist and root scale before weighting final art. |
 | Character and hands | animation-biomechanics | [SkinTokens](https://github.com/VAST-AI-Research/SkinTokens) | Compare a predicted rig against a known deformation test. Record model and input terms before running. |
 | Art and materials | asset-pipeline | [Poly Haven](https://polyhaven.com/) | Use one neutral HDRI to compare roughness across variants. Keep exposure and camera fixed. |
+| Art and materials | asset-pipeline | [NVIDIA SimReady Assets](https://huggingface.co/datasets/nvidia/simready-assets) | Import one USD model. Check scale, polygon count and pivot, and write its credit line before you add more. |
 | Art and materials | asset-pipeline | [ambientCG](https://ambientcg.com/) | Compare measured surface scale and normal orientation under grazing light. Pack masks for the target shader. |
 | Art and materials | asset-pipeline | [Material Maker](https://www.materialmaker.org/) | Keep the graph and seed with exported maps. Check tiling at camera distance. |
 | Art and materials | vertical-slice | [Kenney](https://kenney.nl/assets) | Block out a readable prototype with a single pack. Track placeholder replacements. |
@@ -19,6 +22,8 @@ Use these links for discovery. Verify the source, current terms and engine compa
 | Player experience | level-design | [The Level Design Book](https://book.leveldesignbook.com/) | Check cover and sightlines in a blockout before dressing the scene. |
 | Player experience | game-ui-ux | [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/) | Test text size and redundant cues at the smallest supported resolution. |
 | Player experience | game-vfx | [JangaFX VDB samples](https://jangafx.com/software/embergen/download/free-vdb-animations) | Prototype a smoke volume. Compare memory and readability with a flipbook at gameplay distance. |
+| Player experience | game-vfx | [BigdreamVFX - generated clip to Niagara flipbook](https://x.com/BigdreamVFX/status/2137533278014066696) | Orbit the effect. Find the angle where the flat card shows and rebuild that part as geometry. |
+| Player experience | game-feel | [Shawn Tenam - study your own fights](https://shawnos.ai/blog/ai-game-building-playbook) | Measure one exchange at 60 fps and compare distance, contact and recovery with your game. |
 | Player experience | game-audio | [Sonniss GameAudioGDC](https://sonniss.com/gameaudiogdc/) | Audition short effects in a busy mix. Save the selected archive terms and check permitted uses before processing. |
 | Player experience | game-audio | [Mirli](https://github.com/mirli-ai/soundbox) | Generate local takes through MCP or the local API. Each model has its own licence; record model, licence and seed per take and verify output in the game mix. |
 | Loading screens | loading-recovery | [Lyra Sample Game](https://dev.epicgames.com/documentation/en-us/unreal-engine/lyra-sample-game-in-unreal-engine) | Check the CommonLoadingScreen plugin for the installed engine version. Exercise a return after defeat. |
@@ -38,4 +43,4 @@ Use these links for discovery. Verify the source, current terms and engine compa
 | Demo marketing | game-marketing | [From Campfire to Castle](https://www.youtube.com/watch?v=LSK0u3yR6Ys) | Compare the time-lapse with the playtest description. Label staged scenes and unavailable features. |
 | Demo marketing | game-marketing | [Where Kingdoms Grow - uncut gameplay](https://www.youtube.com/watch?v=WdYIahjKQmg) | Point out one detail to follow in real time, such as villagers wearing paths through grass. |
 
-Discovery credits include [Rishi](https://x.com/0xRishi/status/2135016470954271008) and [Meng To](https://x.com/MengTo). Other credits include [Offsyntax](https://x.com/offsyntax/status/2134386081701228681), [Cory](https://x.com/cory_wasnt_here/status/2134390653530288380) and [Blendi](https://x.com/BlendiByl/status/2134358303241384348).
+Discovery credits include [Rishi](https://x.com/0xRishi/status/2135016470954271008) and [Meng To](https://x.com/MengTo). [Jack](https://x.com/Jackmudr/status/2136735296133734554) pointed to the SimReady set. Other credits include [Offsyntax](https://x.com/offsyntax/status/2134386081701228681), [Cory](https://x.com/cory_wasnt_here/status/2134390653530288380) and [Blendi](https://x.com/BlendiByl/status/2134358303241384348).

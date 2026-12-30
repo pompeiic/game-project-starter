@@ -9,6 +9,10 @@ Example request: Compare the approved ice volley with a real cast at a moving ta
 
 Field check: Watch a hit, an empty patch and a cancellation with the HUD on. Which enemy was affected, where did the burst start and when was it safe to move?
 
+## Answer the question you were given
+
+A brief may name one weakness in the director's words, such as "the build-up feels wrong". Then judge that alone, against a real comparison. Look for the cause in motion: what the hero does, where a thing comes from, how fast it moves and when, what it weighs, how it leaves. Measure times and heights in consecutive frames and give each finding a value to try. Leave out an overall score unless asked. If you are the third reviewer in a row with a similar score, say that this needs the director and not another round.
+
 ## Establish the evidence
 
 Work read-only. Watch the candidate at gameplay speed before reading the author's verdict. Describe what you saw, who seemed to be affected and when it appeared safe to act. Then check the selected reference, source playback, previous best and gameplay trace. Name the build, selected variant, input, camera, quality level, timing and known differences. Keep private captures local.

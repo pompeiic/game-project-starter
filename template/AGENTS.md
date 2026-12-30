@@ -55,6 +55,8 @@ Before the first edit, name the skill for this kind of work and use what it says
 
 The director judges the game by playing it and may not program. Use the [playtest-handoff](.agents/skills/playtest-handoff/SKILL.md) skill whenever something is ready: how to start it, at most three things to look at, what isn't in yet. Start it the way they will before you call it ready. Keep `Play.cmd` in this folder starting the newest version. Only results they can see or play go to their review; steps stay with the coordinator.
 
+When you need a decision, have variants or finished something visible, put it on their review page with pictures or video through the [director-review](.agents/skills/director-review/SKILL.md) skill. Don't bury it in a chat. Send a picture of longer running work now and then.
+
 Keep this file under 20 KB with the [project-rules](.agents/skills/project-rules/SKILL.md) skill. Notes about one feature go into docs and get one link here.
 
 ## Work that finishes
