@@ -1,7 +1,7 @@
 """Which AI models may work on a project, and which one gets which kind of work.
 
 The director chooses a model per kind of work. A project without a choice uses the recommended
-ones. Names carry no version: the newest version in T3 is taken.
+ones. "opus" means the newest Opus in T3, also after an update. "opus@4.8" stays on that version.
 """
 
 import re
@@ -43,8 +43,19 @@ def order(version):
     return tuple(int(x) for x in re.findall(r"\d+", version))
 
 
+def family(key):
+    return key.split("@")[0]
+
+
+def label(version):
+    return ".".join(map(str, version))
+
+
 def available(agents, recent=()):
-    """{family: [provider id, model id]}: the newest version, from a provider this project uses if possible."""
+    """{family: [provider id, model id]} for the newest version and {family@version: ...} for each one.
+
+    A provider this project already uses comes first.
+    """
     recent = [x[0] for x in recent]
     out = {}
     for key, row in FAMILIES.items():
@@ -56,11 +67,12 @@ def available(agents, recent=()):
         ]
         if not found:
             continue
-        newest = max(x[0] for x in found)
         # A general-purpose app that also offers a model comes after the model's own service.
-        found = [x for x in found if x[0] == newest]
         found.sort(key=lambda x: (x[1] == "cursor" and key != "grok", recent.index(x[1]) if x[1] in recent else 99))
-        out[key] = [found[0][1], found[0][2]]
+        for version in sorted({x[0] for x in found}, reverse=True):
+            pair = next([x[1], x[2]] for x in found if x[0] == version)
+            out.setdefault(key, pair)
+            out[f"{key}@{label(version)}"] = pair
     return out
 
 
@@ -112,8 +124,9 @@ def routes(p, have):
     out = {}
     for route in ORDER:
         key = chosen["coordinator" if route == "astra-ultra" else route]
-        out[route] = {"key": key, "name": FAMILIES[key][0], "provider": have[key][0], "model": have[key][1],
-                      "effort": EFFORT.get((route, key), "")}
+        version = label(order(re.fullmatch(FAMILIES[family(key)][2], have[key][1]).group(1)))
+        out[route] = {"key": key, "name": FAMILIES[family(key)][0], "version": version, "provider": have[key][0], "model": have[key][1],
+                      "effort": EFFORT.get((route, family(key)), "")}
     return out
 
 
@@ -122,7 +135,7 @@ def message(rows):
     words = {"astra-ultra": "important and visual work", "opus": "code", "standard": "everyday work", "small": "small jobs with an automatic check"}
     return "\n".join([
         "The creative director chose the AI models for this project in Studio Desk. Use only these for new agents:",
-        *(f"- {text}: {rows[k]['name']} ({rows[k]['provider']} / {rows[k]['model']}{', effort ' + rows[k]['effort'] if rows[k]['effort'] else ''})" for k, text in words.items() if k in rows),
+        *(f"- {text}: {rows[k]['name']} {rows[k]['version']} ({rows[k]['provider']} / {rows[k]['model']}{', effort ' + rows[k]['effort'] if rows[k]['effort'] else ''})" for k, text in words.items() if k in rows),
         "Record this in docs/decisions.md if it changes an earlier rule. Agents that already work keep their model. No other reply than one short sentence is needed.",
     ])
 
@@ -148,13 +161,12 @@ def attach(app, projects, get, check, lock, save):
 
     def view(p):
         have = look(p)
-        used = set(jobs(p, have).values()) if have else set()
         return {
             "online": bool(have),
             "own": bool(p.get("models")),
             "list": [
-                {"key": k, "name": f[0], "account": f[1], "text": f[3], "cost": f[4], "on": k in used,
-                 "pair": have.get(k), "version": ".".join(map(str, order(re.fullmatch(f[2], have[k][1]).group(1)))) if k in have else ""}
+                {"key": k, "name": f[0], "account": f[1], "text": f[3], "cost": f[4], "ready": k in have,
+                 "versions": [x.split("@")[1] for x in have if x.startswith(k + "@")]}
                 for k, f in FAMILIES.items()
             ],
             "jobs": jobs(p, have) if have else {},

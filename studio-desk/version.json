@@ -1,6 +1,12 @@
 {
  "releases": [
   {
+   "version": "2026.12.30.6",
+   "notes": [
+    "Choose the exact version of an AI model for each kind of work, or always the newest."
+   ]
+  },
+  {
    "version": "2026.12.30.5",
    "notes": [
     "Choose the AI model for each kind of work, with the recommended, best, cheapest and fastest one marked.",

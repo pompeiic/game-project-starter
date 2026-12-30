@@ -55,8 +55,11 @@ async function previewLaunch(t, stage = 'implementation', candidate = '', handof
     const brief = [instruction, previous ? 'Previous findings for context\n' + previous : '', candidate ? 'Candidate commit ' + candidate : '', launchBrief(t), parallel, lead].filter(Boolean).join('\n\n')
 
     // Your chosen models first, the one for this kind of work on top. Then what was used here before.
-    const best = (stage === 'implementation' ? ai.routes?.opus : ai.routes?.coordinator) || {},
-        mine = (ai.list || []).filter(x => x.on && x.pair).sort((a, b) => (b.key === best.key) - (a.key === best.key))
+    const rows = ai.routes || {},
+        mine = [stage === 'implementation' ? rows.opus : rows.coordinator, ...Object.values(rows)].filter((x, i, all) => x && all.findIndex(y => y && y.model === x.model) === i).map(x => ({
+            ...x,
+            pair: [x.provider, x.model]
+        }))
     const same = (a, b) => a[0] === b[0] && a[1] === b[1]
     const models = [...mine.map(x => x.pair), ...(status.models || []).filter(x => !mine.some(y => same(y.pair, x)))]
     const choices = models.map(([provider, model], i) => '<option value="' + i + '">' + esc(mine[i] ? mine[i].name + ' ' + mine[i].version + (i ? '' : ' · your choice for this') : model + ' · ' + provider) + '</option>').join('')

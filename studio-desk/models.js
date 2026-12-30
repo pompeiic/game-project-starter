@@ -41,17 +41,22 @@ async function showModels() {
     let jobs = {
         ...d.jobs
     }
-    const ready = d.list.filter(x => x.pair),
-        missing = d.list.filter(x => !x.pair),
-        model = k => d.list.find(x => x.key === k)
+    const ready = d.list.filter(x => x.ready),
+        missing = d.list.filter(x => !x.ready),
+        family = k => k.split('@')[0],
+        model = k => d.list.find(x => x.key === family(k)),
+        older = k => k.includes('@') && k.split('@')[1] !== model(k).versions[0]
     const hints = (job, k) => HINTS.filter(([h]) => d.hints[job][h] === k).map(x => x[1])
-    const option = (job, x) => '<option value="' + x.key + '"' + (jobs[job] === x.key ? ' selected' : '') + '>' + esc(x.name + ' ' + x.version + (hints(job, x.key).length ? ' · ' + hints(job, x.key).join(', ') : '')) + '</option>'
+    const option = (job, key, text) => '<option value="' + key + '"' + (jobs[job] === key ? ' selected' : '') + '>' + esc(text) + '</option>'
+    // First the models, always in their newest version. Below, every version to stay on.
+    const options = job => '<optgroup label="Always the newest version">' + ready.map(x => option(job, x.key, [x.name + ' ' + x.versions[0], ...hints(job, x.key)].join(' · '))).join('') + '</optgroup>' +
+        '<optgroup label="Stay on one version">' + ready.flatMap(x => x.versions.map(v => option(job, x.key + '@' + v, x.name + ' ' + v + ' only'))).join('') + '</optgroup>'
     const draw = () => {
         const preset = PRESETS.find(([k]) => sameJobs(d.presets[k], jobs))
         box.innerHTML = '<div class="presets" role="group" aria-label="Quick choice">' + PRESETS.map(([k, title, text]) => '<button data-preset="' + k + '" aria-pressed="' + (preset?.[0] === k) + '"><b>' + (preset?.[0] === k ? '✓ ' : '') + title + '</b><span>' + text + '</span></button>').join('') + '</div>' +
-            '<h3>Or choose for each kind of work</h3><div class="modelList">' + JOBS.map(([k, title, text]) => '<label class="modelRow"><span><b>' + title + '</b><small>' + text + '</small></span><span class="pick"><select data-job="' + k + '">' + ready.map(x => option(k, x)).join('') + '</select><small>Cost: ' + esc(model(jobs[k]).cost.toLowerCase()) + '</small></span></label>').join('') + '</div>' +
-            (d.weak.includes(jobs.coordinator) || d.weak.includes(jobs.opus) ? '<p class="note">' + esc((d.weak.includes(jobs.coordinator) ? model(jobs.coordinator).name : model(jobs.opus).name)) + ' is made for small jobs. ' + (d.weak.includes(jobs.coordinator) ? 'Planning and design' : 'Difficult code') + ' will need more corrections from you.</p>' : '') +
-            '<details class="modelGuide"><summary>Compare the models</summary><table><tr><th>Model</th><th>Good for</th><th>Cost</th><th>Needs</th></tr>' + ready.map(x => '<tr><td><b>' + esc(x.name + ' ' + x.version) + '</b></td><td>' + esc(x.text) + '</td><td>' + esc(x.cost) + '</td><td>' + esc(x.account) + '</td></tr>').join('') + '</table>' +
+            '<h3>Or choose for each kind of work</h3><div class="modelList">' + JOBS.map(([k, title, text]) => '<label class="modelRow"><span><b>' + title + '</b><small>' + text + '</small></span><span class="pick"><select data-job="' + k + '">' + options(k) + '</select><small>' + (older(jobs[k]) ? 'Older version. There is ' + esc(model(jobs[k]).versions[0]) + '.' : 'Cost: ' + esc(model(jobs[k]).cost.toLowerCase())) + '</small></span></label>').join('') + '</div>' +
+            (d.weak.includes(family(jobs.coordinator)) || d.weak.includes(family(jobs.opus)) ? '<p class="note">' + esc((d.weak.includes(family(jobs.coordinator)) ? model(jobs.coordinator).name : model(jobs.opus).name)) + ' is made for small jobs. ' + (d.weak.includes(family(jobs.coordinator)) ? 'Planning and design' : 'Difficult code') + ' will need more corrections from you.</p>' : '') +
+            '<details class="modelGuide"><summary>Compare the models</summary><table><tr><th>Model</th><th>Good for</th><th>Cost</th><th>Needs</th></tr>' + ready.map(x => '<tr><td><b>' + esc(x.name + ' ' + x.versions[0]) + '</b></td><td>' + esc(x.text) + '</td><td>' + esc(x.cost) + '</td><td>' + esc(x.account) + '</td></tr>').join('') + '</table>' +
             (missing.length ? '<p class="sub">Not ready in T3: ' + esc(missing.map(x => x.name).join(', ')) + '</p>' : '') + '<p class="sub">“Fastest” comes from our own test with six small jobs. The biggest models weren’t timed.</p></details>' +
             '<p class="sub">Agents that already work keep their model.' + (p.coordinator ? ' Saving sends your coordinator a short message, which uses your AI account.' : '') + '</p>' +
             '<div class="row"><div class="spacer"></div><button class="primary" id="saveModels">Save</button></div>'
