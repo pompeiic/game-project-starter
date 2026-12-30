@@ -1,7 +1,7 @@
 """Which AI models may work on a project, and which one gets which kind of work.
 
-The director ticks models. From those, every kind of work gets its best fit. A project without a
-choice uses the recommended mix. Names carry no version: the newest version in T3 is taken.
+The director chooses a model per kind of work. A project without a choice uses the recommended
+ones. Names carry no version: the newest version in T3 is taken.
 """
 
 import re
@@ -68,43 +68,52 @@ def first(keys, have):
     return next((k for k in keys if k in have), "")
 
 
+# What the director chooses. Important work follows planning.
+JOBS = ("coordinator", "opus", "standard", "small")
+
+
 def presets(have):
-    everyday, small = first(("sol", "sonnet", "grok"), have), first(ORDER["small"][:3], have)
-    strong = [k for k in STRONG if k in have]
+    """{name: {job: family}}, from what is ready in T3."""
+    if not have:
+        return {}
+    everyday, small = first(ORDER["standard"], have), first(ORDER["small"], have)
     return {
-        "recommended": [k for k in FAMILIES if k in {*strong, everyday, small}],
-        "best": strong or [first(ORDER["coordinator"], have)],
-        "low": [k for k in FAMILIES if k in {everyday, small}],
+        "recommended": {j: first(ORDER[j], have) for j in JOBS},
+        "best": {j: hints(have)[j]["best"] for j in JOBS},
+        "low": {"coordinator": everyday, "opus": first(("sonnet", "sol", "grok", "terra", *ORDER["opus"]), have), "standard": everyday, "small": small},
     }
 
 
-def allowed(p, have):
-    """What the director ticked. If none of it is available now, the recommended mix."""
-    chosen = [k for k in p.get("models") or [] if k in have]
-    return chosen or (presets(have)["recommended"] if have else [])
+def hints(have):
+    """Guidance per kind of work: the recommended, best, cheapest and fastest model."""
+    return {
+        j: {
+            "recommended": first(ORDER[j], have),
+            "best": first(("opus", *ORDER["coordinator"]) if j == "opus" else ORDER["coordinator"], have),
+            "cheapest": first(("haiku", "luna", "terra", "grok", "sol", "sonnet", "opus", "astra"), have),
+            "fastest": first(("terra", "grok", "haiku", "luna"), have),
+        }
+        for j in JOBS
+    }
+
+
+def jobs(p, have):
+    """{job: family}: the director's choice, else the recommended one. A list is the older format."""
+    chosen = p.get("models") or {}
+    if isinstance(chosen, list):
+        chosen = {j: first(ORDER[j], [k for k in chosen if k in have]) for j in JOBS}
+    return {j: chosen[j] if chosen.get(j) in have else first(ORDER[j], have) for j in JOBS}
 
 
 def routes(p, have):
-    chosen = allowed(p, have)
+    if not have:
+        return {}
+    chosen = jobs(p, have)
     out = {}
-    for route, keys in ORDER.items():
-        if key := first(keys, chosen):
-            out[route] = {"key": key, "name": FAMILIES[key][0], "provider": have[key][0], "model": have[key][1],
-                          "effort": EFFORT.get((route, key), "")}
-    return out
-
-
-def tags(have):
-    out = {}
-    for name, key in (
-        ("Best", first(STRONG, have)),
-        ("Best for code", "opus" if "opus" in have and "astra" in have else ""),
-        ("Recommended", first(("sol", "sonnet", "grok"), have)),
-        ("Fastest", first(("terra", "grok", "haiku", "luna"), have)),
-        ("Cheapest", first(("haiku", "luna", "terra"), have)),
-    ):
-        if key:
-            out.setdefault(key, []).append(name)
+    for route in ORDER:
+        key = chosen["coordinator" if route == "astra-ultra" else route]
+        out[route] = {"key": key, "name": FAMILIES[key][0], "provider": have[key][0], "model": have[key][1],
+                      "effort": EFFORT.get((route, key), "")}
     return out
 
 
@@ -139,18 +148,20 @@ def attach(app, projects, get, check, lock, save):
 
     def view(p):
         have = look(p)
-        on, mark = allowed(p, have), tags(have)
+        used = set(jobs(p, have).values()) if have else set()
         return {
             "online": bool(have),
             "own": bool(p.get("models")),
             "list": [
-                {"key": k, "name": f[0], "account": f[1], "text": f[3], "cost": f[4], "tags": mark.get(k, []), "on": k in on,
+                {"key": k, "name": f[0], "account": f[1], "text": f[3], "cost": f[4], "on": k in used,
                  "pair": have.get(k), "version": ".".join(map(str, order(re.fullmatch(f[2], have[k][1]).group(1)))) if k in have else ""}
                 for k, f in FAMILIES.items()
             ],
-            "presets": presets(have) if have else {},
+            "jobs": jobs(p, have) if have else {},
+            "hints": hints(have) if have else {},
+            "presets": presets(have),
+            "weak": SMALL,
             "routes": routes(p, have),
-            "order": ORDER,
         }
 
     @app.get("/api/<pid>/models")
@@ -161,12 +172,12 @@ def attach(app, projects, get, check, lock, save):
     def choose(pid):
         p = get(pid)
         check(not request.environ.get("desk.mobile"), "Choose the models on your PC.")
-        keys = request.get_json().get("keys")
-        check(isinstance(keys, list) and keys and all(isinstance(k, str) and k in FAMILIES for k in keys), "Choose at least one model.")
+        want = request.get_json().get("jobs")
+        check(isinstance(want, dict) and set(want) == set(JOBS), "Choose a model for every kind of work.")
         have = look(p)
-        check(any(k in have for k in keys), "None of these models is ready in T3.")
+        check(all(isinstance(k, str) and k in have for k in want.values()), "One of these models isn't ready in T3.")
         with lock:
-            p["models"] = [k for k in FAMILIES if k in keys]
+            p["models"] = {j: want[j] for j in JOBS}
             save()
         told = False
         if p.get("coordinator"):
@@ -185,6 +196,6 @@ def attach(app, projects, get, check, lock, save):
         check(p, "No Studio Desk project for that folder.")
         have = look(p)
         check(have, "T3 can't be reached right now.")
-        return jsonify(chosenByDirector=bool(p.get("models")), allowed=allowed(p, have), routes=routes(p, have))
+        return jsonify(chosenByDirector=bool(p.get("models")), allowed=sorted(set(jobs(p, have).values())), routes=routes(p, have))
 
     return default, known

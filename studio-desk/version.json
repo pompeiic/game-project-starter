@@ -1,6 +1,14 @@
 {
  "releases": [
   {
+   "version": "2026.12.30.5",
+   "notes": [
+    "Choose the AI model for each kind of work, with the recommended, best, cheapest and fastest one marked.",
+    "Your answers reach a working agent right away instead of waiting until it is finished.",
+    "Today tells you when a computer your agents need is offline."
+   ]
+  },
+  {
    "version": "2026.12.30.4",
    "notes": [
     "A clearer review page: one thing at a time, nothing cut off, technical details in one place.",

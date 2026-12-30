@@ -212,7 +212,7 @@ async function home() {
         (p.mobile ? '' : '<section class="todayBox play" id="playCard">' + playCard(null) + '</section>') +
         '<section><h2>Needs you</h2><div id="pushBox"></div><div class="queue" id="needsYou"></div></section>' +
         '<section><h2>Happening now</h2><div id="autoBox"></div><div class="queue" id="workingNow"></div></section>' +
-        '<section id="lastShown"></section><div id="missed"></div><section id="wishes"></section></div>' +
+        '<section id="lastShown"></section><div id="away"></div><div id="missed"></div><section id="wishes"></section></div>' +
         '<div>' + (p.mobile ? '<section class="todayBox play" id="playCard">' + playCard(null) + '</section>' : '') + compose + '<section class="todayBox" id="latest" aria-live="polite"><h2>Playtest notes</h2><p>Checking…</p></section><div id="health"></div></div></div>' +
         '<div class="todayFoot"><button class="plain" id="startGuide">Show me around</button>' + (p.mobile ? '' : '<button class="plain" id="aiAccounts">AI accounts</button><button class="plain" id="unrealSetup">Unreal setup</button>') +
         '<details><summary>Use it on your phone</summary><p>' + (p.deviceUrl ? 'Connect Tailscale with the PC owner’s account, open <a href="' + esc(p.deviceUrl) + '">' + esc(p.deviceUrl) + '</a> and add it to your home screen.' : 'See “Optional private phone companion” in the Studio Desk guide.') + '</p></details></div></div>'
@@ -247,6 +247,7 @@ async function home() {
             }
         }
     })
+    api(url('/away')).then(d => here() && ($('#away').innerHTML = d.rows.map(x => '<div class="health"><p><b>' + esc(x) + ' is offline.</b> Agents and files on it wait until it’s switched on and connected again.</p></div>').join(''))).catch(() => {})
     api(url('/unread')).then(d => here() && ($('#missed').innerHTML = missedList(d))).catch(() => {})
     readToday().catch(e => here() && ($('#playCard').innerHTML = '<h2>Play the game</h2><p>' + esc(e.message) + '</p>'))
     try {

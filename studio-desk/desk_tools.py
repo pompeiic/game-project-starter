@@ -171,8 +171,19 @@ def show(path, tid, count=4):
     return data
 
 
+# Set by studio.py: speaks to a working agent right away. Returns False when nothing was sent.
+speak = None
+
+
 def send(path, tid, message):
-    """Queue a message for an existing thread. The text only travels on stdin."""
+    """Send to an existing thread: right away if possible, else queued. The text travels on stdin."""
+    if speak and THREAD.fullmatch(tid or ""):
+        try:
+            if speak(tid, message):
+                return
+        except Exception:
+            # It may have arrived. The callers treat this like a lost answer of the CLI.
+            raise subprocess.TimeoutExpired("T3", 20) from None
     command = cli()
     if not command or not THREAD.fullmatch(tid or ""):
         raise ValueError("T3 thread unavailable")

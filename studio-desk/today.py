@@ -4,13 +4,14 @@ Most work happens in the coordinator's chat. This page answers the questions tha
 between messages: can I play it, what is new in it, does anything need me?
 """
 
+import json
 import os
 import re
 import shutil
 import subprocess
 import threading
 import time
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from flask import abort, jsonify, request
@@ -249,6 +250,35 @@ def health(root):
     return found
 
 
+_away = {"at": 0.0, "rows": []}
+
+
+def away(p, now=None):
+    """Computers this project's agents used in the last week that can't be reached now.
+
+    Work and files there wait silently, and nobody else would tell the director.
+    """
+    since = (now or datetime.now(UTC)) - timedelta(days=7)
+    used = {
+        str(x.get("machine", "")).casefold()
+        for x in (p.get("leads") or {}).values()
+        if x.get("updatedAt") and datetime.fromisoformat(x["updatedAt"]) > since
+    }
+    if not used:
+        return []
+    with _unread_lock:
+        if time.monotonic() - _away["at"] > 120 or not _away["at"]:
+            try:
+                raw = subprocess.run(
+                    [desk.cli(), "environment", "list", "--json"], capture_output=True, timeout=25, creationflags=desk.FLAGS, check=True
+                ).stdout
+                rows = [x["label"] for x in json.loads(raw) if x["status"] == "unreachable"]
+            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+                rows = []
+            _away.update(at=time.monotonic(), rows=rows)
+        return [x for x in _away["rows"] if x.casefold() in used]
+
+
 def missing_list(p):
     """A project with a coordinator needs a list of wishes, or they stay buried in chats."""
     if not p.get("coordinator") or (Path(p["path"]) / WISHES).is_file():
@@ -280,6 +310,10 @@ def attach(app, get, check, field, lock, save):
             outbox=outbox(p),
             noteKey=note_key(p["path"]),
         )
+
+    @app.get("/api/<pid>/away")
+    def away_now(pid):
+        return jsonify(rows=away(get(pid)))
 
     @app.get("/api/<pid>/unread")
     def unread(pid):

@@ -1,27 +1,28 @@
-// Which AI models may work on this project. The director ticks them, Studio Desk assigns the work.
+// Which AI model does which work on this project. The director chooses per kind of work.
 const JOBS = [
-    ['coordinator', 'Planning and design'],
-    ['opus', 'Code'],
-    ['standard', 'Everyday work'],
-    ['small', 'Small checked jobs']
+    ['coordinator', 'Planning and design', 'Your coordinator, big decisions and how things look'],
+    ['opus', 'Code', 'New features and difficult fixes, with their tests'],
+    ['standard', 'Everyday work', 'Research, texts and everything in between'],
+    ['small', 'Small jobs', 'Clear little tasks that a test can check']
 ]
 const PRESETS = [
-    ['recommended', 'Recommended mix', 'Strong models where it counts, cheaper ones for simple work.'],
-    ['best', 'Only the best', 'Everything goes to the strongest models. Uses your plans up fastest.'],
+    ['recommended', 'Recommended', 'Strong models where it counts, cheaper ones for simple work.'],
+    ['best', 'Only the best', 'The strongest model for everything. Uses your plans up fastest.'],
     ['low', 'Low cost', 'For small plans. Expect more corrections on hard work.']
 ]
-const sameKeys = (a, b) => [...a].sort().join() === [...b].sort().join()
-
-const presetOf = d => {
-    const on = d.list.filter(x => x.on && x.pair).map(x => x.key)
-    return PRESETS.find(([k]) => sameKeys(d.presets[k] || [], on))?.[1] || 'Your own choice'
-}
+const HINTS = [
+    ['recommended', 'recommended'],
+    ['best', 'best'],
+    ['cheapest', 'cheapest'],
+    ['fastest', 'fastest']
+]
+const sameJobs = (a, b) => !!a && JOBS.every(([k]) => a[k] === b[k])
+const presetOf = d => PRESETS.find(([k]) => sameJobs(d.presets[k], d.jobs))?.[1] || 'Your own choice'
 
 // Next to the message box: what your next message is worked on with.
 async function modelLine() {
-    const box = $('#modelLine'),
-        project = p
-    if (!box) return
+    const project = p
+    if (!$('#modelLine')) return
     const d = await api(url('/models')).catch(() => null)
     if (project !== p || !$('#modelLine') || !d?.online) return
     $('#modelLine').innerHTML = 'AI models: <button class="plain" id="aiModels">' + esc(presetOf(d)) + '</button>'
@@ -31,37 +32,34 @@ async function modelLine() {
 async function showModels() {
     const project = p
     pop('AI models for ' + p.name, '<div id="modelBox"><p>Asking T3…</p></div>', true)
-    let d
-    try {
-        d = await api(url('/models'))
-    } catch (e) {
-        d = {
-            online: false
-        }
-    }
+    const d = await api(url('/models')).catch(() => ({
+        online: false
+    }))
     const box = $('#modelBox')
     if (!box || project !== p) return
     if (!d.online) return box.innerHTML = '<p>T3 can’t be reached right now. Open T3 Code and try again.</p>'
-    const on = new Set(d.list.filter(x => x.on && x.pair).map(x => x.key))
-    // The server's order, so you see the result before you save.
-    const fit = d.order
-    const name = k => d.list.find(x => x.key === k)?.name
+    let jobs = {
+        ...d.jobs
+    }
     const ready = d.list.filter(x => x.pair),
-        missing = d.list.filter(x => !x.pair)
+        missing = d.list.filter(x => !x.pair),
+        model = k => d.list.find(x => x.key === k)
+    const hints = (job, k) => HINTS.filter(([h]) => d.hints[job][h] === k).map(x => x[1])
+    const option = (job, x) => '<option value="' + x.key + '"' + (jobs[job] === x.key ? ' selected' : '') + '>' + esc(x.name + ' ' + x.version + (hints(job, x.key).length ? ' · ' + hints(job, x.key).join(', ') : '')) + '</option>'
     const draw = () => {
-        const preset = PRESETS.find(([k]) => sameKeys(d.presets[k] || [], on))
+        const preset = PRESETS.find(([k]) => sameJobs(d.presets[k], jobs))
         box.innerHTML = '<div class="presets" role="group" aria-label="Quick choice">' + PRESETS.map(([k, title, text]) => '<button data-preset="' + k + '" aria-pressed="' + (preset?.[0] === k) + '"><b>' + (preset?.[0] === k ? '✓ ' : '') + title + '</b><span>' + text + '</span></button>').join('') + '</div>' +
-            '<h3>Or choose yourself</h3><div class="modelList">' + ready.map(x => '<label class="modelRow"><input type="checkbox" data-model="' + x.key + '"' + (on.has(x.key) ? ' checked' : '') + '><span><b>' + esc(x.name + ' ' + x.version) + '</b>' + x.tags.map(t => '<i class="modelTag">' + esc(t) + '</i>').join('') + '<small>' + esc(x.text) + '</small></span><em>' + esc(x.account) + '<small>Cost: ' + esc(x.cost.toLowerCase()) + '</small></em></label>').join('') + '</div>' +
-            (missing.length ? '<p class="sub">Not ready in T3: ' + esc(missing.map(x => x.name).join(', ')) + '</p>' : '') +
-            '<h3>Who does what</h3><dl class="jobs">' + JOBS.map(([k, text]) => '<div><dt>' + text + '</dt><dd>' + esc(name(fit[k].find(x => on.has(x))) || '–') + '</dd></div>').join('') + '</dl>' +
-            (on.size && !on.has('astra') && !on.has('opus') ? '<p class="note">No strong model is chosen. Planning, design and difficult code will need more corrections from you.</p>' : '') +
-            '<p class="sub">Agents that already work keep their model.' + (p.coordinator ? ' Saving sends your coordinator a short message, which uses your AI account.' : '') + ' “Fastest” comes from our own test with six small jobs; the biggest models weren’t timed.</p>' +
-            '<div class="row"><div class="spacer"></div><button class="primary" id="saveModels"' + (on.size ? '' : ' disabled') + '>Save</button></div>'
+            '<h3>Or choose for each kind of work</h3><div class="modelList">' + JOBS.map(([k, title, text]) => '<label class="modelRow"><span><b>' + title + '</b><small>' + text + '</small></span><span class="pick"><select data-job="' + k + '">' + ready.map(x => option(k, x)).join('') + '</select><small>Cost: ' + esc(model(jobs[k]).cost.toLowerCase()) + '</small></span></label>').join('') + '</div>' +
+            (d.weak.includes(jobs.coordinator) || d.weak.includes(jobs.opus) ? '<p class="note">' + esc((d.weak.includes(jobs.coordinator) ? model(jobs.coordinator).name : model(jobs.opus).name)) + ' is made for small jobs. ' + (d.weak.includes(jobs.coordinator) ? 'Planning and design' : 'Difficult code') + ' will need more corrections from you.</p>' : '') +
+            '<details class="modelGuide"><summary>Compare the models</summary><table><tr><th>Model</th><th>Good for</th><th>Cost</th><th>Needs</th></tr>' + ready.map(x => '<tr><td><b>' + esc(x.name + ' ' + x.version) + '</b></td><td>' + esc(x.text) + '</td><td>' + esc(x.cost) + '</td><td>' + esc(x.account) + '</td></tr>').join('') + '</table>' +
+            (missing.length ? '<p class="sub">Not ready in T3: ' + esc(missing.map(x => x.name).join(', ')) + '</p>' : '') + '<p class="sub">“Fastest” comes from our own test with six small jobs. The biggest models weren’t timed.</p></details>' +
+            '<p class="sub">Agents that already work keep their model.' + (p.coordinator ? ' Saving sends your coordinator a short message, which uses your AI account.' : '') + '</p>' +
+            '<div class="row"><div class="spacer"></div><button class="primary" id="saveModels">Save</button></div>'
         $('#saveModels').onclick = async e => {
             e.currentTarget.disabled = true
             try {
                 const r = await api(url('/models'), {
-                    keys: [...on]
+                    jobs
                 })
                 if (project !== p) return
                 modal.close()
@@ -73,20 +71,25 @@ async function showModels() {
             }
         }
     }
+    const redraw = focus => {
+        const open = box.querySelector('.modelGuide').open
+        draw()
+        box.querySelector('.modelGuide').open = open
+        box.querySelector(focus).focus()
+    }
     box.onclick = e => {
         const b = e.target.closest('[data-preset]')
         if (!b) return
-        on.clear()
-        d.presets[b.dataset.preset].forEach(k => on.add(k))
-        draw()
-        box.querySelector('[data-preset="' + b.dataset.preset + '"]').focus()
+        jobs = {
+            ...d.presets[b.dataset.preset]
+        }
+        redraw('[data-preset="' + b.dataset.preset + '"]')
     }
     box.onchange = e => {
-        const k = e.target.dataset.model
+        const k = e.target.dataset.job
         if (!k) return
-        e.target.checked ? on.add(k) : on.delete(k)
-        draw()
-        box.querySelector('[data-model="' + k + '"]').focus()
+        jobs[k] = e.target.value
+        redraw('[data-job="' + k + '"]')
     }
     draw()
 }

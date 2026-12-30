@@ -58,6 +58,7 @@ def allowed(req, config):
             "agents",
             "today",
             "unread",
+            "away_now",
             "picture",
             "document",
             "find",

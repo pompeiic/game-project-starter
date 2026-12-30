@@ -61,7 +61,7 @@ const showQueue = () => shows.open.map(x => queueRow('data-a="openShow" data-id=
 const answeredList = () => shows.answered.length ? '<details class="older answered"><summary>Your answers · ' + shows.answered.length + '</summary>' + shows.answered.map(x => {
     const a = x.answer,
         what = a.say === 'pick' ? letter(a.pick) + ' · ' + x.options[a.pick].name : a.say === 'yes' ? 'Yes' : a.say === 'no' ? 'No' : ''
-    return '<div class="answeredRow">' + thumbOf(x) + '<div><b>' + esc(x.title) + '</b><p>' + esc([what, a.note].filter(Boolean).join(': ')) + '</p>' + (x.sent ? '<small>' + esc(ago(x.closed)) + '</small>' : '<button data-a="sendAgain" data-id="' + esc(x.id) + '">Not sent yet. Send again</button>') + '</div></div>'
+    return '<div class="answeredRow">' + thumbOf(x) + '<div><b>' + esc(x.title) + '</b><p>' + esc([what, a.note].filter(Boolean).join(': ')) + '</p>' + (x.sent ? '<small>' + (x.sent === 'agent' ? 'Sent to the agent' : 'Sent to your coordinator') + ' · ' + esc(ago(x.closed)) + '</small>' : '<button data-a="sendAgain" data-id="' + esc(x.id) + '">Not sent yet. Send again</button>') + '</div></div>'
 }).join('') + '</details>' : ''
 
 // One submission: the question, the pictures, then one row to answer.

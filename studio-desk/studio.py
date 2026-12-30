@@ -24,6 +24,7 @@ import board
 import cleanup
 import shelf
 import companion
+import coord_t3
 import coordinator
 import delivery
 import desk_tools as desk
@@ -1398,6 +1399,7 @@ board.attach(
     ),
 )
 
+desk.speak = coord_t3.speak
 model_default, model_known = aimodels.attach(app, lambda: state["projects"], get, check, lock, save)
 coordinator.default_model = lambda p: model_default(p, "coordinator")
 coordinator.attach(app, HOME, get, settings, reviewed, check, field, lock, save)

@@ -27,6 +27,10 @@ class NativeError(Exception):
     """No detail from the underlying transport is safe for the client."""
 
 
+class Rejected(NativeError):
+    """T3 answered no, so nothing was sent."""
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
@@ -138,7 +142,7 @@ def _connection(write=False):
                         continue
                     outcome = packet.get("exit", {})
                     if outcome.get("_tag") != "Success":
-                        raise NativeError
+                        raise Rejected
                     return outcome.get("value")
 
             yield origin, call
@@ -263,6 +267,42 @@ def file_info(name, size):
     }
 
 
+def speak(tid, text):
+    """Say something to a thread right away: a working agent reads it between two steps.
+
+    The T3 CLI only queues, and one turn can last for hours. Returns False when nothing was sent,
+    so the caller may use the CLI. NativeError means it may have arrived: never send it twice.
+    """
+    sending = False
+    try:
+        with _connection(write=True) as (_, call):
+            sending = True
+            call("orchestration.dispatchCommand", _message(tid, text, [], now=True))
+        return True
+    except Rejected:
+        return False
+    except NativeError:
+        if sending:
+            raise
+        return False
+
+
+def _message(tid, text, attachments, now):
+    return {
+        "type": "message.dispatch",
+        "commandId": uuid4().hex,
+        "messageId": uuid4().hex,
+        "threadId": tid,
+        "text": text,
+        "attachments": attachments,
+        # T3 refuses a message without its sender.
+        "createdBy": "user",
+        "creationSource": "web",
+        # "auto" starts an idle thread and steers a working one, like typing into T3 itself.
+        **({"dispatchMode": {"type": "start_immediately"}, "deliveryIntent": "auto"} if now else {"dispatchMode": {"type": "queue_after_active"}}),
+    }
+
+
 def dispatch(tid, text, model, files):
     with _connection(write=True) as (origin, call):
         attachments = []
@@ -279,15 +319,8 @@ def dispatch(tid, text, model, files):
                 with contextlib.suppress(Exception):
                     call("attachments.delete", {"attachmentId": attachment["id"]})
             raise
-        payload = {
-            "type": "message.dispatch",
-            "commandId": uuid4().hex,
-            "messageId": uuid4().hex,
-            "threadId": tid,
-            "text": text,
-            "attachments": attachments,
-            "dispatchMode": {"type": "queue_after_active"},
-        }
+        # A command or another model only makes sense for a turn of its own.
+        payload = _message(tid, text, attachments, now=not model and not text.startswith("/"))
         if model:
             payload["modelSelection"] = {"instanceId": model[0], "model": model[1]}
         call("orchestration.dispatchCommand", payload)
