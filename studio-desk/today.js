@@ -247,7 +247,12 @@ async function home() {
             }
         }
     })
-    api(url('/away')).then(d => here() && ($('#away').innerHTML = d.rows.map(x => '<div class="health"><p><b>' + esc(x) + ' is offline.</b> Agents and files on it wait until it’s switched on and connected again.</p></div>').join(''))).catch(() => {})
+    const askAway = again => api(url('/away')).then(d => {
+        if (!here()) return
+        if (!d.rows) return again && setTimeout(() => here() && askAway(false), 30000)
+        $('#away').innerHTML = d.rows.map(x => '<div class="health"><p><b>' + esc(x) + ' is offline.</b> Agents and files on it wait until it’s switched on and connected again.</p></div>').join('')
+    }).catch(() => {})
+    askAway(true)
     api(url('/unread')).then(d => here() && ($('#missed').innerHTML = missedList(d))).catch(() => {})
     readToday().catch(e => here() && ($('#playCard').innerHTML = '<h2>Play the game</h2><p>' + esc(e.message) + '</p>'))
     try {

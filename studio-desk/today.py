@@ -270,11 +270,12 @@ def away(p, now=None):
         if time.monotonic() - _away["at"] > 120 or not _away["at"]:
             try:
                 raw = subprocess.run(
-                    [desk.cli(), "environment", "list", "--json"], capture_output=True, timeout=25, creationflags=desk.FLAGS, check=True
+                    [desk.cli(), "environment", "list", "--json"], capture_output=True, timeout=45, creationflags=desk.FLAGS, check=True
                 ).stdout
                 rows = [x["label"] for x in json.loads(raw) if x["status"] == "unreachable"]
             except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
-                rows = []
+                # Not an answer, so it isn't kept. The page asks again.
+                return None
             _away.update(at=time.monotonic(), rows=rows)
         return [x for x in _away["rows"] if x.casefold() in used]
 
