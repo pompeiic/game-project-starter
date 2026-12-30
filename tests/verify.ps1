@@ -57,7 +57,7 @@ try {
     }
     foreach ($folder in '.agents','.claude') {
         if (!(Test-Path "$project\$folder\skills\game-resource-index\references\resources.md")) {throw "Missing resource table for $folder"}
-        foreach ($effectSkill in 'game-vfx','game-vfx-reviewer','asset-organization','game-foundation','unreal-code-structure') {
+        foreach ($effectSkill in 'game-vfx','game-vfx-reviewer','asset-organization','game-foundation','unreal-code-structure','agent-briefs') {
             $part="skills\$effectSkill\SKILL.md"
             $installed=Join-Path $project "$folder\$part"
             $source=Join-Path $kit "template\.agents\$part"
@@ -65,7 +65,7 @@ try {
                 throw "$effectSkill mismatch for $folder"
             }
         }
-        foreach ($part in 'SKILL.md','scripts\lead_plan.py') {
+        foreach ($part in 'SKILL.md','scripts\lead_plan.py','references\placement.md','references\automatic-mode.md','references\release-and-upkeep.md') {
             $expected=Join-Path $kit "template\.agents\skills\game-coordinator\$part"
             $actual=Join-Path $project "$folder\skills\game-coordinator\$part"
             if ((Get-FileHash $actual).Hash -ne (Get-FileHash $expected).Hash) {throw "Coordinator mismatch for $folder"}

@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 BASE = ROOT / "template/.agents/skills"
 GROUPS = {
-    "Direction": "game-quality-audit game-foundation vertical-slice game-coordinator research-before-implementation project-rules director-requests feedback-to-rules director-review",
+    "Direction": "game-quality-audit game-foundation vertical-slice game-coordinator agent-briefs research-before-implementation project-rules director-requests feedback-to-rules director-review",
     "Motion": "animation-key-poses character-motion-capture animation-reference-matching animation-biomechanics animation-prop-interaction animation-curve-polish animation-secondary-motion",
     "Play": "game-controls game-feel encounter-design level-design onboarding loading-recovery",
     "Presentation": "visual-readability game-ui-ux game-animation game-vfx game-vfx-reviewer game-audio",
@@ -80,6 +80,13 @@ def build():
     unknown = {w for w in re.findall(r"[a-z]+(?:-[a-z]+)+", table)} - names
     if unknown:
         raise ValueError("Unknown skills in the AGENTS.md table: " + ", ".join(sorted(unknown)))
+    # The lines per model exist twice: for people and agents here, for Studio Desk in its code.
+    scope = {}
+    exec(re.search(r"_SMALL = \(.*?\n}\n", (ROOT / "studio-desk/aimodels.py").read_text("utf8"), re.S)[0], scope)
+    briefs = (BASE / "agent-briefs/SKILL.md").read_text("utf8")
+    for model, lines in scope["BRIEFS"].items():
+        if lines not in briefs:
+            raise ValueError("agent-briefs and Studio Desk differ for " + model)
     if table not in (ROOT / "studio-desk/preproduction.py").read_text("utf8"):
         raise ValueError("Studio Desk gives new projects another skill table than template/AGENTS.md")
     resource_section(rows)

@@ -257,7 +257,7 @@ The director speaks in wishes, not in skill names. Translate every wish into ski
 | What can I test, show me | playtest-handoff, director-review |
 | Release, trailer, store page | release-readiness, game-marketing, dev-journal |
 
-Write the chosen skills into each assignment and read them before the first edit. The final report says which ones were used and what changed because of them. If no skill fits, say so and use research-before-implementation.
+Write the chosen skills into each assignment and read them before the first edit. Assignments for other agents follow agent-briefs. The final report says which ones were used and what changed because of them. If no skill fits, say so and use research-before-implementation.
 
 For a symptom choose the narrowest one. If the task spans a whole milestone or asks for an independent quality review, use [game-quality-audit](.agents/skills/game-quality-audit/SKILL.md) with the normal camera and HUD. Report findings before changes. A routine patch does not require a separate audit.
 
@@ -402,7 +402,7 @@ def initialize(root, answers, plans):
             if (
                 git
                 and subprocess.run(
-                    [git, *args], check=False, cwd=root, capture_output=True, timeout=15
+                    [git, *args], check=False, cwd=root, capture_output=True, timeout=90
                 ).returncode
                 == 0
             ):

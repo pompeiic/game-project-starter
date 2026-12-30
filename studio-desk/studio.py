@@ -1405,6 +1405,7 @@ board.attach(
 desk.speak = coord_t3.speak
 model_default, model_known = aimodels.attach(app, lambda: state["projects"], get, check, lock, save)
 coordinator.default_model = lambda p: model_default(p, "coordinator")
+desk.advice = aimodels.advice
 coordinator.attach(app, HOME, get, settings, reviewed, check, field, lock, save)
 leads.attach(app, lambda: state["projects"], task, check, field, lock, save)
 notify.enabled = lambda: config.get("notify") is not False

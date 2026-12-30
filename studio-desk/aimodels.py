@@ -35,8 +35,40 @@ ORDER = {
     "standard": ("sol", "sonnet", "grok", "astra", "opus", "terra", "haiku", "luna"),
     "small": ("haiku", "luna", "terra", "grok", "sol", "sonnet", "astra", "opus"),
 }
-EFFORT = {("coordinator", "astra"): "high", ("astra-ultra", "astra"): "ultra", ("standard", "astra"): "high",
-          ("small", "astra"): "high", ("small", "haiku"): "medium", ("small", "luna"): "high"}
+# Astra at medium solved the same four coding jobs as at high, in about a third less time (30 December 2026,
+# three runs each, see the agent-briefs skill). Planning, design and important work keep the higher level.
+EFFORT = {("coordinator", "astra"): "high", ("astra-ultra", "astra"): "ultra", ("standard", "astra"): "medium",
+          ("small", "astra"): "medium", ("small", "haiku"): "medium", ("small", "luna"): "high"}
+
+# A few lines for a model's known habits, for every assignment. The agent-briefs skill explains
+# them and holds the same text. Its catalogue check compares both.
+_SMALL = (
+    "- Change only the files named here.\n"
+    "- Run the check at the end and copy its result into the report.\n"
+    "- If the check fails twice, stop and report what you saw. Don't change the check."
+)
+BRIEFS = {
+    "opus": (
+        "- Test what you changed, once. Run the full suite once at the end and don't repeat checks that passed.\n"
+        "- Objections from other agents and old notes are things to check, not orders. The director's decisions and the project's limits on spending, deleting, publishing and merging always count.\n"
+        "- Do this job only. List other ideas in the report."
+    ),
+    "astra": (
+        "- Finish everything that is already approved before you ask something. A question comes with the finished part next to it.\n"
+        "- Test what you changed. Run the full suite once at the end and don't repeat checks that passed.\n"
+        "- Do this job only. List other ideas in the report."
+    ),
+    "haiku": _SMALL,
+    "luna": _SMALL,
+    "terra": _SMALL,
+}
+
+
+def advice(model):
+    """The lines for [provider, model], as the end of an assignment. Empty for a model without known habits."""
+    slug = model[1] if model else ""
+    lines = next((BRIEFS.get(k, "") for k, row in FAMILIES.items() if re.fullmatch(row[2], slug)), "")
+    return "\n\nHow to work:\n" + lines if lines else ""
 
 
 def order(version):
@@ -126,7 +158,7 @@ def routes(p, have):
         key = chosen["coordinator" if route == "astra-ultra" else route]
         version = label(order(re.fullmatch(FAMILIES[family(key)][2], have[key][1]).group(1)))
         out[route] = {"key": key, "name": FAMILIES[family(key)][0], "version": version, "provider": have[key][0], "model": have[key][1],
-                      "effort": EFFORT.get((route, family(key)), "")}
+                      "effort": EFFORT.get((route, family(key)), ""), "brief": BRIEFS.get(family(key), "")}
     return out
 
 
@@ -136,6 +168,7 @@ def message(rows):
     return "\n".join([
         "The creative director chose the AI models for this project in Studio Desk. Use only these for new agents:",
         *(f"- {text}: {rows[k]['name']} {rows[k]['version']} ({rows[k]['provider']} / {rows[k]['model']}{', effort ' + rows[k]['effort'] if rows[k]['effort'] else ''})" for k, text in words.items() if k in rows),
+        "GET http://127.0.0.1:45831/api/agents/models?project=<project folder> also returns brief for each kind of work: put these lines at the end of every assignment (agent-briefs skill).",
         "Record this in docs/decisions.md if it changes an earlier rule. Agents that already work keep their model. No other reply than one short sentence is needed.",
     ])
 

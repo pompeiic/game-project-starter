@@ -32,6 +32,14 @@ window.starterSkills = [
     "check": "Can the reviewer name the first readable warning frame and the last accepted input on the same recorded attack?"
   },
   {
+    "name": "agent-briefs",
+    "title": "Assignments that fit the model",
+    "category": "Direction",
+    "description": "Write the assignment for another agent so it fits the model that will do the work - goal, limits, proof, and a few lines for that model's known habits - and choose how hard it should think. Use before starting or messaging any agent, when an agent over-tests, stops too early or asks too much, and when a new model version arrives.",
+    "prompt": "Our agents test everything five times and then stop to ask me. Fix their assignments.",
+    "check": "Give the same small job twice, once with the lines and once without. Does it still pass the hidden check, and what did it stop doing?"
+  },
+  {
     "name": "research-before-implementation",
     "title": "Research before implementation",
     "category": "Direction",

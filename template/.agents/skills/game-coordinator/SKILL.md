@@ -33,55 +33,15 @@ Own the milestones as well. When every card of a milestone is closed, collect th
 
 Record owner, dependencies, expected player-visible change, exact base, owned files, acceptance checks and evidence. Reserve shared interfaces, integration, documentation and final checks for one named writer. Split read-only research from writes. If two leads need the same file, assign it to one, agree an interface and queue dependent edits. Folder ownership covers its descendants. Include generated files and asset source packages.
 
-## Automatic mode
+## Read when it comes up
 
-The director can switch on automatic mode in Studio Desk for one milestone. Desk then sends you the next round when your turn ended, nobody else works and nothing blocks. Treat each round as a normal work request inside that milestone.
-
-- Divide the milestone first if it has no stages yet: 3 to 6, the biggest risk first, each with something to see or play. Use the plan command of the director-review skill and get the director's yes with a blocking question. Then go stage by stage.
-- Finish and verify one card per round before you open the next. A round that changes nothing counts, and after two of them Desk stops.
-- Send decisions as questions with choices and your recommendation. Mark them blocking only when nothing else in the milestone can go on. Then end your turn, because an open blocking question pauses the mode and the answer continues it.
-- Send finished results as results and go on with a card that doesn't depend on them. Don't pile up more than five.
-- When every card is done, send the evidence for the milestone's gate as a blocking question: continue, change or stop. Never start the next milestone yourself.
-- It gives no new rights. Spending, publishing, releases, deleting and changes to approved designs still need a yes or a standing approval.
-
-## Model selection
-
-The director chooses the allowed models per project in Studio Desk. Read them before you place work: `GET http://127.0.0.1:45831/api/agents/models?project=<project folder>`. The answer names provider, model and effort for every route. Use only those. An explicit wish in the chat comes first, a standing rule in docs/decisions.md counts too. Never claim an existing session changed model. If Studio Desk doesn't answer, use the last choice you know and say so.
-
-| Route | For |
+| Before you | Read |
 |---|---|
-| small | A defined job with an automatic check: rename, move numbers into data, translate a list, sort files, extract from logs |
-| standard | Research, planning, mixed work and everything unclear |
-| opus | Code with a defined outcome, including its tests |
-| astra-ultra | Player-facing design, visual fidelity, architecture, complex integration, release decisions |
+| start an agent, choose a model or a machine, or set a /goal | [placement](references/placement.md), and take the model's lines from [agent-briefs](../agent-briefs/SKILL.md) |
+| do a round of automatic mode | [automatic mode](references/automatic-mode.md) |
+| prepare a release, write the journal, set up a machine or run low on disk space | [releases and upkeep](references/release-and-upkeep.md) |
 
-When the director allows only the best models, every route resolves to one of them. The rules below then still help you write clear assignments, but no job goes to a cheaper model.
-
-**Rules for small jobs.** Cheap models finish quickly and sometimes report success on work they got wrong. So:
-
-- Give a small job only when a command proves the result: a test, a script, a comparison of files. Write that command into the assignment as check, run it yourself, and never accept "done" as evidence.
-- State the exact files, what must stay unchanged and one example. Leave out the project's history.
-- A failed check moves the job one level up (failed=1, then 2). Don't let a cheap model try again: the second round costs more than the better model.
-- Never use small for how something looks, feels, sounds or reads, for decisions, for anything the director will judge, or for deleting. A reviewer is never cheaper than the author's route.
-- Bundle small jobs that touch the same files. Starting an agent costs more than a tiny edit, so do that one yourself.
-
-Classify each job before placement. Set easy=true with check and writes, codingOnly=true or important=true, or route for an explicit override. Supply each host's routes using the live catalog and known access, omitting failed or unauthenticated providers. The planner returns a route for each assignment. Verify each identifier against the selected host before launching. Never guess based on a provider name.
-
-For T3, set the exact model and provider instance on launch. Use modelSelection.options for a lead conversation and target.options for a delegated task. Confirm returned model, effort and run state. A catalog entry alone does not establish access. If a launch fails, report the reason, preserve completed work and request direction before changing providers or models. Do not retry an active assignment. Keep unrelated work moving.
-
-## Durable goals
-
-Preserve the director's /goal semantics. For several explicit goals use separate lead conversations when available so each has its own persistent objective. Send the full objective as /goal with player-visible outcomes and evidence requirements. Read back the goal status for each lead. A running conversation, a completed assignment or a branch push alone does not establish a durable goal. If persistence is unavailable, state that gap and retain the outstanding work under the coordinator's active goal. Never create a persistent goal for a routine request that did not ask for one.
-
-Require verification in the integrated game for each player-facing objective. Ask leads to hand off a testable revision early and keep responsibility through the evidence review. Return concrete observations from the actual build, request fixes for unmet criteria and recheck the combined result. Keep the goal open while material issues remain. Use completion criteria, not elapsed time, to judge impact.
-
-## Automatic placement
-
-1. Inspect local and linked environments and their current load, project registration, open work, access, model availability and branch state. With T3 use t3_environment_links, t3_environment_read, t3_project_list and the appropriate thread and worktree readers. Verify the repository identity. Never match by title alone. A linked machine does not imply it has the engine, licensed content, LFS, plugins, GPU, a matching revision or permission to receive private material.
-2. Run scripts/lead_plan.py with a fresh JSON snapshot on stdin. The script calculates placements without connecting to machines or launching anything. See its module example. Include only authorized machines and verified capabilities. Reserve capacity for the director's active desktop. Assign code, design and research off-device when suitable. Keep hardware, rendering and content checks on machines with the required resources. Split implementation from verification if appropriate.
-3. Launch ready assignments immediately using available authorized agent tools. Use one isolated worktree per writer, on the selected machine, from the exact agreed base. Use the normal linked-machine worktree workflow. Where a linked delegate cannot isolate edits, use a separate lead conversation with a worktree when authorized, or serialize writes on a safe checkout. Pass the environment and project IDs explicitly. Keep credentials, private evidence and proprietary packs local. Do not silently substitute providers. Check actual start and record the returned link. A prepared workspace is not an active agent.
-4. Send one brief per owner. Include the outcome, boundaries, dependencies, allowed paths, exact revision, relevant project skills, tests and how to return the result. Require a progress update when the interface changes, immediate blockers and a final report with the revision, checks, risks and rollback. Use a stable request ID per project, card and attempt. On timeout inspect the previous launch before retrying. Never duplicate an active writer.
-5. Keep independent work moving. Follow each tool's completion or waiting instructions. Refresh load and ownership before each dispatch and after a handoff. Queue busy, conflicting or dependent work with a reason and the event that releases it. If a host disappears, confirm the prior writer is stopped or its branch is safe before relocating it. Use a local fallback for eligible work. If tools are unavailable report the precise gap, continue locally and retain the queue.
+Starting an agent, buying, deleting, merging, publishing and releasing are the steps where a missed rule costs most. Open the file first, also when you think you know it.
 
 ## Briefs that finish
 
@@ -94,16 +54,6 @@ Start new gameplay as a rough playable version: placeholder shapes and colours, 
 Before heavy work on the Studio Desk PC (engine builds, cooks, long test or soak runs, new local leads) check GET http://127.0.0.1:45831/api/load. When busy is true, the PC is over its CPU, memory or GPU limits: wait, or place the work on another machine. Studio Desk itself holds queued starts while the PC is busy.
 
 When the models change, recheck rules that exist only because an older model needed them, and drop the ones that now just cost time.
-
-## Releases
-
-Every release goes through the coordinator. Check disk space first: a cook that runs out of space costs an hour. Leads never build release packages, upload or publish. Before a release, have a QA agent on a different model from the one that wrote the changes review the candidate: the changes since the last release, risky areas, feature switches and a short play pass of the actual build. QA names the exact build it tested (branch and commit, or build number), so its findings never get mixed with an older build. Report its findings and the switches that can turn new features off. The director still decides when it ships.
-
-## Journal and disk space
-
-Keep the development story with the dev-journal skill: when you merge work that changes what players see, finish a milestone or playtest round, change direction or release, write the journal entry in docs/journal with before and after images. Ask leads for a short Journal paragraph and screenshot paths in their reports. Studio Desk shows the journal in its Library.
-
-Every machine that works on the project runs the disk-cleanup skill's daily task. Install it when you set up a machine (scripts/install_task.ps1). When a machine runs low on space or a worktree can't be created, run its dry run there and then apply it. Never delete a workspace by hand while a linked art folder is inside.
 
 ## Report back through Studio Desk
 

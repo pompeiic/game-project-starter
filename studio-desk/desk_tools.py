@@ -229,6 +229,11 @@ def base(path):
     return None
 
 
+def advice(model):
+    """Set by studio.py: lines for the habits of the chosen model."""
+    return ""
+
+
 def start(path, brief, model, sha, label):
     command = cli()
     if not command or not re.fullmatch("Desk-[A-Za-z0-9-]{1,48}-[a-f0-9]{12}", label):
@@ -248,7 +253,7 @@ def start(path, brief, model, sha, label):
     result = subprocess.run(
         [*args, ".", "-"],
         cwd=path,
-        input=brief.encode("utf8"),
+        input=(brief + advice(model)).encode("utf8"),
         timeout=75,
         capture_output=True,
         creationflags=FLAGS,

@@ -1,6 +1,13 @@
 {
  "releases": [
   {
+   "version": "2026.12.30.10",
+   "notes": [
+    "Agents get a few extra lines that fit their AI model, so they test less twice and finish before they ask.",
+    "Small and everyday jobs run faster with the same model."
+   ]
+  },
+  {
    "version": "2026.12.30.9",
    "notes": [
     "New projects research how good games do it and what the engine already offers before anything is built.",
