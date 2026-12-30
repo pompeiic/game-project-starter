@@ -59,7 +59,7 @@ def available(agents, recent=()):
         newest = max(x[0] for x in found)
         # A general-purpose app that also offers a model comes after the model's own service.
         found = [x for x in found if x[0] == newest]
-        found.sort(key=lambda x: (recent.index(x[1]) if x[1] in recent else 99, x[1] == "cursor" and key != "grok"))
+        found.sort(key=lambda x: (x[1] == "cursor" and key != "grok", recent.index(x[1]) if x[1] in recent else 99))
         out[key] = [found[0][1], found[0][2]]
     return out
 
