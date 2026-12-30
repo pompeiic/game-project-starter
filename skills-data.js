@@ -11,7 +11,7 @@ window.starterSkills = [
     "name": "game-foundation",
     "title": "Game foundation",
     "category": "Direction",
-    "description": "Research how comparable games solve the core mechanics and which engine features, official samples, plugins and packs already do it, before a grey box, first playable, new genre or big new mechanic is built. Use for \"make a racing game\", \"add vehicles\", \"we need an inventory\" and any request that would start a system from nothing.",
+    "description": "Research how comparable games solve the core mechanics and which built-in engine systems, official samples and well-known frameworks already do it, before a grey box, first playable, new genre or big new mechanic is built. Use for \"make a racing game\", \"add vehicles\", \"we need an inventory\" and any request that would start a system from nothing.",
     "prompt": "We want to make an arcade racing game with drifting. What should we build on?",
     "check": "For every core mechanic, can you name what already exists, why you use it or not, and the trial that would have proved you wrong?"
   },

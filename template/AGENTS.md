@@ -35,7 +35,7 @@ Read only the relevant guidance, usually two to five skills per job. A coordinat
 
 Before choosing an approach or editing files for any implementation, use [research-before-implementation](.agents/skills/research-before-implementation/SKILL.md) (Claude copy in .claude/skills). This applies to coordinators and leads, including fixes and follow-ups. Check local evidence even for small edits. For substantial, unfamiliar or recurring problems, research current primary sources and compare viable approaches before writing code. Share the recommendation and how you will verify it, then proceed within the approved scope.
 
-**Never start a system from nothing.** Before the first grey box, the first playable and every later mechanic that needs a new system, use [game-foundation](.agents/skills/game-foundation/SKILL.md): how good games solve it, what the engine, official samples, plugins and owned packs already do, one small trial. The result goes into docs/foundation.md. No gameplay code for a mechanic without its row there.
+**Never start a system from nothing.** Before the first grey box, the first playable and every later mechanic that needs a new system, use [game-foundation](.agents/skills/game-foundation/SKILL.md): how good games solve it, what the engine's built-in systems, official samples and very well-known frameworks already do, one small trial. Kits from single sellers are never the base. The result goes into docs/foundation.md. No gameplay code for a mechanic without its row there.
 
 In Unreal, decide module, folder, base class and data owner with [unreal-code-structure](.agents/skills/unreal-code-structure/SKILL.md) before the first class of a feature, and run its check before integration.
 

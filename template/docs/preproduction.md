@@ -22,7 +22,7 @@ Interview one topic at a time. Capture the fantasy, core loop, pillars, systems,
 
 ## 6. Research how games like this are built
 
-Use the game-foundation skill for the three to five core mechanics in docs/gdd.md. Learn how good games solve them, then look for engine features, official samples, plugins and packs that already do it. Try the best candidate small and separate from the game. Fill docs/foundation.md and show the director one question: what we use, what we build ourselves and why. No gameplay code before that.
+Use the game-foundation skill for the three to five core mechanics in docs/gdd.md. Learn how good games solve them, then look for built-in engine systems, official samples and very well-known frameworks that already do it. Try the best candidate small and separate from the game. Fill docs/foundation.md and show the director one question: what we use, what we build ourselves and why. No gameplay code before that.
 
 ## 7. Choose architecture and prototype scope
 

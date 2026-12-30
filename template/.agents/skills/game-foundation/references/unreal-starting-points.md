@@ -20,7 +20,7 @@ Checked on 30 December 2026 for Unreal Engine 5.8 and 5.9. A status changes with
 | Sample | Learn or take | Mind |
 |---|---|---|
 | [Lyra](https://www.fab.com/listings/93faede1-4434-47c0-85f1-bf27c0820ad0) | Shooter base with abilities, teams, multiplayer and features as plugins | Large. Take it whole for a similar game, otherwise read it and take ideas |
-| [Game Animation Sample](https://www.fab.com/listings/880e319a-a59e-4ed2-b268-b32dac7fa016) | Third-person movement with motion matching, traversal, over 500 animations | Newer versions use Mover, see below |
+| [Game Animation Sample](https://www.fab.com/listings/880e319a-a59e-4ed2-b268-b32dac7fa016) | Third-person movement with motion matching, traversal, over 500 animations | First choice for third-person movement. Newer versions use Mover, see below |
 | [Stack O Bot](https://www.fab.com/listings/b4dfff49-0e7d-4c4b-a6c5-8a0315831c9c) | A small complete game with objectives, puzzles and comments inside | Third-person platformer |
 | [City Sample](https://www.fab.com/listings/4898e707-7855-404b-af0e-a505ee690e68) | Big city, traffic, crowds, generated buildings | Very large. Use its separate packs where possible |
 
@@ -30,7 +30,7 @@ Samples may be used in commercial games, not passed on by themselves. Keep their
 
 | Need | Look at first | Status and warning |
 |---|---|---|
-| Cars with wheels and suspension | [Chaos Vehicles](https://dev.epicgames.com/documentation/unreal-engine/chaos-vehicles) | Made for physical driving. Compare it with a simple arcade model of your own on one corner before you decide |
+| Cars with wheels and suspension | [Chaos Vehicles](https://dev.epicgames.com/documentation/unreal-engine/chaos-vehicles) | The built-in choice, also used by the Vehicle template. For arcade handling tune grip, torque and steering first, then add drift and boost on top |
 | Vehicles from parts | Chaos Modular Vehicles | Experimental in 5.8 and 5.9 |
 | Walking, jumping, network movement | Character Movement Component | The established way |
 | The same, new generation | Mover | Experimental in 5.8. Epic recommends it for projects that start now, but its interface still changes |

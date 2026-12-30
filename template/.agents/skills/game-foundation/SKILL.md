@@ -1,6 +1,6 @@
 ---
 name: game-foundation
-description: Research how comparable games solve the core mechanics and which engine features, official samples, plugins and packs already do it, before a grey box, first playable, new genre or big new mechanic is built. Use for "make a racing game", "add vehicles", "we need an inventory" and any request that would start a system from nothing.
+description: Research how comparable games solve the core mechanics and which built-in engine systems, official samples and well-known frameworks already do it, before a grey box, first playable, new genre or big new mechanic is built. Use for "make a racing game", "add vehicles", "we need an inventory" and any request that would start a system from nothing.
 ---
 
 # Game foundation
@@ -10,7 +10,7 @@ Nobody writes a system from nothing before they know what exists. This is the re
 ## When
 
 - **Before the grey box:** how comparable games solve the core mechanics, and which rules and numbers are known to work. The grey box tests your twist on them, not the basics everybody already knows.
-- **Before the first playable:** what the engine, official samples, plugins and packs already provide, tried in the target engine version.
+- **Before the first playable:** what the engine, official samples and well-known frameworks already provide, tried in the target engine version.
 - **Before every later mechanic that needs a new system.** Only for that mechanic. Reuse the page while the engine version and the goal still fit.
 
 No gameplay code for a mechanic before its row in docs/foundation.md is filled in. Agents may work in parallel on different mechanics, one row each.
@@ -28,10 +28,14 @@ For each mechanic look at two or three games known for it. Prefer talks and arti
 Search in this order and stop at the first one that carries the mechanic:
 
 1. This project and the studio's other projects.
-2. Engine features and plugins that ship with the installed version.
-3. Official templates and samples. For Unreal start with [starting points](references/unreal-starting-points.md).
-4. Packs the director already owns, then maintained open source, then packs to buy.
-5. Your own system, only for what is left.
+2. Systems and plugins that ship with the engine, for example Chaos Vehicles for driving or the Gameplay Ability System for abilities.
+3. Official templates and samples from the engine maker, for example the Game Animation Sample for movement or Lyra for a shooter. For Unreal start with [starting points](references/unreal-starting-points.md).
+4. Very well-known frameworks that many released games use, that have been maintained for years and have good documentation, such as Wwise or FMOD for sound. Name released games that use it, or it doesn't count.
+5. Your own code on top of 2 to 4, only for what is left.
+
+**A random store asset is not a framework.** Kits and gameplay plugins from single sellers and small repositories never become the base of a mechanic, and you don't recommend buying one, however well they fit. You may look at how they solve something. Store packs are for content: models, animations, sounds and effects. If the director names a kit themselves, check it and say honestly what depending on it means.
+
+When the built-in system feels different from what the game needs, tune and extend it before you replace it. Arcade driving on Chaos Vehicles starts with its own settings and a small layer for drift and boost. Only a trial that failed after honest tuning justifies an own system, and docs/foundation.md says what was tried.
 
 Check for each candidate: supported by the installed engine version, status (production ready, beta or experimental), last update, licence and AI terms, price, source included, multiplayer if the game needs it, and what it forces on the rest of the game. A page that praises it is no evidence. Buying needs the director's yes.
 
