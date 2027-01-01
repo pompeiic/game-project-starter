@@ -57,7 +57,7 @@ try {
     }
     foreach ($folder in '.agents','.claude') {
         if (!(Test-Path "$project\$folder\skills\game-resource-index\references\resources.md")) {throw "Missing resource table for $folder"}
-        foreach ($effectSkill in 'game-vfx','game-vfx-reviewer','asset-organization','game-foundation','unreal-code-structure','agent-briefs') {
+        foreach ($effectSkill in 'game-vfx','game-vfx-reviewer','asset-organization','game-foundation','unreal-code-structure','agent-briefs','worst-first') {
             $part="skills\$effectSkill\SKILL.md"
             $installed=Join-Path $project "$folder\$part"
             $source=Join-Path $kit "template\.agents\$part"

@@ -11,7 +11,9 @@ let shows = {
 
 const showSrc = (x, n) => url('/show/' + x.id + '/' + n)
 const letter = i => String.fromCharCode(65 + i)
-const showOpen = () => shows.open.find(x => x.id === showId)
+// A link can also lead to running work or to something you already answered.
+const findShow = id => [...shows.open, ...shows.progress, ...shows.answered].find(x => x.id === id)
+const showOpen = () => findShow(showId)
 // A card whose result was sent with pictures is judged there, not twice.
 const shownCards = () => new Set(shows.open.map(x => x.task).filter(Boolean))
 const needCount = () => shows.open.length + reviewSplit().fresh.filter(t => !shownCards().has(t.id)).length
@@ -33,7 +35,7 @@ async function showsChanged(ids) {
     await loadShows()
     if (tab === 13) updateCounts()
     // Never pull the page away from under an answer you are writing.
-    if (tab === 12 && (!showId || !shows.open.some(x => x.id === showId)) && !document.querySelector('#showNote')?.value) reviews()
+    if (tab === 12 && (!showId || !showOpen()) && !document.querySelector('#showNote')?.value) reviews()
     else if (tab === 12 && $('.reviewQueue')) {
         keepOpen(() => $('.reviewQueue').innerHTML = queueList(reviewQueue(), p.tasks.find(t => !showId && t.id === reviewId)))
         if ($('.reviewMain')) $('.heading p').textContent = waitText(reviewQueue().length + shows.open.length)
@@ -93,6 +95,19 @@ function drawShow(x, shell) {
         x.weak && (best >= 0 ? 'Weak spot: ' : '<b>Weak spot:</b> ') + esc(x.weak)
     ].filter(Boolean).join(' ')
     const ask = result ? 'What should be different?' : 'What would fit better?'
+    if (x.kind === 'progress' || x.answer) {
+        const a = x.answer,
+            said = a && (a.say === 'pick' ? 'You chose ' + letter(a.pick) + ' · ' + x.options[a.pick].name + '.' : a.say === 'yes' ? 'You approved this.' : a.say === 'no' ? 'You asked for changes.' : 'You answered this.')
+        page.innerHTML = shell('<div class="rvTop"><p class="rvMeta"><span>' + esc([x.who, ago(x.at)].filter(Boolean).join(' · ')) + '</span></p><h2>' + esc(x.question || x.title) + '</h2>' + (x.say ? '<p class="rvIntro">' + esc(x.say) + '</p>' : '') + '</div>' +
+            (panes.length ? stageView(panes) : '') +
+            '<section class="rvDecision" id="decision"><div class="rvRow"><p class="sub">' + esc(a ? [said, a.note].filter(Boolean).join(' ') : 'Work in progress. Nothing to decide yet.') + '</p><div class="rvChoices"><button data-ask="' + esc('About “' + x.title + '”: ') + '">' + sign('note') + 'Say something about it</button></div></div></section>')
+        const look = $('.reviewMain .stage')
+        if (look) {
+            look.querySelectorAll('[data-stage=mark]').forEach(b => b.remove())
+            showStage = wireStage(look, () => {})
+        }
+        return
+    }
     page.innerHTML = shell('<div class="rvTop"><p class="rvMeta">' + (x.blocking ? '<span class="waitTag">' + sign('clock') + 'Work is waiting</span>' : '') + '<span>' + esc([x.question && x.title, x.who, ago(x.at)].filter(Boolean).join(' · ')) + '</span></p>' +
         '<h2>' + esc(x.question || x.title) + '</h2>' + (x.say ? '<p class="rvIntro">' + esc(x.say) + '</p>' : '') + '</div>' +
         (panes.length ? stageView(panes) : '') + (advice ? '<p class="advice">' + advice + '</p>' : '') +

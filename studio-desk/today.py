@@ -25,6 +25,8 @@ RULES_LIMIT = 32 * 1024
 # Unreal needs room for builds and shaders. Below this, builds and saves start to fail.
 LOW_DISK = 25
 SHOWN = 12
+# Changed files nobody saved in Git. A day of normal work is fine, more is a risk.
+UNSAVED_FILES, UNSAVED_DAYS = 15, 1
 
 
 def label(name):
@@ -215,6 +217,22 @@ def health(root):
                     "ask": "The current branch has changes that were never pushed. Push it to our "
                     "private GitHub repository as a backup, without merging it into main, and "
                     "tell me when it's safe.",
+                }
+            )
+    last = _when(_git(root, "log", "-1", "--format=%cI"))
+    days = int((time.time() - last) // 86400) if last else 0
+    if days >= UNSAVED_DAYS:
+        n = len(_git(root, "status", "--porcelain", "--untracked-files=all").splitlines())
+        if n >= UNSAVED_FILES:
+            found.append(
+                {
+                    "kind": "unsaved",
+                    "text": f"{n} changed files were never saved in Git. The last save was "
+                    f"{days} {'day' if days == 1 else 'days'} ago. If the drive fails or an agent makes a mistake, they are gone.",
+                    "ask": "Our current work isn't saved in Git. When no helper is writing, commit it on the "
+                    "working branch without changing any content, leave out secrets, logs and licensed packs, "
+                    "push the branch to our private repository without merging it, and tell me when it's safe. "
+                    "From now on commit after every finished piece of work.",
                 }
             )
     try:

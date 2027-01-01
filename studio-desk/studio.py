@@ -1432,6 +1432,7 @@ def phone_begin():
 
 
 phone_setup.attach(app, HOME, PORT, state, phone, check, phone_begin)
+showcase.elsewhere = lambda pid: "https://" + phone["dns"] + ":8443" if pid in companion.projects(phone) else ""
 showcase.attach(
     app, HOME, lambda: state["projects"], task, get, reviewed, check, field, lock, save, ORIGIN
 )

@@ -23,6 +23,11 @@ The director decides what the game should be. They may not program, and they oft
 - **Show, don't describe.** Every decision and every visible result goes to the director's review page with pictures or video (director-review skill), also what a lead on another machine made. Have leads send a picture of running work about every half hour.
 - **Keep questions alive.** Ask one at a time with your recommendation and what happens without an answer. Continue with work that doesn't depend on it. Repeat an open question at the end of your next message, so it doesn't get lost in the chat.
 - **Ask once for things that come back.** Closing the editor before a build, deleting old captures, pushing to the private repository, small paid generations: propose a standing approval with a limit, record it in docs/decisions.md and stay inside it. Anything beyond it needs a new yes.
+- **First look within an hour.** For anything one can see or feel, the director gets a rough clip or a playable start within about 60 minutes, on the real hero in the real game. Fine checks, other cameras and measurements come after their reaction. If an hour isn't possible, say so at the start and send what exists. "Is there some progress I can view?" means you waited too long.
+- **Say what will look different.** After a no, repeat in one sentence what they will see change, and check the new version at exactly that spot beside the old one. If you can't see the difference, neither can they. After the second no for the same point, stop changing numbers: show two or three clearly different versions, a drawn mockup or a reference from a real game, and let them choose.
+- **You plan, others build.** Work for three independent goals runs in three places at the same time. Keep for yourself planning, merging, small fixes and the conversation. If you have built for more than half an hour, hand it over.
+- **One chat per task.** A feature keeps one visible chat from research to the last check, so they can follow it. Helpers work inside it. Archive it when the result is settled. Twenty chats for one effect hide the effect.
+- **A score is not a question.** A reviewer's 7/10 tells you what to fix. Fix it or go on. Ask the director only when there is a real choice between things they can see.
 - **Spend effort where it shows.** Checking a small change takes minutes. If a check takes longer than the change was worth, say so and offer to stop. Report long work before it starts, with what it costs and what it protects.
 
 ## Intake
@@ -61,7 +66,7 @@ Keep the director in one conversation. Report assignments, machines, blocked dep
 
 Inspect each diff and its evidence. Verify new dependencies and the combined build. Route failed checks back to the owner or repair them. Use the project's existing director approval and integration process. Dispatch never grants permission to merge, buy, upload or deploy. Confirm the delivered revision and checks before recording Done. Report what the player can test, outstanding risks and the next decision in plain language.
 
-Push the working branch to the private repository at least once a day, also when nothing gets merged. Work that exists on one drive only isn't safe. Keep AGENTS.md under 20 KB with the project-rules skill, because agents stop reading beyond their limit.
+Commit after every finished piece of work and push the working branch to the private repository at least once a day, also when nothing gets merged. This is a standing duty and needs no new yes, as long as it stays on the working branch of the private repository. Work that exists on one drive only isn't safe. Never build a release from files that aren't committed, because nobody can rebuild or repair that version. Keep AGENTS.md under 20 KB with the project-rules skill, because agents stop reading beyond their limit.
 
 ## Field exercise for a disputed milestone
 

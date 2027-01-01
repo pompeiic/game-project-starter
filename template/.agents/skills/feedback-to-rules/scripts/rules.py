@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 STATES = ("Measured", "By eye", "Paused")
+ROW_MAX, AREA_MAX = 600, 10
 AGAIN = re.compile(r"\basked (again|repeatedly|twice)\b|\brepeated (since|from|through|on|and|\d)", re.I)
 
 
@@ -28,11 +29,16 @@ def cells(text, count):
 def problems(text):
     rows, broken = cells(text, 7)
     out = [f"{no}: needs 7 columns and no vertical bar in the text" for no in broken]
-    seen = set()
+    seen, areas = set(), {}
     for no, area, rule, source, check, proof, state in rows:
         if no in seen:
             out.append(f"{no}: number used twice")
         seen.add(no)
+        size = len(rule) + len(check) + len(proof)
+        if size > ROW_MAX:
+            out.append(f"{no}: {size} characters. Keep the rule, one check and one proof, and move the cases to docs/rules/{no}.md")
+        if state != "Paused":
+            areas[area.lower()] = areas.get(area.lower(), 0) + 1
         if state not in STATES:
             out.append(f"{no}: unknown state '{state}'")
         if not (area and rule and source and proof):
@@ -43,6 +49,7 @@ def problems(text):
             out.append(f"{no}: Measured needs the command in backticks")
         if state == "Measured" and not ("caught" in proof and "passed" in proof):
             out.append(f"{no}: Measured needs proof that it caught the rejected version and passed an approved one")
+    out += [f"{area}: {n} active rules, at most {AREA_MAX}. Merge similar ones or pause those that caught nothing" for area, n in areas.items() if n > AREA_MAX]
     return out
 
 
@@ -122,6 +129,8 @@ def self_test():
     assert len(problems(row.format(1, "40", "feet", "looks fine", "Measured"))) == 2
     assert len(problems(row.format(1, "40", "", "x", "Sure"))) == 2
     assert problems(fine + fine) == ["1: number used twice"]
+    assert "docs/rules/1.md" in problems(row.format(1, "40", "x" * 700, "x", "By eye"))[0]
+    assert "motion: 11" in problems("".join(row.format(i, "40", "a", "x", "By eye") for i in range(11)))[0]
     ask = "| {} | 2026-01-30 | Feet | Open | {} |\n"
     wishes = (ask.format(40, "Asked again 2026-01-31") + ask.format(41, "Repeated 23 Jan") + ask.format(42, "Check repeated hits")
               + ask.format(43, "asked repeatedly") + ask.format(20, "asked twice"))

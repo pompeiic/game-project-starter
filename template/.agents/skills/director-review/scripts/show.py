@@ -127,7 +127,9 @@ def main():
     if found:
         sys.exit("\n".join("FIX " + x for x in found))
     r = call("/api/agents/show", d)
-    print(f"Shown. Id {r['id']}, {r['url']}")
+    print(f"Shown. Id {r['id']}, {r.get('anywhere') or r['url']}")
+    if r.get("anywhere"):
+        print("Give the director this link. It works on all their devices, 127.0.0.1 only on the Studio Desk PC.")
 
 
 def self_test():

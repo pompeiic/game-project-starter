@@ -18,6 +18,26 @@ The project rules are the same for every agent. An assignment adds what this job
 
 Describe the goal, not the steps. Give steps only where the order really matters, such as moving assets or a release. Write in a normal voice. Capitals and words like "critical" make current models overdo that one rule. "Think hard" and "keep going" say nothing, a clear Done when does. A rule that may never break belongs in a script or hook.
 
+## When the result has to look or feel right
+
+Words like "better", "more polished" or "AAA" give an agent nothing to aim at. Write these six instead:
+
+| Line | Example |
+|---|---|
+| The one picture people remember | A small red cloak in front of a sea of bones |
+| The feeling | Heavy but quick. It grips on stone and slides a little on leaves |
+| The order of events | The foot lands, the ground gives way, dust goes out in a ring, then the camera shakes |
+| Two or three numbers | A step covers 40 m and takes three seconds |
+| What it must not become | Not too orange. The path stays readable |
+| How to prove it | Film ten steps from street height and fix the foot that slides |
+
+- **Grey first.** Build it with plain shapes until it is fun or feels heavy. Good trees don't save a dull track.
+- **One layer per assignment:** shape, surface, surroundings, movement, light, sound. Look at it after each one. An assignment for everything at once gets everything half done.
+- **Sliders for feel.** Grip, weight and timing get values the director can change while playing.
+- **The last assignment is always the worst-first skill.**
+
+The pattern comes from [published prompts](https://letxcook.com/#prompts) for browser games. They show what a good order looks like, not that one model is better. In Unreal the same order holds, with docs/foundation.md before the first step.
+
 ## Lines per model
 
 Studio Desk sends them along: `GET http://127.0.0.1:45831/api/agents/models?project=<project folder>` returns `brief` and `effort` for every kind of work. Agents that Studio Desk starts itself already have them. Without Studio Desk copy them from here.
@@ -46,7 +66,7 @@ A risky change, such as save files, a migration or a bug that is hard to repeat,
 
 ## How hard it should think
 
-Effort is a separate setting from the model. More effort costs time and doesn't fix an unclear assignment. Use the `effort` Studio Desk returns. When a result fails its check, look at the assignment first, then raise the effort one level, then change the model.
+Effort is a separate setting from the model and has nothing to do with a fast mode. Don't ask for a fast mode unless the director chose it. More effort costs time and doesn't fix an unclear assignment. Use the `effort` Studio Desk returns. When a result fails its check, look at the assignment first, then raise the effort one level, then change the model.
 
 ## When a model changes
 

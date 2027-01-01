@@ -71,11 +71,14 @@ No rule: 12, 31
 
 Run `python scripts/rules.py repeats docs/requests.md docs/director-rules.md`. It lists everything the director had to say more than once that has no rule yet. Start there in a running project, with the three that came back most.
 
+If the director says no to the same point twice, more words in the rule won't help. Show two or three different versions, a mockup or a real reference, and let them point at the right one. That picture becomes the check.
+
 If a complaint returns although a rule exists, the rule failed. Find out which it was: the check didn't run, it measured the wrong thing, or the scope was too narrow. Repair that first, then the asset. A second reminder in the text won't help.
 
 ## Keep it useful
 
 - A new decision replaces the old rule. Never keep two that disagree.
+- A row is a rule, not a diary: at most 600 characters, with one check and one proof. Cases, pictures and the history go to docs/rules/<number>.md. Agents skip rows that fill a screen, and then the complaint comes back.
 - At most ten rules per area. Merge similar ones, and pause those that caught nothing for a month, except costly faults.
 - Checks catch known faults. They don't make something good. Passing all of them is the ticket to the director's review, not a replacement for it.
 - If a rule would help every game, suggest it for the shared skill of that area, without names from the project.

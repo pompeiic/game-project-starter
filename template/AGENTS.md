@@ -11,13 +11,13 @@ The director speaks in wishes, not in skill names. Translate every wish into ski
 | Upgrades, a shop, an inventory, a garage, progression | game-foundation, unreal-code-structure, game-ui-ux, game-feel |
 | Better enemies, a boss, too easy, too hard | encounter-design, visual-readability, game-animation |
 | A level, a city, more world | level-design, asset-pipeline, asset-organization |
-| It should look better | game-quality-audit names the weakest part first, then game-vfx, asset-pipeline, visual-readability or game-ui-ux |
+| It should look better | worst-first finds and fixes the worst spots, then game-vfx, asset-pipeline, visual-readability or game-ui-ux. game-quality-audit for an independent view |
 | A character, creature or movement | character-modeling, game-animation, animation-key-poses, character-motion-capture |
 | A menu, HUD or map | game-ui-ux, onboarding |
 | It feels wrong, dull or late | game-feel, game-controls, frame-pacing |
 | It stutters, loads long or crashes | frame-pacing, loading-recovery, playtest-triage |
 | Tidy up, it gets messy | unreal-code-structure, asset-organization, project-rules, disk-cleanup |
-| What can I test, show me | playtest-handoff, director-review |
+| What can I test, show me | worst-first before it is shown, playtest-handoff, director-review |
 | Release, trailer, store page | release-readiness, game-marketing, dev-journal |
 
 Write the chosen skills into each assignment and read them before the first edit. Assignments for other agents follow agent-briefs. The final report says which ones were used and what changed because of them. If no skill fits, say so and use research-before-implementation.

@@ -212,14 +212,17 @@ async function load(id, refresh = false) {
     }
     auto = null
     // A notification links straight to what an agent asked.
-    if (query.get('show')) {
+    // Chats sometimes write the & in a link as &amp;.
+    const wanted = query.get('show') || query.get('amp;show')
+    if (wanted) {
         await loadShows().catch(() => {})
         if (token !== run) return
     }
     const pick = requested && p.tasks.find(t => t.code === requested)
-    if (query.get('show') && shows.open.some(x => x.id === query.get('show'))) openShow(query.get('show'))
+    if (wanted && findShow(wanted)) openShow(wanted)
     else if (pick) openReview(pick.id)
     else go(refresh ? tab : firstLoad && location.hash && tabs[Number(location.hash.slice(1))] ? Number(location.hash.slice(1)) : 13)
+    if (wanted && !findShow(wanted)) toast('That result isn’t here anymore. A newer one may have replaced it.')
     poll()
     // The coordinator panel follows the chosen project.
     coordFor = ''

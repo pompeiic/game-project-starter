@@ -1,6 +1,14 @@
 {
  "releases": [
   {
+   "version": "2027.1.1.1",
+   "notes": [
+    "Today warns you when work was never saved in Git.",
+    "Links to running work and to earlier answers open now, also from your phone and other computers.",
+    "At most five results wait for you. Agents have to tidy up before they send more."
+   ]
+  },
+  {
    "version": "2026.12.30.10",
    "notes": [
     "Agents get a few extra lines that fit their AI model, so they test less twice and finish before they ask.",

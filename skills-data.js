@@ -240,6 +240,14 @@ window.starterSkills = [
     "check": "At the first visible hitch, did frame delivery pause or did a transform repeat while frames continued to arrive?"
   },
   {
+    "name": "worst-first",
+    "title": "Fix the worst first",
+    "category": "Testing",
+    "description": "Play through a finished piece like a player, take a picture at fixed distances or times, rank what looks fake or cheap or feels dull, and fix the worst few. Use before a look, level, effect, menu or mechanic goes to the director, when something works but looks amateur, and when nobody knows what to improve next.",
+    "prompt": "The new street works, but it looks amateur. Make it better before you show it to me.",
+    "check": "Hide the text and show someone old and new. Do they point at the same spot you fixed?"
+  },
+  {
     "name": "playtest-handoff",
     "title": "Playtest handoff",
     "category": "Testing",

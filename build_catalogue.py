@@ -12,7 +12,7 @@ GROUPS = {
     "Motion": "animation-key-poses character-motion-capture animation-reference-matching animation-biomechanics animation-prop-interaction animation-curve-polish animation-secondary-motion",
     "Play": "game-controls game-feel encounter-design level-design onboarding loading-recovery",
     "Presentation": "visual-readability game-ui-ux game-animation game-vfx game-vfx-reviewer game-audio",
-    "Testing": "frame-pacing playtest-handoff playtest-triage change-review verification-planner unreal-regression unreal-code-structure",
+    "Testing": "frame-pacing worst-first playtest-handoff playtest-triage change-review verification-planner unreal-regression unreal-code-structure",
     "Production": "game-resource-index asset-pipeline character-modeling asset-organization dev-journal disk-cleanup release-readiness game-marketing",
 }
 

@@ -41,6 +41,8 @@ import notify
 import quality
 
 KINDS = ("question", "result", "progress")
+# More than this and the director stops looking. Questions are never held back.
+RESULTS_MAX = 5
 IMAGE_MAX = 25_000_000
 VIDEO_MAX = 300_000_000
 # Newest pictures of running work, per agent, and how long answered ones keep their files.
@@ -137,6 +139,11 @@ class Store:
                 self.drop(row)
                 kept.remove(row)
         return kept[::-1]
+
+
+def elsewhere(pid):
+    """Set by studio.py: the address of this project on the director's other devices, or nothing."""
+    return ""
 
 
 def waiting(home, pid, blocking=None):
@@ -314,6 +321,15 @@ def attach(app, home, projects, task, get, reviewed, check, field, lock, save, o
             isinstance(options, list) and (not options or (kind == "question" and 2 <= len(options) <= 6)),
             "Only a question has choices, 2 to 6 of them.",
         )
+        if kind == "result":
+            old = field(d, "replaces", 40)
+            full = [r for r in waiting(home, p["id"]) if r["kind"] == "result" and r["id"] != old]
+            check(
+                len(full) < RESULTS_MAX,
+                f"{len(full)} results already wait for the director. Close what they settled in the chat or a newer "
+                "version replaced (withdraw), replace an older one (replaces), put small changes together into one "
+                "result, or send this as progress. Open: " + "; ".join(r["id"] + " " + r["title"] for r in full[:12]),
+            )
         link = web_link(field(d, "link", 1500))
         check(not link or desk.thread_id(link), "Send the agent's T3 link, starting with " + desk.LINK)
         check(isinstance(d.get("blocking", False), bool), "Blocking is true or false.")
@@ -381,7 +397,9 @@ def attach(app, home, projects, task, get, reviewed, check, field, lock, save, o
                 question or title,
                 f"{origin}/?project={p['id']}&show={sid}",
             )
-        return jsonify(ok=True, id=sid, url=f"{origin}/?project={p['id']}&show={sid}")
+        path = f"/?project={p['id']}&show={sid}"
+        other = elsewhere(p["id"])
+        return jsonify(ok=True, id=sid, url=origin + path, anywhere=other + path if other else "")
 
     @app.post("/api/agents/plan")
     def submit_plan():

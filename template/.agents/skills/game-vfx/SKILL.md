@@ -15,6 +15,7 @@ Follow this order for a new or reworked effect. The sections below explain singl
 
 1. **Look for approved work.** If an approved study of this effect exists, drive that code from the live action. Never write a second version from the same parts.
 2. **Settle five things before code.** The target: an approved picture and, if possible, a moving concept of the whole arc. The stage: the main project with the real hero, never a stand-in renderer. The parts from your library for each layer. The truth: what it is made of, how heavy it is, where it comes from, how it leaves. The exclusions: what the director already rejected.
+   Look at how two or three released games show the same kind of power or impact, and write down what each layer does there. "Magnetic" without lines of force, bent air and metal that breaks is only a flying spike.
 3. **Write the beats** in one table: time, hero, main mass, light, ground. The gesture comes first and the effect answers.
 4. **Fill every layer roughly before you polish one:**
 

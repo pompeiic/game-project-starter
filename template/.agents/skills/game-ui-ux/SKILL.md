@@ -34,6 +34,20 @@ A game looks inconsistent when every screen invents its own answer. Before the s
 
 Replace a rule when it changes. Two golds, two canvas sizes or an "earlier design" chapter in the same guide mean there is no guide. Notes about one screen go to docs/ui/<screen>.md. When a project already has several languages, list the differences with pictures, let the director pick one, and move the screens over one at a time, starting with the one seen most.
 
+## It must not look generated
+
+A director who has seen many AI interfaces recognises one in a second. Check each screen for these:
+
+- Decoration without a job: diamonds, double lines, gold dividers under every heading.
+- Text that explains what one sees. Cut every sentence that isn't needed for a decision, and show a rule once, where it matters.
+- The same fact twice: two clocks, a bar and a percentage, a caption under a label.
+- Everything equally bright. Panels step back behind the game, one thing leads.
+- Information, an available button and a locked button on the same background. They need three clearly different looks on every screen.
+- A new element for every wish. "Make the progress clearer" first means a better place in what exists, such as the portrait itself, not one more bar.
+- One symbol in three versions. A lock, a camp or a flag has one drawing everywhere.
+
+**An order that worked:** two or three directions that come from the world of the game, each shown in the same real situations (nothing selected, several squads, busy queue, map, main menu). The director picks one. Then a reskin of the layout they already like, one iteration for brightness and states, and last a search for leftovers across all screens. Changing single panels without a direction took many more rounds.
+
 ## Sharp and well sized from the first version
 
 First versions often look like a blown-up website: huge headings, soft icons, few things on screen. Prevent it with numbers.

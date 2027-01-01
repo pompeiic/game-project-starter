@@ -58,6 +58,9 @@ A result has `media` instead of `options`. Progress needs a title and a picture,
 
 If Studio Desk isn't running, the script says so. Then ask in the chat with the pictures embedded, and send it again later.
 
+- **At most five results wait at a time.** Studio Desk refuses a sixth and names the open ones. Withdraw what they settled in the chat, replace what has a newer version, and put small changes together: "Eight fixes from the evening playtest" is one result with eight short clips. More than that and nobody looks any more.
+- **Give them the link the script prints.** An address with 127.0.0.1 only works on the PC that runs Studio Desk. In a chat also embed the picture or clip itself. Open your link once before you send it.
+
 ## Explain every card on the review page
 
 A card in Your review shows its title and an explanation for the director. Write it when the card gets there, also for work without pictures:
