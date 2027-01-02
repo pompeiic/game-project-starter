@@ -7,7 +7,7 @@ description: Design, prototype, implement and profile gameplay effects, trails, 
 
 Example request: Use the approved ice volley as a reference. Make each shard readable from the gameplay camera and give armour, stone and water distinct impacts without changing the hit count.
 
-Field check: Cast at a moving enemy, a wall and bare ground. Does the burst touch the visible surface on the right frame? Can you still see the next attack? Toggle one layer on the same frame. Does only the marked detail disappear?
+Field check: Cast at a moving enemy, a wall and bare ground. Does the burst land on the right surface and frame? Does a tether stay with its target past a bystander and clear on cancel? Can you see the next attack? Toggle one layer on the same frame. Does only the marked detail disappear?
 
 ## The fast path
 
@@ -86,6 +86,8 @@ Start weather effects with the moving material, the ground and the affected char
 | An enemy acquired a status | Show the confirmed state on the affected body for its actual duration. | Distinguish a chill from a freeze. A missed shot must never imply either one. |
 
 For a guard, tie the shell to the visible brace. A confirmed block can still flash when a flinch takes over. On release or interruption, break the silhouette immediately and let the fragments dissipate. Check re-entry before the old tail ends.
+
+For a moving link, trace both ends in the last frame of the windup and the first frame of contact. Put a bystander behind the gesture in the usual camera. A charge should stay on its source until the connection forms. From then on, the same visible thread should join the caster to the intended object as either moves. Try canceling just before and just after contact. Reject a strand that appears to pick the bystander, jumps across empty space or stays attached after the link breaks.
 
 ## Translate a visual reference
 
