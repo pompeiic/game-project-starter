@@ -31,6 +31,7 @@ Everything about one feature goes into a document next to that feature: tuning v
 
 - A finished feature adds at most one line here. Its notes go to its document.
 - Before you add a rule, look for the one it replaces.
+- Keep numbered feedback cases and their evidence local. If a check also applies to other games, use [feedback-to-rules](../feedback-to-rules/SKILL.md#when-another-game-could-use-the-lesson) to add the reusable check to the shared guide when authorized. Apply existing publication permission within its stated scope.
 - Put agreements that spare the director repeated questions in docs/decisions.md under "Standing approvals", with their limits.
 
 ## Field exercise for forgotten rules

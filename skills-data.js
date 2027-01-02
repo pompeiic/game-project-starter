@@ -69,7 +69,7 @@ window.starterSkills = [
     "category": "Direction",
     "description": "Turn the director's feedback into a rule for all similar work, with a measurement or a comparison picture that catches the fault before they see it again. Use when they reject or correct something, when a complaint comes back, before you show new work of the same kind, and to clean up the rules.",
     "prompt": "I keep telling you the feet slide. Make sure I never have to say it again.",
-    "check": "Run the new check on the version the director rejected. Does it fail there, and pass on one they approved?"
+    "check": "First verify the rule privately on rejected and approved work. Before sharing it, try two invented examples without private context. Does the same check fail one and pass the other?"
   },
   {
     "name": "director-review",
@@ -213,7 +213,7 @@ window.starterSkills = [
     "category": "Presentation",
     "description": "Design, prototype, implement and profile gameplay effects, trails, particles, surfaces and impact cues. Covers original stills and motion studies, optional Nano Banana and Muse references, surface impacts, UE5 playback and Niagara checks.",
     "prompt": "Use the approved ice volley as a reference. Make each shard readable from the gameplay camera and give armour, stone and water distinct impacts without changing the hit count.",
-    "check": "Cast at a moving enemy, a wall and bare ground. Does the burst touch the visible surface on the right frame? Can you see the next attack through the debris?"
+    "check": "Cast at a moving enemy, a wall and bare ground. Does the burst touch the visible surface on the right frame? Can you still see the next attack? Toggle one layer on the same frame. Does only the marked detail disappear?"
   },
   {
     "name": "game-vfx-reviewer",

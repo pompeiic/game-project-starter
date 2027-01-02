@@ -7,7 +7,7 @@ description: Design, prototype, implement and profile gameplay effects, trails, 
 
 Example request: Use the approved ice volley as a reference. Make each shard readable from the gameplay camera and give armour, stone and water distinct impacts without changing the hit count.
 
-Field check: Cast at a moving enemy, a wall and bare ground. Does the burst touch the visible surface on the right frame? Can you see the next attack through the debris?
+Field check: Cast at a moving enemy, a wall and bare ground. Does the burst touch the visible surface on the right frame? Can you still see the next attack? Toggle one layer on the same frame. Does only the marked detail disappear?
 
 ## The fast path
 
@@ -44,6 +44,8 @@ Check a clip before you show it: `python scripts/film.py contact clip.mp4 --hit 
 Write the player's decision first. Identify who caused the effect, its direction, the exact area at risk, the moment to respond and the sign that danger has ended. Record the current camera, exposure, distance, visible landmarks, performance target and approved visual reference. Preserve the previous treatment for comparison.
 
 Trace one real action from input to recovery. For each visible phase, record the controlling event, time units, source socket or world transform, destination, radius and cancellation path. Gameplay owns commitment, targeting, collision, damage and cost. A visual replay must never spend resources or create a second hit.
+
+For a marked detail, freeze the same frame with camera, exposure and random seed fixed. Toggle one layer at a time. If hiding mist removes a stray streak but also erases the rim of the ice shard, restore the mist and isolate the streak within it. Compare the corrected frame with the original, then replay at speed to check the rim and hit timing.
 
 ## Choose the reference route
 

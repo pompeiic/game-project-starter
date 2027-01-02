@@ -81,12 +81,20 @@ If a complaint returns although a rule exists, the rule failed. Find out which i
 - A row is a rule, not a diary: at most 600 characters, with one check and one proof. Cases, pictures and the history go to docs/rules/<number>.md. Agents skip rows that fill a screen, and then the complaint comes back.
 - At most ten rules per area. Merge similar ones, and pause those that caught nothing for a month, except costly faults.
 - Checks catch known faults. They don't make something good. Passing all of them is the ticket to the director's review, not a replacement for it.
-- If a rule would help every game, suggest it for the shared skill of that area, without names from the project.
+- When merging rules, link every numbered case from the check. Compare the old and new lists by area. Every failure, check and verdict must still be retrievable.
+
+## When another game could use the lesson
+
+Keep the full rule and evidence in the project. If another game could use the same check, look for it in the shared skill for that area. When authorized to edit the shared guide, add the missing check or improve the existing one. Leave preferences and local thresholds in the project.
+
+Write the public version from scratch. Describe what to observe and how to tell a failure from a pass. Use only invented examples. Keep names, dates, quotes, paths, private links, credentials, data, assets and proof out of public files.
+
+In the starter repository, rebuild with `python build_catalogue.py` and verify with `python build_catalogue.py --check`. Inspect the full diff, including generated pages, for private details. If the director already authorized publication, the coordinator publishes within that scope without asking again. Otherwise keep the proposal local.
 
 ## Field exercise for a repeated complaint
 
 Example request: I keep telling you the feet slide. Make sure I never have to say it again.
 
-Field check: Run the new check on the version the director rejected. Does it fail there, and pass on one they approved?
+Field check: First verify the rule privately on rejected and approved work. Before sharing it, try two invented examples without private context. Does the same check fail one and pass the other?
 
 Then give a new agent similar work without mentioning the complaint. It should find the rule on its own and run the check before it reports.
